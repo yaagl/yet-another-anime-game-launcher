@@ -34,6 +34,7 @@ import {
   checkAndDownloadJadeite,
   checkAndDownloadMoltenVK,
   checkAndDownloadReshade,
+  getDXMTArchitecture,
   isDXMTInstalled,
 } from "@wine/runtime-resources";
 import { DownloadCancelledError, DownloadFailedError } from "@download/control";
@@ -423,4 +424,58 @@ describe("Wine runtime resource installation", () => {
       }
     }
   );
+});
+
+describe("ARM64 Wine runtime selection", () => {
+  const arm64Wine = {
+    attributes: { architecture: "arm64", renderBackend: "dxmt" },
+  } as never;
+  const x64Wine = {
+    attributes: { architecture: "x86_64", renderBackend: "dxmt" },
+  } as never;
+
+  it("maps the Wine architecture onto the DXMT runtime layout", () => {
+    expect(getDXMTArchitecture(arm64Wine)).toBe("aarch64");
+    expect(getDXMTArchitecture(x64Wine)).toBe("x86_64");
+    expect(getDXMTArchitecture()).toBe("x86_64");
+  });
+
+  it("installs the aarch64 DXMT runtime and records an arch-scoped marker", async () => {
+    await collect(checkAndDownloadDXMT(aria2, undefined, arm64Wine));
+    expect(forceMove).toHaveBeenCalledWith(
+      `dxmt-staging/${build}/aarch64-unix/winemetal.so`,
+      "dxmt-staging/runtime/winemetal.so"
+    );
+    expect(forceMove).toHaveBeenCalledWith(
+      `dxmt-staging/${build}/aarch64-windows/nvngx.dll`,
+      "dxmt-staging/runtime/nvngx.dll"
+    );
+    expect(setKey).toHaveBeenCalledWith(
+      "installed_dxmt_version",
+      "654f547-aarch64"
+    );
+  });
+
+  it("reports the aarch64 DXMT runtime as installed only under its own marker", async () => {
+    vi.mocked(getKeyOrDefault).mockResolvedValue("654f547");
+    await expect(isDXMTInstalled(arm64Wine)).resolves.toBe(false);
+    vi.mocked(getKeyOrDefault).mockResolvedValue("654f547-aarch64");
+    await expect(isDXMTInstalled(arm64Wine)).resolves.toBe(true);
+    vi.mocked(getKeyOrDefault).mockResolvedValue("654f547");
+    await expect(isDXMTInstalled(x64Wine)).resolves.toBe(true);
+  });
+
+  it("downloads the jadeite arm64-ready build for an ARM64 Wine", async () => {
+    await collect(checkAndDownloadJadeite(aria2, arm64Wine));
+    expect(download).toHaveBeenCalledWith({
+      uri: "https://web.aws.riverfog7.com/files/jadeite/v4.1.0-arm64-ready.zip",
+      absDst: "./jadeite/archive.zip",
+      checksum:
+        "sha-256=13f9877dd7bf54287e5860fb9211d8667a3bb1ee4263bb0c0c6559f41dcd647b",
+    });
+    expect(setKey).toHaveBeenCalledWith(
+      "installed_jadeite_version",
+      "4.1.0-arm64-ready"
+    );
+  });
 });

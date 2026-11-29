@@ -143,7 +143,9 @@ export async function createHKRPGChannelClient({
   const [installed, setInstalled] = createSignal<ChannelClientInstallState>(
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
-  const [runtimeReady, setRuntimeReady] = createSignal(await isDXMTInstalled());
+  const [runtimeReady, setRuntimeReady] = createSignal(
+    await isDXMTInstalled(wine)
+  );
   const [_gameInstallDir, setGameInstallDir] = createSignal(
     gameInstallDir ?? ""
   );
@@ -215,11 +217,11 @@ export async function createHKRPGChannelClient({
     },
     runtimeReady: () => isWineRuntimeReady(wine.attributes, runtimeReady()),
     async refreshRuntimeReady() {
-      setRuntimeReady(await isDXMTInstalled());
+      setRuntimeReady(await isDXMTInstalled(wine));
     },
     async *continueInstall(): TaskProgram {
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
         setRuntimeReady(true);
       }
     },
@@ -238,7 +240,7 @@ export async function createHKRPGChannelClient({
       });
       await setKey("game_install_dir", selection);
       if (wine.attributes.renderBackend === "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
       }
       setRuntimeReady(true);
     },
@@ -283,9 +285,9 @@ export async function createHKRPGChannelClient({
         yield* checkAndDownloadReshade(aria2, wine, _gameInstallDir());
       }
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
       }
-      yield* checkAndDownloadJadeite(aria2);
+      yield* checkAndDownloadJadeite(aria2, wine);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,
@@ -350,7 +352,7 @@ export async function createHKRPGChannelClient({
       if (installed() === "INSTALLED") await loadVersionInfo(selection);
     },
     async *init(config: Config) {
-      setRuntimeReady(await isDXMTInstalled());
+      setRuntimeReady(await isDXMTInstalled(wine));
       try {
         await getKey("patched");
       } catch {

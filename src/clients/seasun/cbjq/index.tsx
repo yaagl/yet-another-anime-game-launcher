@@ -111,7 +111,9 @@ export async function createCBJQChannelClient({
   const [installed, setInstalled] = createSignal<ChannelClientInstallState>(
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
-  const [runtimeReady, setRuntimeReady] = createSignal(await isDXMTInstalled());
+  const [runtimeReady, setRuntimeReady] = createSignal(
+    await isDXMTInstalled(wine)
+  );
   const [showPredownloadPrompt, setShowPredownloadPrompt] =
     createSignal<boolean>(
       false // TODO
@@ -144,11 +146,11 @@ export async function createCBJQChannelClient({
     },
     runtimeReady: () => isWineRuntimeReady(wine.attributes, runtimeReady()),
     async refreshRuntimeReady() {
-      setRuntimeReady(await isDXMTInstalled());
+      setRuntimeReady(await isDXMTInstalled(wine));
     },
     async *continueInstall(): TaskProgram {
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
         setRuntimeReady(true);
       }
     },
@@ -184,7 +186,7 @@ export async function createCBJQChannelClient({
           downloadKey: storage.namespace,
         });
         if (wine.attributes.renderBackend == "dxmt") {
-          yield* checkAndDownloadDXMT(aria2, storage.namespace);
+          yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
         }
         setRuntimeReady(true);
 
@@ -286,9 +288,9 @@ export async function createCBJQChannelClient({
         yield* checkAndDownloadReshade(aria2, wine, _gameInstallDir());
       }
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
       }
-      yield* checkAndDownloadJadeite(aria2);
+      yield* checkAndDownloadJadeite(aria2, wine);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,
@@ -359,7 +361,7 @@ export async function createCBJQChannelClient({
       }
     },
     async *init(config: Config) {
-      setRuntimeReady(await isDXMTInstalled());
+      setRuntimeReady(await isDXMTInstalled(wine));
       try {
         await getKey("patched");
       } catch {

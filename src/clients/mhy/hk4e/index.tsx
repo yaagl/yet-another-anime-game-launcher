@@ -164,7 +164,7 @@ export async function createHK4EChannelClient({
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
   const [runtimeReady, setRuntimeReady] = createSignal(
-    await measure("dxmt-installed-check", isDXMTInstalled)
+    await measure("dxmt-installed-check", () => isDXMTInstalled(wine))
   );
   const [_gameInstallDir, setGameInstallDir] = createSignal(
     gameInstallDir ?? ""
@@ -237,11 +237,11 @@ export async function createHK4EChannelClient({
     },
     runtimeReady: () => isWineRuntimeReady(wine.attributes, runtimeReady()),
     async refreshRuntimeReady() {
-      setRuntimeReady(await isDXMTInstalled());
+      setRuntimeReady(await isDXMTInstalled(wine));
     },
     async *continueInstall(): TaskProgram {
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
         setRuntimeReady(true);
       }
     },
@@ -260,7 +260,7 @@ export async function createHK4EChannelClient({
       });
       await setKey("game_install_dir", selection);
       if (wine.attributes.renderBackend === "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
       }
       setRuntimeReady(true);
     },
@@ -305,7 +305,7 @@ export async function createHK4EChannelClient({
         yield* checkAndDownloadReshade(aria2, wine, _gameInstallDir());
       }
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
       }
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
@@ -372,7 +372,7 @@ export async function createHK4EChannelClient({
       }
     },
     async *init(config: Config) {
-      setRuntimeReady(await isDXMTInstalled());
+      setRuntimeReady(await isDXMTInstalled(wine));
       try {
         await getKey("patched");
       } catch {

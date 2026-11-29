@@ -28,11 +28,50 @@ import { join } from "path-browserify";
 const CURRENT_MVK_VERSION = "1.2.2";
 const CURRENT_DXVK_VERSION = "1.10.4-alpha.20230402";
 const CURRENT_JADEITE_VERSION = "4.1.0";
+type JadeiteBuild = {
+  version: string;
+  url: string;
+  checksum?: `sha-256=${string}`;
+};
+const JADEITE_ARM64_BUILD: JadeiteBuild = {
+  version: `${CURRENT_JADEITE_VERSION}-arm64-ready`,
+  url: `https://web.aws.riverfog7.com/files/jadeite/v${CURRENT_JADEITE_VERSION}-arm64-ready.zip`,
+  checksum:
+    "sha-256=13f9877dd7bf54287e5860fb9211d8667a3bb1ee4263bb0c0c6559f41dcd647b",
+};
+const JADEITE_X86_64_BUILD: JadeiteBuild = {
+  version: CURRENT_JADEITE_VERSION,
+  url: `https://codeberg.org/mkrsym1/jadeite/releases/download/v${CURRENT_JADEITE_VERSION}/v${CURRENT_JADEITE_VERSION}.zip`,
+};
 const CURRENT_DXMT_VERSION = "654f547";
 const DXMT_BUILD = "654f547ffab4e0c395ee368aad52bb4586b04576";
 const DXMT_CHECKSUM =
   "sha-256=fbc0721fb72ebafd2bad0dbdd3d13a52056fd10c4a9a699cee2689363823255b";
 const CURRENT_RESHADE_VERSION = "5.8.0";
+
+/**
+ * DXMT ships one runtime per target architecture. The active Wine decides
+ * which pair is usable: an ARM64 Wine needs the aarch64 DLLs and its
+ * winemetal.so, while every other build keeps the x86_64 runtime.
+ */
+export function getDXMTArchitecture(
+  wine?: Pick<Wine, "attributes">
+): "aarch64" | "x86_64" {
+  return wine?.attributes.architecture === "arm64" ? "aarch64" : "x86_64";
+}
+
+function dxmtVersionMarker(architecture: "aarch64" | "x86_64") {
+  // Keep the historical marker for x86_64 so existing installs stay valid.
+  return architecture === "aarch64"
+    ? `${CURRENT_DXMT_VERSION}-aarch64`
+    : CURRENT_DXMT_VERSION;
+}
+
+function jadeiteBuild(wine?: Pick<Wine, "attributes">) {
+  return wine?.attributes.architecture === "arm64"
+    ? JADEITE_ARM64_BUILD
+    : JADEITE_X86_64_BUILD;
+}
 
 // Different games share runtime directories and can start in parallel.
 const pendingArchiveInstalls = new Map<string, Promise<void>>();
@@ -100,12 +139,20 @@ async function hasRuntimeFiles(directory: string, files: string[]) {
   return present.every(Boolean);
 }
 
-export async function isDXMTInstalled(): Promise<boolean> {
+async function isDXMTInstalledForArchitecture(
+  architecture: "aarch64" | "x86_64"
+): Promise<boolean> {
   return (
-    CURRENT_DXMT_VERSION ===
+    dxmtVersionMarker(architecture) ===
       (await getKeyOrDefault("installed_dxmt_version", "")) &&
     (await hasRuntimeFiles("./dxmt", DXMT_RUNTIME_FILES))
   );
+}
+
+export async function isDXMTInstalled(
+  wine?: Pick<Wine, "attributes">
+): Promise<boolean> {
+  return await isDXMTInstalledForArchitecture(getDXMTArchitecture(wine));
 }
 
 function downloadProgress(progress: {
@@ -197,14 +244,22 @@ export async function* checkAndDownloadDXVK(aria2: Aria2): TaskProgram {
   await setKey("installed_dxvk_version", CURRENT_DXVK_VERSION);
 }
 
-export function checkAndDownloadJadeite(aria2: Aria2): TaskProgram {
+export function checkAndDownloadJadeite(
+  aria2: Aria2,
+  wine?: Pick<Wine, "attributes">
+): TaskProgram {
   const archive = resolve("./jadeite/archive.zip");
-  return installRuntimeArchive(archive, installJadeite(aria2, archive));
+  const build = jadeiteBuild(wine);
+  return installRuntimeArchive(archive, installJadeite(aria2, archive, build));
 }
 
-async function* installJadeite(aria2: Aria2, archive: string): TaskProgram {
+async function* installJadeite(
+  aria2: Aria2,
+  archive: string,
+  build: JadeiteBuild
+): TaskProgram {
   if (
-    CURRENT_JADEITE_VERSION ===
+    build.version ===
       (await getKeyOrDefault("installed_jadeite_version", "")) &&
     (await hasRuntimeFile("./jadeite/jadeite.exe"))
   ) {
@@ -215,8 +270,9 @@ async function* installJadeite(aria2: Aria2, archive: string): TaskProgram {
   await mkdirp("./jadeite");
   yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
   for await (const progress of aria2.doStreamingDownload({
-    uri: "https://codeberg.org/mkrsym1/jadeite/releases/download/v4.1.0/v4.1.0.zip",
+    uri: build.url,
     absDst: archive,
+    checksum: build.checksum,
   })) {
     yield [
       "setProgress",
@@ -238,18 +294,24 @@ async function* installJadeite(aria2: Aria2, archive: string): TaskProgram {
       `Jadeite extraction failed: ${String(error)}`
     );
   }
-  await setKey("installed_jadeite_version", CURRENT_JADEITE_VERSION);
+  await setKey("installed_jadeite_version", build.version);
   await removeRuntimeInstaller(archive);
 }
 
 export function checkAndDownloadDXMT(
   aria2: Aria2,
-  downloadKey?: string
+  downloadKey?: string,
+  wine?: Pick<Wine, "attributes">
 ): TaskProgram {
   const directory = resolve("./dxmt");
   return installRuntimeArchive(
     directory,
-    installDXMTWithRetry(aria2, directory, downloadKey)
+    installDXMTWithRetry(
+      aria2,
+      directory,
+      downloadKey,
+      getDXMTArchitecture(wine)
+    )
   );
 }
 
@@ -261,11 +323,12 @@ export function checkAndDownloadDXMT(
 async function* installDXMTWithRetry(
   aria2: Aria2,
   directory: string,
-  downloadKey?: string
+  downloadKey: string | undefined,
+  architecture: "aarch64" | "x86_64"
 ): TaskProgram {
   for (let attempt = 0; attempt <= 1; attempt++) {
     try {
-      yield* installDXMT(aria2, directory, downloadKey);
+      yield* installDXMT(aria2, directory, downloadKey, architecture);
       return;
     } catch (error) {
       if (isDownloadCancelledError(error)) throw error;
@@ -293,7 +356,8 @@ async function restoreDXMTRuntime(directory: string) {
 async function* installDXMT(
   aria2: Aria2,
   directory: string,
-  downloadKey?: string
+  downloadKey: string | undefined,
+  runtimeArchitecture: "aarch64" | "x86_64"
 ): TaskProgram {
   const staging = resolve("./dxmt-staging");
   const backup = resolve("./dxmt-backup");
@@ -307,7 +371,7 @@ async function* installDXMT(
     await forceMove(backup, directory);
   }
   await rmrf_dangerously(staging);
-  if (await isDXMTInstalled()) {
+  if (await isDXMTInstalledForArchitecture(runtimeArchitecture)) {
     await rmrf_dangerously(backup);
     return;
   }
@@ -336,10 +400,12 @@ async function* installDXMT(
     await exec(["/usr/bin/unzip", "-oq", archive, tarName, "-d", staging]);
     await exec(["/usr/bin/tar", "-xf", join(staging, tarName), "-C", staging]);
     for (const file of DXMT_RUNTIME_FILES) {
-      const architecture =
-        file === "winemetal.so" ? "x86_64-unix" : "x86_64-windows";
+      const directorySuffix =
+        file === "winemetal.so"
+          ? `${runtimeArchitecture}-unix`
+          : `${runtimeArchitecture}-windows`;
       await forceMove(
-        join(staging, DXMT_BUILD, architecture, file),
+        join(staging, DXMT_BUILD, directorySuffix, file),
         join(payload, file)
       );
     }
@@ -355,7 +421,10 @@ async function* installDXMT(
       if (await fileOrDirExists(backup)) await forceMove(backup, directory);
       throw error;
     }
-    await setKey("installed_dxmt_version", CURRENT_DXMT_VERSION);
+    await setKey(
+      "installed_dxmt_version",
+      dxmtVersionMarker(runtimeArchitecture)
+    );
     await rmrf_dangerously(backup);
   } finally {
     await rmrf_dangerously(staging);

@@ -27,6 +27,7 @@ import {
   isRuntimeReplacementError,
   revertMhypBaseReplacement,
 } from "../patch";
+import { getDXMTArchitecture } from "@wine/runtime-resources";
 import { GameAlreadyRunningError } from "../../launch-errors";
 import {
   NAP_CN_BLOCK_URL,
@@ -137,7 +138,10 @@ cd /d "${wine.toWinePath(gameDir)}"
       "Cannot install the NVIDIA bridge without a resolved Wine root"
     );
   }
-  const wineLibNvngx = join(wine.wineRoot, "lib/wine/x86_64-windows/nvngx.dll");
+  const wineLibNvngx = join(
+    wine.wineRoot,
+    `lib/wine/${getDXMTArchitecture(wine)}-windows/nvngx.dll`
+  );
   const system32Dir = join(wine.prefix, "drive_c", "windows", "system32");
   const system32Nvngx = join(system32Dir, "nvngx.dll");
   // The two runtimes reach MetalFX through different bridge files, while the
