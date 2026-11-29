@@ -37,6 +37,7 @@ const defaultId = "11.0-1-crossover-signed-experimental";
 let values: Record<string, string>;
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.unstubAllGlobals();
   values = {};
   vi.mocked(getKey).mockImplementation(async key => {
     if (!(key in values)) throw new Error("missing");
@@ -267,5 +268,36 @@ describe("Wine build availability by host", () => {
   it("keeps every build visible when the host is unknown", () => {
     const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {});
     expect(visible).toHaveLength(YAAGL_BUILTIN_WINE.length);
+  });
+
+  it("recognizes an Intel host from uname", async () => {
+    vi.mocked(exec).mockImplementation(async segments => {
+      const args = segments as string[];
+      if (args[0] === "/usr/bin/uname") return { stdOut: "x86_64\n" } as never;
+      if (args[0] === "/usr/bin/sw_vers")
+        return { stdOut: "15.0.0\n" } as never;
+      return {} as never;
+    });
+    const visible = await getWineDistributions();
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11-22-alpha-1-arm64"
+    );
+  });
+
+  it("falls back to the Neutralino runtime for the host architecture", async () => {
+    vi.stubGlobal("Neutralino", {
+      computer: { getArch: vi.fn().mockResolvedValue("x64") },
+    });
+    vi.mocked(exec).mockImplementation(async segments => {
+      const args = segments as string[];
+      if (args[0] === "/usr/bin/uname") throw new Error("uname unavailable");
+      if (args[0] === "/usr/bin/sw_vers")
+        return { stdOut: "15.0.0\n" } as never;
+      return {} as never;
+    });
+    const visible = await getWineDistributions();
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11-22-alpha-1-arm64"
+    );
   });
 });
