@@ -119,6 +119,11 @@
   animation: hyp-library-content-in 360ms 90ms ease-out both;
 }
 
+:root[data-launcher-appearance="light"] .hyp-library-title {
+  color: rgb(var(--app-ink));
+  text-shadow: none;
+}
+
 .hyp-library-scroll {
   position: relative;
   z-index: 1;
