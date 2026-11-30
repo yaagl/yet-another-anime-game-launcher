@@ -15,7 +15,7 @@
 
 .setting-switch-label {
   margin-bottom: 0 !important;
-  color: rgba(255, 255, 255, 0.92) !important;
+  color: rgba(var(--app-ink), 0.92) !important;
   font-size: 15px !important;
   font-weight: 700 !important;
   line-height: 1.45 !important;
@@ -23,14 +23,14 @@
 
 .setting-switch-description {
   margin-top: 4px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.55));
   font-size: 12.5px;
   line-height: 1.5;
 }
 
 .setting-switch .hope-switch__control {
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(var(--app-ink), 0.24) !important;
+  background: rgba(var(--app-ink), 0.16) !important;
 }
 
 .setting-switch .hope-switch__control::before {
@@ -49,10 +49,28 @@
   background: var(--hyp-accent-text, #111418) !important;
 }
 
+:root[data-launcher-appearance="light"]
+  .setting-switch
+  .hope-switch__control:not([data-checked]) {
+  border-color: #7a8496 !important;
+}
+
+:root[data-launcher-appearance="light"]
+  .setting-switch
+  .hope-switch__control:not([data-checked])::before {
+  background: var(--app-muted-ink) !important;
+}
+
+:root[data-launcher-appearance="light"]
+  .setting-switch
+  .hope-switch__control[data-checked]::before {
+  box-shadow: 0 0 0 1px white;
+}
+
 .setting-switch-requirement {
   display: block;
   margin-top: 4px;
-  color: var(--hyp-accent, #ffd834);
+  color: var(--app-accent-ink, var(--hyp-accent, #ffd834));
   font-size: 12.5px;
   line-height: 1.5;
 }

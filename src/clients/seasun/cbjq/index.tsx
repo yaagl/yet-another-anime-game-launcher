@@ -111,9 +111,7 @@ export async function createCBJQChannelClient({
   const [installed, setInstalled] = createSignal<ChannelClientInstallState>(
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
-  const [runtimeReady, setRuntimeReady] = createSignal(
-    await isDXMTInstalled()
-  );
+  const [runtimeReady, setRuntimeReady] = createSignal(await isDXMTInstalled());
   const [showPredownloadPrompt, setShowPredownloadPrompt] =
     createSignal<boolean>(
       false // TODO
@@ -154,6 +152,7 @@ export async function createCBJQChannelClient({
         setRuntimeReady(true);
       }
     },
+    legacyInstallMarker: "manifest.json",
     async *install(selection: string): TaskProgram {
       if (!versionLoaded) {
         try {
@@ -290,7 +289,7 @@ export async function createCBJQChannelClient({
       if (wine.attributes.renderBackend == "dxmt") {
         yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
-      yield* checkAndDownloadJadeite(aria2, wine);
+      yield* checkAndDownloadJadeite(aria2, wine, storage.namespace);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,

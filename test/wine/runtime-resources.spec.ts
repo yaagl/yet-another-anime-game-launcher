@@ -134,10 +134,15 @@ describe("Wine runtime resource installation", () => {
     );
   });
   it("extracts Jadeite, records the version, then removes the installer ZIP", async () => {
-    expect(await collect(checkAndDownloadJadeite(aria2))).toContainEqual([
-      "setProgress",
-      50,
-    ]);
+    expect(
+      await collect(checkAndDownloadJadeite(aria2, undefined, "game"))
+    ).toContainEqual(["setProgress", 50]);
+    expect(download).toHaveBeenCalledWith(
+      expect.objectContaining({
+        downloadKey: "game",
+        runtimeName: "jadeite-4.1.0.zip",
+      })
+    );
     expect(exec).toHaveBeenCalledWith([
       "/usr/bin/unzip",
       "-oq",
@@ -217,6 +222,7 @@ describe("Wine runtime resource installation", () => {
       uri: `https://github.com/yaagl/anime-game-wine/releases/download/dxmt-654f547/${archive}`,
       absDst: `dxmt-staging/${archive}`,
       checksum: "sha-256=" + checksum,
+      runtimeName: archive,
       downloadKey: "game",
     });
     expect(exec).toHaveBeenCalledWith([
@@ -508,6 +514,8 @@ describe("ARM64 Wine runtime selection", () => {
       absDst: "./jadeite/arm64/archive.zip",
       checksum:
         "sha-256=13f9877dd7bf54287e5860fb9211d8667a3bb1ee4263bb0c0c6559f41dcd647b",
+      runtimeName: "jadeite-4.1.0-arm64-ready.zip",
+      downloadKey: undefined,
     });
     expect(exec).toHaveBeenCalledWith([
       "/usr/bin/unzip",

@@ -10,7 +10,7 @@ export function InitialWineSetupModal(props: {
   defaultDistro: WineDistribution;
   distributions: WineDistribution[];
   onClose: () => void;
-  onConfirm: (distro: WineDistribution, useRecommended: boolean) => void;
+  onConfirm: (distro: WineDistribution) => void;
 }) {
   const [custom, setCustom] = createSignal(false);
   const [selectedId, setSelectedId] = createSignal(props.defaultDistro.id);
@@ -37,9 +37,9 @@ export function InitialWineSetupModal(props: {
                 </AppModalButton>
                 <AppModalButton
                   variant="primary"
-                  onClick={() => props.onConfirm(props.recommended, true)}
+                  onClick={() => props.onConfirm(props.recommended)}
                 >
-                  {locale.get("INIT_ENVIRONMENT_USE_RECOMMENDED")}
+                  {locale.get("SETTING_USE_RECOMMENDED_WINE")}
                 </AppModalButton>
               </>
             }
@@ -49,7 +49,7 @@ export function InitialWineSetupModal(props: {
               disabled={!selected()}
               onClick={() => {
                 const distro = selected();
-                if (distro) props.onConfirm(distro, false);
+                if (distro) props.onConfirm(distro);
               }}
             >
               {locale.get("SETTING_WINE_INSTALL")}

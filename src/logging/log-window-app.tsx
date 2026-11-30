@@ -44,7 +44,8 @@ import {
 import { readSharedLogWindowSession } from "./log-window-store";
 import {
   nextLogWindowTheme,
-  readLogWindowTheme,
+  readLauncherTheme,
+  readLogWindowThemeOverride,
   writeLogWindowTheme,
   type LogWindowTheme,
 } from "./log-window-theme";
@@ -61,9 +62,11 @@ function lineText(entry: ParsedLogLine) {
 }
 
 export async function startLogWindow() {
-  const [locale, theme] = await Promise.all([
+  const systemAppearance = window.matchMedia("(prefers-color-scheme: dark)");
+  const [locale, themeOverride, launcherTheme] = await Promise.all([
     createLocale(),
-    readLogWindowTheme(),
+    readLogWindowThemeOverride(),
+    readLauncherTheme(systemAppearance),
   ]);
   try {
     await Neutralino.window.setTitle(locale.get("LOG_VIEWER_TITLE"));
@@ -73,7 +76,17 @@ export async function startLogWindow() {
   }
   const root = document.getElementById("root");
   if (!root) return;
-  render(() => <LogWindowApp locale={locale} initialTheme={theme} />, root);
+  render(
+    () => (
+      <LogWindowApp
+        locale={locale}
+        initialThemeOverride={themeOverride}
+        initialLauncherTheme={launcherTheme}
+        systemAppearance={systemAppearance}
+      />
+    ),
+    root
+  );
 }
 
 function SunIcon() {
@@ -112,7 +125,12 @@ function MoonIcon() {
   );
 }
 
-function LogWindowApp(props: { locale: Locale; initialTheme: LogWindowTheme }) {
+function LogWindowApp(props: {
+  locale: Locale;
+  initialThemeOverride: LogWindowTheme | undefined;
+  initialLauncherTheme: LogWindowTheme;
+  systemAppearance: MediaQueryList;
+}) {
   const [session, setSession] = createSignal<LogWindowSession>();
   const [gameTarget, setGameTarget] = createSignal<LogWindowGameTarget>();
   const [manualPaths, setManualPaths] = createSignal<string[]>([]);
@@ -131,7 +149,13 @@ function LogWindowApp(props: { locale: Locale; initialTheme: LogWindowTheme }) {
   const [menuOpen, setMenuOpen] = createSignal(false);
   const [menuPlacement, setMenuPlacement] =
     createSignal<LogWindowMenuPlacement>();
-  const [theme, setTheme] = createSignal<LogWindowTheme>(props.initialTheme);
+  const [themeOverride, setThemeOverride] = createSignal(
+    props.initialThemeOverride
+  );
+  const [launcherTheme, setLauncherTheme] = createSignal(
+    props.initialLauncherTheme
+  );
+  const theme = () => themeOverride() ?? launcherTheme();
   const accent = () =>
     normalizeLogWindowAccent(session()?.accent) ?? DEFAULT_LOG_WINDOW_ACCENT;
   let consoleEl: HTMLDivElement | undefined;
@@ -167,7 +191,7 @@ function LogWindowApp(props: { locale: Locale; initialTheme: LogWindowTheme }) {
 
   function toggleTheme() {
     const next = nextLogWindowTheme(theme());
-    setTheme(next);
+    setThemeOverride(next);
     void writeLogWindowTheme(next);
   }
 
@@ -380,7 +404,13 @@ function LogWindowApp(props: { locale: Locale; initialTheme: LogWindowTheme }) {
     const stop = createLogWindowClient({
       args: typeof NL_ARGS === "undefined" ? [] : NL_ARGS,
       readSession: async () => {
-        const current = await readSharedLogWindowSession();
+        const [current, appearance] = await Promise.all([
+          readSharedLogWindowSession(),
+          themeOverride()
+            ? undefined
+            : readLauncherTheme(props.systemAppearance),
+        ]);
+        if (appearance) setLauncherTheme(appearance);
         return current ? JSON.stringify(current) : undefined;
       },
       exec: command => execCommand(command),

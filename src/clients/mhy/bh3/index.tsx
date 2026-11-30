@@ -171,9 +171,7 @@ export async function createBH3ChannelClient({
   const [installed, setInstalled] = createSignal<ChannelClientInstallState>(
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
-  const [runtimeReady, setRuntimeReady] = createSignal(
-    await isDXMTInstalled()
-  );
+  const [runtimeReady, setRuntimeReady] = createSignal(await isDXMTInstalled());
   const [showPredownloadPrompt, setShowPredownloadPrompt] =
     createSignal<boolean>(
       hasPreDownload && //exist pre_download_game data in server response
@@ -241,6 +239,7 @@ export async function createBH3ChannelClient({
         setRuntimeReady(true);
       }
     },
+    legacyInstallMarker: "pkg_version",
     async *install(selection: string): TaskProgram {
       if (!versionLoaded) {
         try {
@@ -480,7 +479,7 @@ export async function createBH3ChannelClient({
       if (wine.attributes.renderBackend == "dxmt") {
         yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
-      yield* checkAndDownloadJadeite(aria2, wine);
+      yield* checkAndDownloadJadeite(aria2, wine, storage.namespace);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,

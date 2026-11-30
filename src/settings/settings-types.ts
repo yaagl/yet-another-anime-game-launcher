@@ -9,9 +9,15 @@ export type AdvancedSettingsComponent = (opts?: {
 }) => JSXElement;
 
 export type SettingsUIProps = {
-  onApplyRecommendedSettings?: () => void;
-  recommendedSettingsDisabled?: () => boolean;
-  recommendedSettingsUsesSharedWine?: () => boolean;
+  onApplyRecommendedLaunchSettings?: () => void;
+  recommendedLaunchSettingsDisabled?: () => boolean;
+  recommendedWine?: {
+    apply: () => void;
+    disabled: () => boolean;
+    versions: () => string;
+    switchesGlobal: () => boolean;
+    status: () => string | undefined;
+  };
   opened: boolean;
   onClose: (action: "check-integrity" | "close") => void;
   onOpenLogs: () => void;
@@ -21,6 +27,7 @@ export type SettingsUIProps = {
   onOpenGlobalSettings?: () => void;
   contentOnly?: boolean;
   initialTab?: number;
+  onGameInstallDirChange?: (path: string) => Promise<void>;
 };
 
 export type SettingsUI = (props: SettingsUIProps) => JSXElement;
@@ -51,7 +58,9 @@ export type GlobalLoadedSettings = BaseLoadedSettings & {
 export type GameLoadedSettings = BaseLoadedSettings & {
   metalHUD: SettingsComponent;
   exitOnWindowClose: SettingsComponent;
-  gameInstallDir: SettingsComponent;
+  gameInstallDir: (
+    props: Pick<SettingsUIProps, "onGameInstallDirChange">
+  ) => JSXElement;
   retina: SettingsComponent;
   vsync: SettingsComponent;
   dxmtRefreshRate: SettingsComponent;

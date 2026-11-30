@@ -305,7 +305,8 @@ export async function* checkAndDownloadDXVK(aria2: Aria2): TaskProgram {
 
 export function checkAndDownloadJadeite(
   aria2: Aria2,
-  wine?: Pick<Wine, "attributes">
+  wine?: Pick<Wine, "attributes">,
+  downloadKey?: string
 ): TaskProgram {
   const architecture = getJadeiteArchitecture(wine);
   const directory = jadeiteDirectory(wine);
@@ -313,7 +314,7 @@ export function checkAndDownloadJadeite(
   const build = jadeiteBuild(architecture);
   return installRuntimeArchive(
     archive,
-    installJadeite(aria2, directory, archive, build, architecture)
+    installJadeite(aria2, directory, archive, build, architecture, downloadKey)
   );
 }
 
@@ -322,7 +323,8 @@ async function* installJadeite(
   directory: string,
   archive: string,
   build: JadeiteBuild,
-  architecture: JadeiteArchitecture
+  architecture: JadeiteArchitecture,
+  downloadKey?: string
 ): TaskProgram {
   if (
     build.version ===
@@ -349,6 +351,8 @@ async function* installJadeite(
     uri: build.url,
     absDst: archive,
     checksum: build.checksum,
+    runtimeName: `jadeite-${build.version}.zip`,
+    downloadKey,
   })) {
     yield [
       "setProgress",
@@ -451,6 +455,7 @@ async function* installDXMT(
       uri: `https://github.com/yaagl/anime-game-wine/releases/download/dxmt-${CURRENT_DXMT_VERSION}/${archiveName}`,
       absDst: archive,
       checksum: DXMT_CHECKSUM,
+      runtimeName: archiveName,
       downloadKey,
     })) {
       yield [

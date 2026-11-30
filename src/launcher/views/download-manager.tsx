@@ -17,7 +17,6 @@ import {
 } from "../../download/stream-scheduler";
 import {
   type DownloadTaskSnapshot,
-  getDownloadTasks,
   subscribeDownloadTasks,
 } from "../../download/task-registry";
 import { Locale, type LocaleTextKey } from "../../locale";
@@ -78,13 +77,7 @@ export function DownloadManager(props: {
   accentText?: string;
   renderTaskIcon: (task: DownloadTaskSnapshot) => JSX.Element;
 }) {
-  const [tasks, setTasks] = createStore<DownloadTaskSnapshot[]>(
-    getDownloadTasks().map(task => ({
-      ...task,
-      engines: [...task.engines],
-      files: task.files.map(file => ({ ...file })),
-    }))
-  );
+  const [tasks, setTasks] = createStore<DownloadTaskSnapshot[]>([]);
   const [detailTaskId, setDetailTaskId] = createSignal<string>();
   const detailTask = () => tasks.find(task => task.id === detailTaskId());
   const [selectedTaskId, setSelectedTaskId] = createSignal(props.initialTaskId);
@@ -125,7 +118,7 @@ export function DownloadManager(props: {
         (right.history.at(-1)?.time ?? 0) - (left.history.at(-1)?.time ?? 0)
     )[0];
     const live = task.status === "active";
-    const history = activity?.history ?? [];
+    const history = activity?.history ?? task.aria2History ?? [];
     const latest = history.at(-1);
     const peak = history.reduce<number | undefined>((maximum, sample) => {
       const rate = networkRate(sample);
@@ -185,7 +178,11 @@ export function DownloadManager(props: {
                     onClick={() => setSelectedTaskId(task.id)}
                   >
                     <span class="download-task-avatar" aria-hidden="true">
-                      {props.renderTaskIcon(task)}
+                      {task.icon === "wine" ? (
+                        <span class="download-task-emoji">🍷</span>
+                      ) : (
+                        props.renderTaskIcon(task)
+                      )}
                     </span>
                     <span class="download-task-copy">
                       <strong>{task.title}</strong>

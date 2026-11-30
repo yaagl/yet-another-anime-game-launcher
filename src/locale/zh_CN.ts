@@ -158,9 +158,10 @@ export const zh_CN = {
   SETTING_WINE_VERSION_UPDATE_BUSY:
     "当前有任务正在运行、下载正在进行或游戏仍在运行，暂时不能更新 Wine 环境。",
   SETTING_QUICK_ACTIONS: "快速操作",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "应用推荐设置",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "此游戏使用全局 Wine。应用推荐设置也会为共用该环境的游戏切换 Wine 版本。",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS: "应用推荐启动设置",
+  SETTING_USE_RECOMMENDED_WINE: "使用推荐 Wine",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL: "此操作会切换启动器的全局 Wine。",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "当前：{0}。推荐：{1}。",
   SETTING_GENERAL: "通用",
   SETTING_DOWNLOAD: "下载",
   SETTING_GAME: "游戏",
@@ -188,6 +189,11 @@ export const zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "关闭启动器首页的动态视频背景，仅显示静态背景图。",
   SETTING_UI_LOCALE: "启动器界面语言",
+  SETTING_APPEARANCE_MODE: "外观模式",
+  SETTING_APPEARANCE_LIGHT: "浅色",
+  SETTING_APPEARANCE_DARK: "深色",
+  SETTING_APPEARANCE_SYSTEM: "跟随系统",
+  SETTING_APPEARANCE_SAVE_FAILED: "无法保存外观设置",
   SETTING_THEME_COLOR: "启动器主题色",
   SETTING_THEME_COLOR_CUSTOM: "自定义颜色",
   SETTING_RESTART_TO_TAKE_EFFECT: "此设置将从下次启动生效",
@@ -350,7 +356,6 @@ export const zh_CN = {
   INIT_ENVIRONMENT_DESC:
     "需要先初始化 Wine 运行环境，才能安装或启动游戏。你也可以先跳过，稍后再初始化。",
   INIT_ENVIRONMENT_CONFIRM_DESC: "本次初始化将安装并启用以下 Wine 版本：\n{0}",
-  INIT_ENVIRONMENT_USE_RECOMMENDED: "使用推荐设置",
   INIT_ENVIRONMENT_CUSTOM_WINE: "自定义 Wine 版本",
   INIT_ENVIRONMENT_WINE_VERSION: "Wine 版本",
   WINE_MISSING_TITLE: "当前 Wine 不可用",

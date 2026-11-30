@@ -173,7 +173,7 @@ function SophonSettingsForm(props: {
           <Text fontSize="$lg" fontWeight={600}>
             {text().title}
           </Text>
-          <Text size="sm" color="rgba(255, 255, 255, 0.7)">
+          <Text size="sm" color="rgba(var(--app-ink), 0.7)">
             {text().intro}
           </Text>
           <For
@@ -188,13 +188,13 @@ function SophonSettingsForm(props: {
             aria-labelledby="sophon-advanced-heading"
             spacing="$5"
             alignItems="stretch"
-            bg="rgba(255, 255, 255, 0.045)"
+            bg="rgba(var(--app-ink), 0.045)"
             borderWidth="1px"
-            borderColor="rgba(255, 255, 255, 0.13)"
+            borderColor="rgba(var(--app-ink), 0.13)"
             borderRadius={12}
             p="$5"
           >
-            <Box color="rgba(255, 255, 255, 0.92)">
+            <Box color="rgba(var(--app-ink), 0.92)">
               <Text as="h3" id="sophon-advanced-heading" fontWeight={600}>
                 {props.locale.get("SETTING_ADVANCED")}
               </Text>
@@ -235,7 +235,7 @@ function SophonSettingsForm(props: {
                 <FormHelperText>{text().diskRequired}</FormHelperText>
               </Show>
             </FormControl>
-            <Divider borderColor="rgba(255, 255, 255, 0.12)" />
+            <Divider borderColor="rgba(var(--app-ink), 0.12)" />
             <Choice
               label={text().writeMode}
               value={value().writeMode}
@@ -260,14 +260,14 @@ function SophonSettingsForm(props: {
               </Switch>
               <FormHelperText>{text().preserveHelp}</FormHelperText>
             </FormControl>
-            <Divider borderColor="rgba(255, 255, 255, 0.12)" />
+            <Divider borderColor="rgba(var(--app-ink), 0.12)" />
             <Switch
               checked={value().debugLogging}
               onChange={() => update({ debugLogging: !value().debugLogging })}
             >
               {text().debugLogging}
             </Switch>
-            <Text size="sm" color="rgba(255, 255, 255, 0.7)">
+            <Text size="sm" color="rgba(var(--app-ink), 0.7)">
               {text().debugHelp}
             </Text>
           </VStack>
@@ -277,7 +277,11 @@ function SophonSettingsForm(props: {
             </Text>
           </Show>
           <HStack spacing="$3">
-            <Button type="submit" disabled={!dirty() || Boolean(invalid())}>
+            <Button
+              class="app-primary-button"
+              type="submit"
+              disabled={!dirty() || Boolean(invalid())}
+            >
               {saving() ? text().saving : props.locale.get("SETTING_SAVE")}
             </Button>
             <Button

@@ -378,6 +378,7 @@ export class SophonClient {
             updateStream(`sophon:${taskId}`, {
               sophonActivity: activity,
               phaseKind: transferring ? "transferring" : "verifying",
+              currentFile: event.filename || undefined,
               progress: progress.overall_percent,
               speed: progress.download_speed ?? 0,
               downloaded: progress.downloaded_size ?? 0,

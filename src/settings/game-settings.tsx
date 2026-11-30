@@ -78,15 +78,16 @@ export class GameSettings extends SettingsController<GameLoadedSettings> {
     );
   }
 
-  private get showGameWineTab() {
+  private showGameWineTab(props: SettingsUIProps) {
     return Boolean(
-      this.options.wineTag &&
-        this.options.wineOptions &&
-        this.options.onWineTagChange
+      props.recommendedWine ||
+        (this.options.wineTag &&
+          this.options.wineOptions &&
+          this.options.onWineTagChange)
     );
   }
 
-  protected renderTabList(_props: SettingsUIProps): JSXElement {
+  protected renderTabList(props: SettingsUIProps): JSXElement {
     return (
       <>
         <Tab>{this.locale.get("SETTING_GAME")}</Tab>
@@ -94,7 +95,7 @@ export class GameSettings extends SettingsController<GameLoadedSettings> {
         <Tab>
           {this.locale.currentLanguage.startsWith("zh") ? "启动" : "Launch"}
         </Tab>
-        <Show when={this.showGameWineTab}>
+        <Show when={this.showGameWineTab(props)}>
           <Tab>Wine</Tab>
         </Show>
       </>
@@ -108,7 +109,11 @@ export class GameSettings extends SettingsController<GameLoadedSettings> {
         <GameTab
           locale={this.locale}
           gameProxyEnabled={settings.gameProxyEnabled}
-          GameInstallDirConfig={settings.gameInstallDir}
+          GameInstallDirConfig={() => (
+            <settings.gameInstallDir
+              onGameInstallDirChange={props.onGameInstallDirChange}
+            />
+          )}
           ProxyEnabledConfig={settings.proxyEnabled}
           ProxyHostConfig={settings.proxyHost}
           MetalHUDConfig={settings.metalHUD}
@@ -129,19 +134,21 @@ export class GameSettings extends SettingsController<GameLoadedSettings> {
         />
         <LaunchTab
           locale={this.locale}
-          onApplyRecommendedSettings={props.onApplyRecommendedSettings}
-          recommendedSettingsDisabled={props.recommendedSettingsDisabled}
-          recommendedSettingsUsesSharedWine={
-            props.recommendedSettingsUsesSharedWine
+          onApplyRecommendedLaunchSettings={
+            props.onApplyRecommendedLaunchSettings
+          }
+          recommendedLaunchSettingsDisabled={
+            props.recommendedLaunchSettingsDisabled
           }
           ChannelClientConfig={settings.channelClientGame}
           onOpenGlobalSettings={props.onOpenGlobalSettings}
           DebugModeConfig={settings.debugMode}
           CustomEnvironmentVariablesConfig={settings.customEnvironmentVariables}
         />
-        <Show when={this.showGameWineTab}>
+        <Show when={this.showGameWineTab(props)}>
           <GameWineTab
             locale={this.locale}
+            recommendedWine={props.recommendedWine}
             wineTag={this.options.wineTag}
             wineOptions={this.options.wineOptions}
             onWineTagChange={this.options.onWineTagChange}

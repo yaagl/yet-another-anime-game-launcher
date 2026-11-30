@@ -581,11 +581,7 @@ export function SophonDownloadDetails(props: {
   };
 
   return (
-    <section
-      class="download-details"
-      data-theme="dark"
-      aria-label="Sophon activity"
-    >
+    <section class="download-details" aria-label="Sophon activity">
       <div class="activity-main">
         <div class="activity-heading">
           <div>

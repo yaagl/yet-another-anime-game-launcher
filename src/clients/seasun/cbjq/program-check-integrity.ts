@@ -46,6 +46,13 @@ export async function* checkIntegrityProgram({
   ];
   for (const entry of entries) {
     const localPath = join(gameDir, entry.remoteName);
+    yield [
+      "setStateText",
+      "SCANNING_FILES",
+      String(count),
+      String(entries.length),
+      entry.remoteName,
+    ];
     try {
       const fileStats = await stats(localPath);
       if (fileStats.size !== entry.fileSize) {
@@ -60,14 +67,14 @@ export async function* checkIntegrityProgram({
       toFix.push(entry);
     }
     count++;
-    yield [
-      "setStateText",
-      "SCANNING_FILES",
-      String(count),
-      String(entries.length),
-    ];
     yield ["setProgress", (count / entries.length) * 100];
   }
+  yield [
+    "setStateText",
+    "SCANNING_FILES",
+    String(count),
+    String(entries.length),
+  ];
   await storage.setKey("patched", null);
   if (toFix.length == 0) {
     return;

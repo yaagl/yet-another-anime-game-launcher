@@ -21,6 +21,7 @@ type DownloadTaskRecord = {
   key?: string;
   title: string;
   progressTitle?: string;
+  currentFile?: string;
   phaseKind?: DownloadTaskPhase;
   phase: string;
   phaseTransferring: boolean;
@@ -35,6 +36,8 @@ type DownloadTaskRecord = {
   total: number;
   completedAria2Downloaded: number;
   completedAria2Total: number;
+  startedAt: number;
+  aria2History: NonNullable<DownloadTaskSnapshot["aria2History"]>;
   fileIndex?: number;
   fileCount?: number;
 };
@@ -64,7 +67,8 @@ function taskStatus(record: DownloadTaskRecord): DownloadStatus {
 
 function aria2Overall(record: DownloadTaskRecord) {
   const streams = [...record.streams.values()].filter(
-    stream => stream.kind === "aria2" && !streamIsTerminal(stream)
+    stream =>
+      stream.kind === "aria2" && !stream.runtime && !streamIsTerminal(stream)
   );
   const downloaded =
     record.completedAria2Downloaded +
@@ -79,11 +83,14 @@ function aria2Overall(record: DownloadTaskRecord) {
   };
 }
 
-function taskFiles(record: DownloadTaskRecord): DownloadFileSnapshot[] {
-  if (!record.phaseTransferring) return [];
+function taskFiles(
+  streams: DownloadStream[],
+  transferring: boolean
+): DownloadFileSnapshot[] {
+  if (!transferring) return [];
   const files: DownloadFileSnapshot[] = [];
-  for (const stream of record.streams.values()) {
-    if (streamIsTerminal(stream)) continue;
+  for (const stream of streams) {
+    if (streamIsTerminal(stream) || stream.phaseKind === "verifying") continue;
     if (stream.kind === "sophon" && stream.files) files.push(...stream.files);
     else
       files.push({
@@ -100,6 +107,21 @@ function taskFiles(record: DownloadTaskRecord): DownloadFileSnapshot[] {
 
 function toSnapshot(record: DownloadTaskRecord): DownloadTaskSnapshot {
   const streams = [...record.streams.values()];
+  const icon = streams.find(stream => stream.icon)?.icon;
+  const aria2 = streams.filter(
+    stream =>
+      stream.kind === "aria2" &&
+      stream.phaseKind !== "verifying" &&
+      !streamIsTerminal(stream)
+  );
+  const download = aria2.find(stream => stream.status === "active") ?? aria2[0];
+  const runtime = download?.runtime ? download : undefined;
+  const transferring = Boolean(download) || record.phaseTransferring;
+  const currentFile =
+    download?.title ??
+    streams.find(stream => !streamIsTerminal(stream) && stream.currentFile)
+      ?.currentFile ??
+    record.currentFile;
   const fallback = aria2Overall(record);
   const sophonActivities = new Map<
     string,
@@ -109,24 +131,29 @@ function toSnapshot(record: DownloadTaskRecord): DownloadTaskSnapshot {
     if (stream.sophonActivity)
       sophonActivities.set(stream.id, stream.sophonActivity);
   }
-  const downloaded = record.explicitOverall
-    ? record.downloaded
-    : fallback.downloaded;
-  const total = record.explicitOverall ? record.total : fallback.total;
+  const downloaded =
+    runtime?.downloaded ??
+    (record.explicitOverall ? record.downloaded : fallback.downloaded);
+  const total =
+    runtime?.total ?? (record.explicitOverall ? record.total : fallback.total);
   return {
     id: record.id,
     key: record.key,
     title: record.title,
+    ...(icon ? { icon } : {}),
+    ...(currentFile ? { currentFile } : {}),
     ...(record.progressTitle ? { progressTitle: record.progressTitle } : {}),
-    phaseKind: record.phaseKind,
+    phaseKind: download ? "transferring" : record.phaseKind,
     phase: record.phase,
-    transferring: record.phaseTransferring,
+    transferring,
     status: taskStatus(record),
     progress: clampProgress(
-      record.explicitOverall ? record.progress : fallback.progress
+      runtime?.progress ??
+        (record.explicitOverall ? record.progress : fallback.progress)
     ),
-    indeterminate: record.explicitOverall ? !record.totalKnown : total <= 0,
-    speed: record.phaseTransferring
+    indeterminate:
+      !runtime && record.explicitOverall ? !record.totalKnown : total <= 0,
+    speed: transferring
       ? streams
           .filter(stream => stream.status === "active")
           .reduce((sum, stream) => sum + stream.speed, 0)
@@ -136,7 +163,10 @@ function toSnapshot(record: DownloadTaskRecord): DownloadTaskSnapshot {
     fileIndex: record.fileIndex,
     fileCount: record.fileCount,
     engines: [...record.engines],
-    files: taskFiles(record),
+    files: taskFiles(streams, transferring),
+    ...(record.aria2History.length
+      ? { aria2History: record.aria2History }
+      : {}),
     ...(sophonActivities.size ? { sophonActivities } : {}),
     canPause: streams.some(
       stream =>
@@ -183,6 +213,8 @@ export function beginDownloadTask(metadata: DownloadTaskMetadata): string {
     total: 0,
     completedAria2Downloaded: 0,
     completedAria2Total: 0,
+    startedAt: performance.now(),
+    aria2History: [],
   });
   if (metadata.showImmediately) emit();
   return id;
@@ -236,6 +268,7 @@ export function updateDownloadStream(stream: DownloadStream) {
   record.streams.set(stream.id, stream);
   if (stream.phaseKind !== undefined) record.phaseKind = stream.phaseKind;
   record.engines.add(stream.kind);
+  if (stream.kind === "aria2") sampleAria2Speed(record);
   if (stream.kind === "sophon" && stream.total > 0) {
     Object.assign(record, {
       explicitOverall: true,
@@ -248,11 +281,28 @@ export function updateDownloadStream(stream: DownloadStream) {
   emit();
 }
 
+function sampleAria2Speed(record: DownloadTaskRecord) {
+  const time = (performance.now() - record.startedAt) / 1000;
+  const history = record.aria2History;
+  if (Math.floor(history.at(-1)?.time ?? -1) === Math.floor(time)) return;
+  const active = [...record.streams.values()].filter(
+    stream =>
+      stream.kind === "aria2" && stream.status === "active" && stream.total > 0
+  );
+  if (!active.length) return;
+  const speed = active.reduce((sum, stream) => sum + stream.speed, 0);
+  record.aria2History = [
+    ...history.filter(sample => time - sample.time <= 60),
+    { time, values: { "common.network": speed } },
+  ];
+}
+
 export function detachDownloadStream(stream: DownloadStream) {
   const record = stream.ownerTaskId ? tasks.get(stream.ownerTaskId) : undefined;
   if (!record) return;
   if (
     stream.kind === "aria2" &&
+    !stream.runtime &&
     !record.explicitOverall &&
     stream.status !== "cancelled"
   ) {
@@ -284,11 +334,13 @@ export function updateDownloadTaskOverall(
 export function updateDownloadTaskPhase(
   id: string,
   phase: string,
-  transferring: boolean
+  transferring: boolean,
+  currentFile?: string
 ) {
   const record = tasks.get(id);
   if (!record) return;
   record.phase = phase;
+  record.currentFile = currentFile;
   record.phaseTransferring = transferring;
   if (!transferring) {
     record.fileIndex = undefined;

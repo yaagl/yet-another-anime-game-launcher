@@ -63,6 +63,7 @@ interface InstallationMetrics {
     missingFiles: number;
     brokenFiles: number;
   };
+  download?: SophonMetric;
   downloadedChunks: number;
   processing: { bytes: number };
   retries: number;
@@ -70,8 +71,14 @@ interface InstallationMetrics {
 
 interface UpdateMetrics {
   common: CommonMetrics;
-  patch: { retainedBytes: number; verifiedBytes: number; bundlesReady: number };
-  repair: { files: number };
+  patch: {
+    data: SophonMetric;
+    network: SophonMetric;
+    retainedBytes: number;
+    verifiedBytes: number;
+    bundlesReady: number;
+  };
+  repair: { files: number; download?: SophonMetric };
   skippedFiles: number;
   cachedFiles: number;
 }
@@ -102,6 +109,18 @@ export function progressEvent(
   const active = (resources?.downloads ?? []).filter(
     payload => payload.receivedBytes < payload.totalBytes
   );
+  const patch =
+    (phase === "caching" || phase === "running") && "patch" in metrics
+      ? metrics.patch
+      : undefined;
+  const payload =
+    patch?.data ??
+    ("download" in metrics
+      ? metrics.download
+      : phase === "repairing" && "repair" in metrics
+      ? metrics.repair.download
+      : undefined);
+  const transfer = payload?.total === undefined ? network : payload;
   if (
     phase === "scanning" ||
     phase === "trimming" ||
@@ -109,7 +128,7 @@ export function progressEvent(
     (phase === "running" &&
       active.length === 0 &&
       write.completed < (write.total ?? 0) &&
-      network.completed >= (network.total ?? 0))
+      transfer.completed >= (transfer.total ?? 0))
   ) {
     const processed =
       phase === "scanning" && "verification" in metrics
@@ -128,18 +147,23 @@ export function progressEvent(
       overall_progress: { overall_percent: processed ? percent(processed) : 0 },
     };
   }
-  if (phase === "metadata" || network.total === undefined) return;
+  const speed = patch?.network ?? network;
+  if (phase === "metadata" || transfer.total === undefined) return;
   return {
     type: "chunk_progress",
     task_id: taskId,
-    filename: snapshot.currentFile ?? "",
+    filename:
+      (patch &&
+        active.find(item => item.receivedBytes > item.retainedBytes)?.id) ??
+      snapshot.currentFile ??
+      "",
     current_file_index: files.completed,
     total_file_count: files.total,
     overall_progress: {
-      downloaded_size: network.completed,
-      total_size: network.total,
-      download_speed: network.rate ?? network.averageRate ?? 0,
-      overall_percent: percent(network),
+      downloaded_size: transfer.completed,
+      total_size: transfer.total,
+      download_speed: speed.rate ?? speed.averageRate ?? 0,
+      overall_percent: percent(transfer),
     },
     active_files: active.slice(0, 8).map(payload => ({
       filename: payload.id,

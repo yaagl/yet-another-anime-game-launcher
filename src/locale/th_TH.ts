@@ -163,9 +163,11 @@ export const th_TH: typeof zh_CN = {
   SETTING_WINE_VERSION_UPDATE_BUSY:
     "Wine environment updates are unavailable while a task, download, or game is running.",
   SETTING_QUICK_ACTIONS: "การทำงานด่วน",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "ใช้การตั้งค่าที่แนะนำ",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "เกมนี้ใช้สภาพแวดล้อม Wine ร่วมกัน การใช้ค่าที่แนะนำจะเลือกเวอร์ชัน Wine ให้เกมอื่นที่ใช้สภาพแวดล้อมเดียวกันด้วย",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS: "ใช้การตั้งค่าการเปิดเกมที่แนะนำ",
+  SETTING_USE_RECOMMENDED_WINE: "ใช้ Wine ที่แนะนำ",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL:
+    "การดำเนินการนี้จะเปลี่ยนเวอร์ชัน Wine ส่วนกลางของตัวเปิดเกม",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "ปัจจุบัน: {0} แนะนำ: {1}",
   SETTING_GENERAL: "ทั่วไป",
   SETTING_DOWNLOAD: "ดาวน์โหลด",
   SETTING_GAME: "เกม",
@@ -194,6 +196,11 @@ export const th_TH: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "ปิดใช้งานพื้นหลังวิดีโอแบบเคลื่อนไหวบนหน้าแรก และแสดงภาพพื้นหลังแบบนิ่งแทน",
   SETTING_UI_LOCALE: "ภาษาของลันเชอร์",
+  SETTING_APPEARANCE_MODE: "รูปลักษณ์",
+  SETTING_APPEARANCE_LIGHT: "สว่าง",
+  SETTING_APPEARANCE_DARK: "มืด",
+  SETTING_APPEARANCE_SYSTEM: "ตามระบบ",
+  SETTING_APPEARANCE_SAVE_FAILED: "ไม่สามารถบันทึกการตั้งค่ารูปลักษณ์ได้",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT: "การตั้งค่านี้จะมีผลหลังจากรีสตาร์ท",
@@ -362,7 +369,6 @@ export const th_TH: typeof zh_CN = {
   INIT_ENVIRONMENT_DESC:
     "The Wine runtime environment must be initialized before installing or launching the game. You can skip this now and initialize it later.",
   INIT_ENVIRONMENT_CONFIRM_DESC: en.INIT_ENVIRONMENT_CONFIRM_DESC,
-  INIT_ENVIRONMENT_USE_RECOMMENDED: en.INIT_ENVIRONMENT_USE_RECOMMENDED,
   INIT_ENVIRONMENT_CUSTOM_WINE: en.INIT_ENVIRONMENT_CUSTOM_WINE,
   INIT_ENVIRONMENT_WINE_VERSION: en.INIT_ENVIRONMENT_WINE_VERSION,
   WINE_MISSING_TITLE: en.WINE_MISSING_TITLE,

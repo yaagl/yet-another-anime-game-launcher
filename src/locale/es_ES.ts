@@ -167,9 +167,12 @@ export const es_ES: typeof zh_CN = {
   SETTING_WINE_VERSION_CONFIRM: en.SETTING_WINE_VERSION_CONFIRM,
   SETTING_WINE_VERSION_UPDATE_BUSY: en.SETTING_WINE_VERSION_UPDATE_BUSY,
   SETTING_QUICK_ACTIONS: "Acciones rápidas",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "Aplicar configuraciones recomendadas",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "Este juego usa el entorno compartido de Wine. El ajuste también selecciona la versión de Wine para los demás juegos que lo usan.",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS:
+    "Aplicar los ajustes de inicio recomendados",
+  SETTING_USE_RECOMMENDED_WINE: "Usar Wine recomendado",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL:
+    "Esto cambia la versión global de Wine del lanzador.",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "Actual: {0}. Recomendado: {1}.",
   SETTING_GENERAL: "General",
   SETTING_DOWNLOAD: "Descarga",
   SETTING_GAME: "Juego",
@@ -198,6 +201,12 @@ export const es_ES: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "Desactiva el fondo de video animado de la página de inicio y muestra la imagen de fondo estática.",
   SETTING_UI_LOCALE: en.SETTING_UI_LOCALE,
+  SETTING_APPEARANCE_MODE: "Apariencia",
+  SETTING_APPEARANCE_LIGHT: "Claro",
+  SETTING_APPEARANCE_DARK: "Oscuro",
+  SETTING_APPEARANCE_SYSTEM: "Sistema",
+  SETTING_APPEARANCE_SAVE_FAILED:
+    "No se pudo guardar la configuración de apariencia",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT: en.SETTING_RESTART_TO_TAKE_EFFECT,
@@ -370,7 +379,6 @@ export const es_ES: typeof zh_CN = {
   INIT_ENVIRONMENT_DESC:
     "The Wine runtime environment must be initialized before installing or launching the game. You can skip this now and initialize it later.",
   INIT_ENVIRONMENT_CONFIRM_DESC: en.INIT_ENVIRONMENT_CONFIRM_DESC,
-  INIT_ENVIRONMENT_USE_RECOMMENDED: en.INIT_ENVIRONMENT_USE_RECOMMENDED,
   INIT_ENVIRONMENT_CUSTOM_WINE: en.INIT_ENVIRONMENT_CUSTOM_WINE,
   INIT_ENVIRONMENT_WINE_VERSION: en.INIT_ENVIRONMENT_WINE_VERSION,
   WINE_MISSING_TITLE: en.WINE_MISSING_TITLE,

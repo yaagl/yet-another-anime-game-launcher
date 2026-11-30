@@ -1,9 +1,13 @@
-import type { SophonActivity } from "../integrations/sophon-activity";
+import type {
+  ActivitySample,
+  SophonActivity,
+} from "../integrations/sophon-activity";
 
 /** Shared download-domain data. This module deliberately has no runtime
  * dependencies so the scheduler and task registry can depend on it without
  * depending on each other. */
 export type DownloadStreamKind = "aria2" | "sophon";
+export type DownloadTaskIcon = "wine";
 
 export type DownloadTaskPhase = "verifying" | "transferring";
 
@@ -33,6 +37,9 @@ export interface DownloadStream {
   /** Per-game control namespace. Undefined streams are launcher-global. */
   key?: string;
   title: string;
+  icon?: DownloadTaskIcon;
+  runtime?: boolean;
+  currentFile?: string;
   phaseKind?: DownloadTaskPhase;
   status: DownloadStatus;
   progress: number;
@@ -54,6 +61,8 @@ export type DownloadTaskSnapshot = {
   id: string;
   key?: string;
   title: string;
+  icon?: DownloadTaskIcon;
+  currentFile?: string;
   /** Short heading for the selected game's progress card. */
   progressTitle?: string;
   phaseKind?: DownloadTaskPhase;
@@ -69,6 +78,7 @@ export type DownloadTaskSnapshot = {
   fileCount?: number;
   engines: DownloadStreamKind[];
   files: DownloadFileSnapshot[];
+  aria2History?: readonly ActivitySample[];
   sophonActivities?: ReadonlyMap<string, SophonActivity>;
   canPause: boolean;
   canResume: boolean;
@@ -87,6 +97,7 @@ export type DownloadStreamUpdate = Partial<
   Pick<
     DownloadStream,
     | "phaseKind"
+    | "currentFile"
     | "status"
     | "progress"
     | "speed"

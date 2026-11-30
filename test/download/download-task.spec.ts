@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DownloadStream } from "@download/types";
 import {
   attachDownloadStream,
@@ -49,6 +49,7 @@ function makeStream(
 
 afterEach(() => {
   for (const id of createdTasks.splice(0)) endDownloadTask(id);
+  vi.restoreAllMocks();
 });
 
 describe("download task snapshots", () => {
@@ -91,6 +92,83 @@ describe("download task snapshots", () => {
     });
     expect(task.files).toHaveLength(1);
     expect(task.files[0]).toMatchObject({ name: "part-1.zip", progress: 25 });
+    expect(task.currentFile).toBe("part-1.zip");
+  });
+
+  it("shows the runtime archive and its bytes during a parent task's initialization", () => {
+    const taskId = createTask();
+    const scan = makeStream(taskId, {
+      id: "sophon",
+      kind: "sophon",
+      phaseKind: "verifying",
+      currentFile: "data.blk",
+    });
+    attachDownloadStream(scan);
+    updateDownloadStream(scan);
+    updateDownloadTaskPhase(taskId, "Verifying", false, "data.blk");
+    expect(getDownloadTasks()[0].currentFile).toBe("data.blk");
+    detachDownloadStream(scan);
+
+    updateDownloadTaskPhase(taskId, "Initializing", false);
+    const runtime = makeStream(taskId, {
+      runtime: true,
+      title: "dxmt-runtime.zip",
+      downloaded: 8,
+      total: 16,
+      progress: 50,
+    });
+    attachDownloadStream(runtime);
+    expect(getDownloadTasks()[0]).toMatchObject({
+      phase: "Initializing",
+      phaseKind: "transferring",
+      transferring: true,
+      currentFile: "dxmt-runtime.zip",
+      downloaded: 8,
+      total: 16,
+      progress: 50,
+      files: [expect.objectContaining({ name: "dxmt-runtime.zip" })],
+    });
+    detachDownloadStream(runtime);
+    expect(getDownloadTasks()[0].currentFile).toBeUndefined();
+  });
+
+  it("keeps one minute of aria2 speed samples across files and skips paused streams", () => {
+    const clock = vi.spyOn(performance, "now").mockReturnValue(0);
+    const taskId = createTask();
+    const stream = makeStream(taskId);
+    attachDownloadStream(stream);
+    updateDownloadStream(stream);
+
+    clock.mockReturnValue(100);
+    updateDownloadStream(stream);
+    clock.mockReturnValue(1000);
+    updateDownloadStream({ ...stream, speed: 2048 });
+    clock.mockReturnValue(2000);
+    updateDownloadStream({ ...stream, status: "paused" });
+    detachDownloadStream(stream);
+
+    expect(getDownloadTasks()[0].aria2History).toEqual([
+      { time: 0, values: { "common.network": 1024 } },
+      { time: 1, values: { "common.network": 2048 } },
+    ]);
+
+    const nextFile = makeStream(taskId, { id: "next-file", speed: 4096 });
+    clock.mockReturnValue(61_000);
+    attachDownloadStream(nextFile);
+    updateDownloadStream(nextFile);
+    expect(getDownloadTasks()[0].aria2History).toEqual([
+      { time: 1, values: { "common.network": 2048 } },
+      { time: 61, values: { "common.network": 4096 } },
+    ]);
+  });
+
+  it("uses the Wine icon while the task owns the Wine archive stream", () => {
+    const taskId = createTask();
+    const stream = makeStream(taskId, { icon: "wine" });
+    attachDownloadStream(stream);
+    expect(getDownloadTasks()[0].icon).toBe("wine");
+    detachDownloadStream(stream);
+    expect(getDownloadTasks()[0].icon).toBeUndefined();
   });
 
   it("shows at most eight concurrent Sophon files", () => {

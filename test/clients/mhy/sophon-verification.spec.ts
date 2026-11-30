@@ -4,19 +4,22 @@ import type { Locale } from "@locale";
 import { createSophonGame } from "@src/clients/mhy/sophon-game";
 import { getSophonClient } from "@src/integrations/sophon-sidecar";
 import type { SophonInstallOptionsMetadata } from "@src/integrations/sophon-install-options";
+import { fileOrDirExists, writeFile } from "@platform/neutralino";
+import type { SophonOnlineGameInfo } from "@sophon";
 
 vi.mock("@src/integrations/sophon-sidecar", () => ({
   getSophonClient: vi.fn(),
 }));
 vi.mock("@platform/neutralino", () => ({
-  fileOrDirExists: async () => false,
-  writeFile: async () => undefined,
+  fileOrDirExists: vi.fn(async () => false),
+  writeFile: vi.fn(async () => undefined),
 }));
 vi.mock("@runtime/macos-filesystem", () => ({
   mkdirp: async () => undefined,
 }));
 
 const directory = "/games/alternate";
+const info = { version: "2.1.0", install_size: 0 } as SophonOnlineGameInfo;
 const catalog: SophonInstallOptionsMetadata = {
   version: "2.1.0",
   modes: [
@@ -37,7 +40,13 @@ const sophon = {
   streamOperationProgress: vi.fn(async function* () {}),
 };
 const game = createSophonGame(
-  { id: "nap_global", channel_id: 1, subchannel_id: 0, cps: "test" } as Server,
+  {
+    id: "nap_global",
+    executable: "Game.exe",
+    channel_id: 1,
+    subchannel_id: 0,
+    cps: "test",
+  } as Server,
   {} as Locale,
   {
     namespace: "nap",
@@ -50,9 +59,88 @@ const game = createSophonGame(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(fileOrDirExists).mockResolvedValue(false);
   vi.mocked(getSophonClient).mockResolvedValue(
     sophon as unknown as Awaited<ReturnType<typeof getSophonClient>>
   );
+});
+
+it("prepares an existing installation without starting Sophon repair when verification is skipped", async () => {
+  vi.mocked(fileOrDirExists).mockResolvedValueOnce(true);
+  await expect(
+    game.install(directory, info, undefined, true).next()
+  ).resolves.toMatchObject({ done: true });
+  expect(writeFile).toHaveBeenCalledWith(
+    `${directory}/config.ini`,
+    expect.stringContaining("channel=1")
+  );
+  expect(getSophonClient).not.toHaveBeenCalled();
+});
+
+it("runs repair by default when importing an existing installation", async () => {
+  vi.mocked(fileOrDirExists).mockResolvedValueOnce(true);
+  for await (const _ of game.install(directory, info)) {
+    // Run the import through completion.
+  }
+  expect(sophon.startRepair).toHaveBeenCalledOnce();
+});
+
+it("rejects skipping verification when the selected game executable is missing", async () => {
+  await expect(
+    game.install(directory, info, undefined, true).next()
+  ).rejects.toThrow(
+    "The import options no longer match the installation directory"
+  );
+  expect(writeFile).not.toHaveBeenCalled();
+  expect(getSophonClient).not.toHaveBeenCalled();
+});
+
+it("uses the verification manifest and selected resources when importing", async () => {
+  vi.mocked(fileOrDirExists).mockResolvedValueOnce(true);
+  const selection = {
+    version: catalog.version,
+    mode: "base" as const,
+    voicePacks: ["en-us"],
+  };
+
+  for await (const _ of game.install(
+    directory,
+    info,
+    undefined,
+    false,
+    selection
+  )) {
+    // Run the import through completion.
+  }
+
+  expect(sophon.getInstallOptions).toHaveBeenCalledOnce();
+  expect(sophon.getInstallOptions).toHaveBeenCalledWith(
+    "nap",
+    directory,
+    "verify"
+  );
+  expect(sophon.startRepair).toHaveBeenCalledWith(
+    expect.objectContaining({
+      gamedir: directory,
+      selection: { ...selection, voicePacks: ["ja-jp", "en-us"] },
+    }),
+    "nap"
+  );
+});
+
+it("rejects import verification if the existing installation disappeared", async () => {
+  await expect(
+    game
+      .install(directory, info, undefined, false, {
+        version: catalog.version,
+        mode: "base",
+        voicePacks: ["en-us"],
+      })
+      .next()
+  ).rejects.toThrow(
+    "The import options no longer match the installation directory"
+  );
+  expect(sophon.startRepair).not.toHaveBeenCalled();
 });
 
 it("finishes a pending update before checking the selected resources and preserving installed voices", async () => {

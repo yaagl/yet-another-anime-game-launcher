@@ -18,6 +18,7 @@ import {
   resolveDownloadTaskId,
   updateDownloadTaskOverall,
 } from "../download/task-registry";
+import type { DownloadTaskIcon } from "../download/types";
 import { log } from "../logging/logger";
 import {
   downloadPercent,
@@ -239,6 +240,8 @@ export async function createAria2({
     uri: string;
     absDst: string;
     checksum?: string;
+    icon?: DownloadTaskIcon;
+    runtimeName?: string;
     /** Associates the download with a per-game download control key. */
     downloadKey?: string;
   }) {
@@ -415,7 +418,9 @@ export async function createAria2({
       kind: "aria2",
       taskId: gid,
       key: options.downloadKey,
-      title: basename(options.absDst),
+      title: options.runtimeName ?? basename(options.absDst),
+      icon: options.icon,
+      runtime: Boolean(options.runtimeName),
       status: "active",
       progress: 0,
       speed: 0,

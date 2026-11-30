@@ -55,6 +55,7 @@ export function SophonPredownloadDirectory(props: {
       />
       <HStack spacing="$2" mt="$2" flexWrap="wrap">
         <Button
+          class="app-primary-button"
           type="button"
           size="sm"
           disabled={disabled()}

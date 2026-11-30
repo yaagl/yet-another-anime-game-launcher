@@ -43,6 +43,7 @@ export function presentTaskStatus(
         titleKey: "CHECKING_GAME_INTEGRITY",
         index: count(values[0]),
         count: count(values[1]),
+        file: text(values[2]),
       };
     case "CHECKING_DOWNLOAD_FILES":
       return {

@@ -248,11 +248,19 @@ export async function createHK4EChannelClient({
     installOptions: sophon.installOptions,
     async *install(
       selection: string,
-      options?: SophonInstallSelection
+      options?: SophonInstallSelection,
+      skipVerification?: boolean,
+      importVerification?: SophonInstallSelection
     ): TaskProgram {
       const info = await loadVersionInfo(selection);
       if (!info) return;
-      yield* sophon.install(selection, info, options);
+      yield* sophon.install(
+        selection,
+        info,
+        options,
+        skipVerification,
+        importVerification
+      );
       await refreshInstalledVersion(selection);
       batch(() => {
         setInstalled("INSTALLED");

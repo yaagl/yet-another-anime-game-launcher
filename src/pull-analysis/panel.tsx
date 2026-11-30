@@ -40,6 +40,7 @@ export type PullArchiveStatus = number | "loading" | "unavailable";
 
 export function PullAnalysisDialog(props: {
   opened: boolean;
+  gameInstalled: boolean;
   installDir?: string;
   executable?: string;
   winePrefix?: string;
@@ -194,6 +195,17 @@ export function PullAnalysisDialog(props: {
 
   async function importGame() {
     if (importBusy() || !historyAvailable()) return;
+    if (!props.gameInstalled) {
+      notifyPullAnalysis(
+        "warning",
+        t("游戏尚未安装", "Game is not installed"),
+        t(
+          "请先安装游戏，或导入 UIGF 文件。",
+          "Install the game first, or import a UIGF file."
+        )
+      );
+      return;
+    }
     setImportBusy(true);
     setSyncing(true);
     setSyncProgress(undefined);

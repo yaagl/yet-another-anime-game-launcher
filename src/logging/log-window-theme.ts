@@ -1,28 +1,36 @@
-export type LogWindowTheme = "dark" | "light";
+import {
+  readAppearanceMode,
+  resolveAppearanceMode,
+  type ResolvedAppearanceMode,
+} from "../runtime/appearance";
 
-/**
- * The log window keeps its own appearance so it can stay readable next to a
- * game. The choice lives in Neutralino storage, which every window process
- * shares, so reopening the window restores the last theme.
- */
+export type LogWindowTheme = ResolvedAppearanceMode;
+
+// A manual choice in the log window overrides the shared launcher appearance.
 export const LOG_WINDOW_THEME_KEY = "yaagl_log_window_theme";
-
-export function normalizeLogWindowTheme(value: unknown): LogWindowTheme {
-  return value === "light" ? "light" : "dark";
-}
 
 export function nextLogWindowTheme(theme: LogWindowTheme): LogWindowTheme {
   return theme === "dark" ? "light" : "dark";
 }
 
-export async function readLogWindowTheme(): Promise<LogWindowTheme> {
+export async function readLogWindowThemeOverride(): Promise<
+  LogWindowTheme | undefined
+> {
   try {
-    return normalizeLogWindowTheme(
-      await Neutralino.storage.getData(LOG_WINDOW_THEME_KEY)
-    );
+    const theme = await Neutralino.storage.getData(LOG_WINDOW_THEME_KEY);
+    return theme === "light" || theme === "dark" ? theme : undefined;
   } catch {
-    return "dark";
+    return undefined;
   }
+}
+
+export async function readLauncherTheme(
+  systemAppearance: Pick<MediaQueryList, "matches">
+) {
+  return resolveAppearanceMode(
+    await readAppearanceMode(),
+    systemAppearance.matches
+  );
 }
 
 export async function writeLogWindowTheme(theme: LogWindowTheme) {

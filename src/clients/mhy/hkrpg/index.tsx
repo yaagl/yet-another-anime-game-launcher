@@ -143,9 +143,7 @@ export async function createHKRPGChannelClient({
   const [installed, setInstalled] = createSignal<ChannelClientInstallState>(
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
-  const [runtimeReady, setRuntimeReady] = createSignal(
-    await isDXMTInstalled()
-  );
+  const [runtimeReady, setRuntimeReady] = createSignal(await isDXMTInstalled());
   const [_gameInstallDir, setGameInstallDir] = createSignal(
     gameInstallDir ?? ""
   );
@@ -228,11 +226,19 @@ export async function createHKRPGChannelClient({
     installOptions: sophon.installOptions,
     async *install(
       selection: string,
-      options?: SophonInstallSelection
+      options?: SophonInstallSelection,
+      skipVerification?: boolean,
+      importVerification?: SophonInstallSelection
     ): TaskProgram {
       const info = await loadVersionInfo(selection);
       if (!info) return;
-      yield* sophon.install(selection, info, options);
+      yield* sophon.install(
+        selection,
+        info,
+        options,
+        skipVerification,
+        importVerification
+      );
       await refreshInstalledVersion(selection);
       batch(() => {
         setInstalled("INSTALLED");
@@ -287,7 +293,7 @@ export async function createHKRPGChannelClient({
       if (wine.attributes.renderBackend == "dxmt") {
         yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
-      yield* checkAndDownloadJadeite(aria2, wine);
+      yield* checkAndDownloadJadeite(aria2, wine, storage.namespace);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,

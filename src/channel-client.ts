@@ -97,8 +97,15 @@ export interface ChannelClient {
 
   update(): TaskProgram;
   installOptions?(path: string): Promise<SophonInstallOptionsMetadata | null>;
+  /** Relative path used to distinguish a legacy install from an import. */
+  legacyInstallMarker?: string;
   integrityOptions?(path: string): Promise<SophonInstallOptionsMetadata>;
-  install(path: string, options?: SophonInstallSelection): TaskProgram;
+  install(
+    path: string,
+    options?: SophonInstallSelection,
+    skipVerification?: boolean,
+    importVerification?: SophonInstallSelection
+  ): TaskProgram;
   predownload(): TaskProgram;
   launch(config: Config): TaskProgram;
   checkIntegrity(

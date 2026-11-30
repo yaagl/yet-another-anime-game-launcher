@@ -117,6 +117,7 @@ export function PullSettings(props: {
               when={props.accounts.length > 1 && exportVersion() === "v4.2"}
             >
               <Button
+                class="pull-analysis-export-button"
                 type="button"
                 size="xs"
                 variant="subtle"
@@ -159,6 +160,7 @@ export function PullSettings(props: {
                       </div>
                       <div class="pull-analysis-uid-actions">
                         <Button
+                          class="pull-analysis-export-button"
                           type="button"
                           size="xs"
                           variant="subtle"
@@ -175,6 +177,7 @@ export function PullSettings(props: {
                           {t("导出", "Export")}
                         </Button>
                         <Button
+                          class="pull-analysis-delete-button"
                           type="button"
                           size="xs"
                           variant="subtle"
@@ -234,6 +237,7 @@ export function PullSettings(props: {
                             {t("取消", "Cancel")}
                           </Button>
                           <Button
+                            class="pull-analysis-delete-button"
                             type="button"
                             size="xs"
                             variant="solid"
