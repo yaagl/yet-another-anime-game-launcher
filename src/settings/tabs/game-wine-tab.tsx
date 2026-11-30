@@ -9,6 +9,7 @@ import {
   WineEnvironmentInfo,
 } from "../../components/wine-environment";
 import { SettingsTabPanel } from "./settings-tab-panel";
+import type { SettingsUIProps } from "../settings-types";
 
 const AUTO_TAG = "__auto__";
 
@@ -26,6 +27,7 @@ function autoWineOptionLabel(locale: Locale, label?: string) {
 
 export function GameWineTab(props: {
   locale: Locale;
+  recommendedWine?: SettingsUIProps["recommendedWine"];
   wineEnabled?: () => boolean;
   autoWineLabel?: string;
   wineDataSupported?: boolean;
@@ -124,6 +126,31 @@ export function GameWineTab(props: {
   return (
     <SettingsTabPanel>
       <>
+        <Show when={props.recommendedWine} keyed>
+          {wine => (
+            <VStack alignItems="start" spacing="$1">
+              <Button
+                class="app-primary-button"
+                size="sm"
+                disabled={wine.disabled() || dirty() || busy() || savePending()}
+                onClick={wine.apply}
+              >
+                {props.locale.get("SETTING_USE_RECOMMENDED_WINE")}
+              </Button>
+              <span class="hyp-settings-muted">{wine.versions()}</span>
+              <Show when={wine.switchesGlobal()}>
+                <span class="hyp-settings-muted">
+                  {props.locale.get("SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL")}
+                </span>
+              </Show>
+              <Show when={wine.status()}>
+                <span class="hyp-settings-muted" role="status">
+                  {wine.status()}
+                </span>
+              </Show>
+            </VStack>
+          )}
+        </Show>
         <Show when={props.onWineEnabledChange}>
           <SettingSwitch
             id="gameWineEnabled"
@@ -226,43 +253,47 @@ export function GameWineTab(props: {
           </HStack>
         </Show>
 
-        <HStack
-          justifyContent="flex-end"
-          alignItems="center"
-          spacing="$3"
-          w="100%"
-          mt="$4"
-        >
-          <Checkbox
-            checked={migrate()}
-            disabled={
-              busy() || savePending() || (props.wineActionDisabled?.() ?? false)
-            }
-            title={props.locale.get("SETTING_GAME_WINE_MIGRATE_DESC")}
-            onChange={event =>
-              setMigrate((event.currentTarget as HTMLInputElement).checked)
-            }
+        <Show when={props.onWineTagChange}>
+          <HStack
+            justifyContent="flex-end"
+            alignItems="center"
+            spacing="$3"
+            w="100%"
+            mt="$4"
           >
-            {props.locale.get("SETTING_GAME_WINE_MIGRATE")}
-          </Checkbox>
-          <Show when={!draftEnabled() && currentEnabled()}>
-            <span class="hyp-settings-muted">
-              {props.locale.currentLanguage.startsWith("zh")
-                ? "不勾选则数据保留在独立 Prefix 中（可稍后手动清理）"
-                : "Unchecked keeps the data in the per-game prefix (clean it up manually later)"}
-            </span>
-          </Show>
-          <Button
-            class="app-primary-button"
-            size="sm"
-            disabled={
-              !dirty() || busy() || (props.wineActionDisabled?.() ?? false)
-            }
-            onClick={() => save()}
-          >
-            {props.locale.get("SETTING_SAVE")}
-          </Button>
-        </HStack>
+            <Checkbox
+              checked={migrate()}
+              disabled={
+                busy() ||
+                savePending() ||
+                (props.wineActionDisabled?.() ?? false)
+              }
+              title={props.locale.get("SETTING_GAME_WINE_MIGRATE_DESC")}
+              onChange={event =>
+                setMigrate((event.currentTarget as HTMLInputElement).checked)
+              }
+            >
+              {props.locale.get("SETTING_GAME_WINE_MIGRATE")}
+            </Checkbox>
+            <Show when={!draftEnabled() && currentEnabled()}>
+              <span class="hyp-settings-muted">
+                {props.locale.currentLanguage.startsWith("zh")
+                  ? "不勾选则数据保留在独立 Prefix 中（可稍后手动清理）"
+                  : "Unchecked keeps the data in the per-game prefix (clean it up manually later)"}
+              </span>
+            </Show>
+            <Button
+              class="app-primary-button"
+              size="sm"
+              disabled={
+                !dirty() || busy() || (props.wineActionDisabled?.() ?? false)
+              }
+              onClick={() => save()}
+            >
+              {props.locale.get("SETTING_SAVE")}
+            </Button>
+          </HStack>
+        </Show>
 
         <AppModal
           opened={overwriteConfirmOpen()}

@@ -16,6 +16,7 @@ export type SettingsUIProps = {
     disabled: () => boolean;
     versions: () => string;
     switchesGlobal: () => boolean;
+    status: () => string | undefined;
   };
   opened: boolean;
   onClose: (action: "check-integrity" | "close") => void;
