@@ -351,6 +351,29 @@
   opacity: 0.52;
 }
 
+:root[data-launcher-appearance="light"] .hyp-mhy-social {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 26px rgba(23, 34, 48, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-launcher-appearance="light"] .hyp-mhy-social-item {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 8px rgba(23, 34, 48, 0.12);
+}
+
+:root[data-launcher-appearance="light"]
+  .hyp-mhy-social-item:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+:root[data-launcher-appearance="light"] .hyp-mhy-social-item img {
+  filter: drop-shadow(0 1px 2px rgba(23, 34, 48, 0.52));
+}
+
 .hyp-mhy-qr-popover {
   position: absolute;
   top: 50%;
