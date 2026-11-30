@@ -141,7 +141,9 @@ function toSnapshot(record: DownloadTaskRecord): DownloadTaskSnapshot {
     fileCount: record.fileCount,
     engines: [...record.engines],
     files: taskFiles(record),
-    ...(record.aria2History.length ? { aria2History: record.aria2History } : {}),
+    ...(record.aria2History.length
+      ? { aria2History: record.aria2History }
+      : {}),
     ...(sophonActivities.size ? { sophonActivities } : {}),
     canPause: streams.some(
       stream =>
