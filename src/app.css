@@ -191,12 +191,12 @@ textarea,
 :root[data-launcher-appearance="light"] .hyp-vignette {
   background: linear-gradient(
       to bottom,
-      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0.26),
       transparent 16%
     ),
-    linear-gradient(to top, rgba(255, 255, 255, 0.42), transparent 16%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.34), transparent 12%),
-    linear-gradient(to left, rgba(255, 255, 255, 0.34), transparent 12%);
+    linear-gradient(to top, rgba(255, 255, 255, 0.26), transparent 16%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.2), transparent 12%),
+    linear-gradient(to left, rgba(255, 255, 255, 0.2), transparent 12%);
 }
 
 .hyp-bg-switcher {
