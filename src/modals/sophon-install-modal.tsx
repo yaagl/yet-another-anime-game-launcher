@@ -50,9 +50,11 @@ export function SophonInstallModal(props: {
   canSkipVerification: boolean;
   recommendations?: {
     launch: boolean;
-    wineVersions: () => string;
-    wineDisabled: () => boolean;
-    wineSwitchesGlobal: () => boolean;
+    wine?: {
+      versions: () => string;
+      disabled: () => boolean;
+      switchesGlobal: () => boolean;
+    };
   };
   onClose: () => void;
   onConfirm: (
@@ -94,6 +96,8 @@ export function SophonInstallModal(props: {
     !resuming()
       ? props.recommendations
       : undefined;
+  const wantsRecommendedWine = () =>
+    Boolean(recommendations()?.wine) && useRecommendedWine();
   const mode = () => catalog()?.resume?.mode ?? selectedMode();
   const installedVoicePacks = () => catalog()?.installedVoicePacks ?? [];
   const voicePacks = () =>
@@ -223,7 +227,7 @@ export function SophonInstallModal(props: {
               Boolean(error()) ||
               !options() ||
               (verification && !catalog()) ||
-              (useRecommendedWine() && recommendations()?.wineDisabled())
+              (wantsRecommendedWine() && recommendations()?.wine?.disabled())
             }
             onClick={() =>
               props.onConfirm(
@@ -235,7 +239,7 @@ export function SophonInstallModal(props: {
                       launch:
                         Boolean(recommendations()?.launch) &&
                         applyLaunchPreset(),
-                      wine: useRecommendedWine(),
+                      wine: wantsRecommendedWine(),
                     }
                   : undefined
               )
@@ -472,36 +476,40 @@ export function SophonInstallModal(props: {
                   </Text>
                 </Box>
               </Show>
-              <Box as="label" {...optionStyle}>
-                <input
-                  type="checkbox"
-                  checked={useRecommendedWine()}
-                  disabled={recommended.wineDisabled() && !useRecommendedWine()}
-                  onChange={event =>
-                    setUseRecommendedWine(event.currentTarget.checked)
-                  }
-                />
-                <VStack alignItems="start" spacing="$1">
-                  <Text as="span" size="sm">
-                    {props.locale.get("SETTING_USE_RECOMMENDED_WINE")}
-                  </Text>
-                  <Text as="span" size="xs" color="$neutral11">
-                    {recommended.wineVersions()}
-                  </Text>
-                  <Show when={recommended.wineSwitchesGlobal()}>
-                    <Text as="span" size="xs" color="$neutral11">
-                      {props.locale.get(
-                        "SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL"
-                      )}
-                    </Text>
-                  </Show>
-                  <Show when={recommended.wineDisabled()}>
-                    <Text as="span" size="xs" color="$neutral11">
-                      {props.locale.get("SETTING_WINE_VERSION_UPDATE_BUSY")}
-                    </Text>
-                  </Show>
-                </VStack>
-              </Box>
+              <Show when={recommended.wine} keyed>
+                {wine => (
+                  <Box as="label" {...optionStyle}>
+                    <input
+                      type="checkbox"
+                      checked={useRecommendedWine()}
+                      disabled={wine.disabled() && !useRecommendedWine()}
+                      onChange={event =>
+                        setUseRecommendedWine(event.currentTarget.checked)
+                      }
+                    />
+                    <VStack alignItems="start" spacing="$1">
+                      <Text as="span" size="sm">
+                        {props.locale.get("SETTING_USE_RECOMMENDED_WINE")}
+                      </Text>
+                      <Text as="span" size="xs" color="$neutral11">
+                        {wine.versions()}
+                      </Text>
+                      <Show when={wine.switchesGlobal()}>
+                        <Text as="span" size="xs" color="$neutral11">
+                          {props.locale.get(
+                            "SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL"
+                          )}
+                        </Text>
+                      </Show>
+                      <Show when={wine.disabled()}>
+                        <Text as="span" size="xs" color="$neutral11">
+                          {props.locale.get("SETTING_WINE_VERSION_UPDATE_BUSY")}
+                        </Text>
+                      </Show>
+                    </VStack>
+                  </Box>
+                )}
+              </Show>
             </VStack>
           )}
         </Show>

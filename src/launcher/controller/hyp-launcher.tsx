@@ -2924,10 +2924,17 @@ export async function createHypLauncher({
                 prompt.purpose === "install"
                   ? {
                       launch: hasLaunchPreset(prompt.game),
-                      wineVersions: () => recommendedWineVersions(prompt.game),
-                      wineDisabled: recommendedWineDisabled,
-                      wineSwitchesGlobal: () =>
-                        recommendedWineSwitchesGlobal(prompt.game),
+                      wine:
+                        effectiveWineDistroId(prompt.game) !==
+                        recommendedWine.id
+                          ? {
+                              versions: () =>
+                                recommendedWineVersions(prompt.game),
+                              disabled: recommendedWineDisabled,
+                              switchesGlobal: () =>
+                                recommendedWineSwitchesGlobal(prompt.game),
+                            }
+                          : undefined,
                     }
                   : undefined
               }
