@@ -21,6 +21,7 @@ export function LaunchTab(props: {
         <Show when={props.onApplyRecommendedSettings}>
           <VStack alignItems="start" spacing="$1">
             <Button
+              class="app-primary-button"
               size="sm"
               disabled={props.recommendedSettingsDisabled?.()}
               onClick={() => props.onApplyRecommendedSettings?.()}

@@ -277,7 +277,11 @@ function SophonSettingsForm(props: {
             </Text>
           </Show>
           <HStack spacing="$3">
-            <Button type="submit" disabled={!dirty() || Boolean(invalid())}>
+            <Button
+              class="app-primary-button"
+              type="submit"
+              disabled={!dirty() || Boolean(invalid())}
+            >
               {saving() ? text().saving : props.locale.get("SETTING_SAVE")}
             </Button>
             <Button

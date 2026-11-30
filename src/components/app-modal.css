@@ -169,16 +169,25 @@
   --hope-colors-danger10: var(--app-danger-solid-hover);
 }
 
-:root[data-launcher-appearance="light"] .app-modal-content .hope-button {
-  --hope-colors-primary9: color-mix(
+:root[data-launcher-appearance="light"]
+  .app-modal-content
+  .app-primary-button:not(:disabled) {
+  background: var(--app-control);
+  background: color-mix(
     in srgb,
-    var(--app-settings-accent, #ffb224) 33%,
-    #182130
+    var(--app-settings-accent, #ffb224) 40%,
+    white
   );
-  --hope-colors-primary10: color-mix(
+  color: #000;
+}
+
+:root[data-launcher-appearance="light"]
+  .app-modal-content
+  .app-primary-button:hover:not(:disabled) {
+  background: color-mix(
     in srgb,
-    var(--app-settings-accent, #ffb224) 26%,
-    #182130
+    var(--app-settings-accent, #ffb224) 48%,
+    white
   );
 }
 
