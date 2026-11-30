@@ -479,7 +479,7 @@ export async function createBH3ChannelClient({
       if (wine.attributes.renderBackend == "dxmt") {
         yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
-      yield* checkAndDownloadJadeite(aria2, storage.namespace);
+      yield* checkAndDownloadJadeite(aria2, wine, storage.namespace);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,

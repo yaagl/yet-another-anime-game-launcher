@@ -147,7 +147,7 @@ describe("bh3 game process lifecycle", () => {
     expect(writeFile).toHaveBeenCalledWith(
       "/launcher/config.bat",
       expect.stringContaining(
-        '"Z:\\launcher\\jadeite\\jadeite.exe" "Z:\\game\\TargetGame.exe"'
+        '"Z:\\launcher\\jadeite\\x86_64\\jadeite.exe" "Z:\\game\\TargetGame.exe"'
       )
     );
     expect(raw.exec2).toHaveBeenCalledWith(

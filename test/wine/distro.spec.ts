@@ -27,14 +27,17 @@ import { ensureActiveWineCompatLink, isWineDistroInstalled } from "@wine/wine";
 import { readCustomWineEntries, findConfiguredWine } from "@wine/system-wine";
 import {
   checkWine,
+  filterWineDistributionsForHost,
   getWineDistributions,
   isWineRuntimeReady,
+  YAAGL_BUILTIN_WINE,
 } from "@wine/distro";
 
 const defaultId = "11.0-1-crossover-signed-experimental";
 let values: Record<string, string>;
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.unstubAllGlobals();
   values = {};
   vi.mocked(getKey).mockImplementation(async key => {
     if (!(key in values)) throw new Error("missing");
@@ -117,7 +120,11 @@ describe("Wine distribution discovery and activation", () => {
       wineReady: false,
       wineDistribution: { id: values.wine_tag },
     });
-    expect(exec).not.toHaveBeenCalled();
+    expect(exec).not.toHaveBeenCalledWith([
+      "mv",
+      "./wine",
+      `/wines/${values.wine_tag}`,
+    ]);
   });
   it("requires DXMT files only while using a DXMT runtime", () => {
     expect(isWineRuntimeReady({ renderBackend: "d3dmetal" }, false)).toBe(true);
@@ -184,9 +191,13 @@ describe("Wine distribution discovery and activation", () => {
   it("moves a legacy directory but preserves a compatibility symlink", async () => {
     values = { wine_state: "ready", wine_tag: defaultId };
     vi.mocked(fileOrDirExists).mockResolvedValue(true);
-    vi.mocked(exec)
-      .mockRejectedValueOnce(new Error("not a symlink"))
-      .mockResolvedValue({} as never);
+    vi.mocked(exec).mockImplementation(async segments => {
+      const args = segments as string[];
+      if (args[0] === "/usr/bin/uname") return { stdOut: "arm64\n" } as never;
+      if (args[0] === "/usr/bin/sw_vers") return { stdOut: "26.4\n" } as never;
+      if (args[0] === "test") throw new Error("not a symlink");
+      return {} as never;
+    });
     await checkWine(defaultId);
     expect(exec).toHaveBeenCalledWith(["mv", "./wine", `/wines/${defaultId}`]);
     vi.mocked(exec)
@@ -198,5 +209,95 @@ describe("Wine distribution discovery and activation", () => {
       "./wine",
       `/wines/${defaultId}`,
     ]);
+  });
+});
+
+describe("Wine build availability by host", () => {
+  const wine1122 = YAAGL_BUILTIN_WINE.find(
+    wine => wine.id === "wine-11-22-alpha-1-arm64"
+  );
+
+  it("pins Wine 11.22 ARM64 to the upstream release asset", () => {
+    expect(wine1122).toMatchObject({
+      displayName: "Wine 11.22 ARM64 (Alpha)",
+      checksum:
+        "sha-256=45480533a1b4bb7cbf6d1dc2ae05dee4546b2e655dd064b661621c3efd506ba1",
+      attributes: {
+        architecture: "arm64",
+        minimumMacOSVersion: "26.4.0",
+        renderBackend: "dxmt",
+        winePath: "wine",
+      },
+    });
+    expect(wine1122?.remoteUrl).toContain(
+      "releases/download/wine-11-22-alpha1/wine-11.22-alpha-1-arm64.tar.xz"
+    );
+  });
+
+  it("offers Wine 11.22 only on an ARM Mac that meets its macOS floor", () => {
+    const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {
+      architecture: "arm64",
+      macOSVersion: "26.4.0",
+    });
+    expect(visible.map(wine => wine.id)).toContain("wine-11-22-alpha-1-arm64");
+  });
+
+  it("hides Wine 11.22 below its minimum macOS version", () => {
+    const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {
+      architecture: "arm64",
+      macOSVersion: "26.3.1",
+    });
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11-22-alpha-1-arm64"
+    );
+  });
+
+  it("hides ARM-only builds on an Intel Mac", () => {
+    const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {
+      architecture: "x64",
+      macOSVersion: "15.0.0",
+    });
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11-22-alpha-1-arm64"
+    );
+    expect(visible.map(wine => wine.id)).toContain(
+      "11.0-1-crossover-signed-experimental"
+    );
+  });
+
+  it("keeps every build visible when the host is unknown", () => {
+    const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {});
+    expect(visible).toHaveLength(YAAGL_BUILTIN_WINE.length);
+  });
+
+  it("recognizes an Intel host from uname", async () => {
+    vi.mocked(exec).mockImplementation(async segments => {
+      const args = segments as string[];
+      if (args[0] === "/usr/bin/uname") return { stdOut: "x86_64\n" } as never;
+      if (args[0] === "/usr/bin/sw_vers")
+        return { stdOut: "15.0.0\n" } as never;
+      return {} as never;
+    });
+    const visible = await getWineDistributions();
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11-22-alpha-1-arm64"
+    );
+  });
+
+  it("falls back to the Neutralino runtime for the host architecture", async () => {
+    vi.stubGlobal("Neutralino", {
+      computer: { getArch: vi.fn().mockResolvedValue("x64") },
+    });
+    vi.mocked(exec).mockImplementation(async segments => {
+      const args = segments as string[];
+      if (args[0] === "/usr/bin/uname") throw new Error("uname unavailable");
+      if (args[0] === "/usr/bin/sw_vers")
+        return { stdOut: "15.0.0\n" } as never;
+      return {} as never;
+    });
+    const visible = await getWineDistributions();
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11-22-alpha-1-arm64"
+    );
   });
 });

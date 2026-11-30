@@ -1,5 +1,6 @@
 import { fileOrDirExists, resolve, stats } from "@platform/neutralino";
 import { join } from "path-browserify";
+import { coerce, gte } from "semver";
 import { exec } from "@runtime/command-runner";
 import { getKey, setKey } from "@runtime/storage";
 import { warn } from "@logging/logger";
@@ -19,10 +20,20 @@ import {
 import { D3DMETAL_RUNTIMES, isD3DMetalRuntimeId } from "./d3dmetal";
 
 export interface WineDistributionAttributes {
+  /** Host architecture the build targets. Unknown for system/custom Wine. */
+  architecture?: "x86_64" | "arm64";
+  /** Oldest macOS release that can run the build, as a dotted version. */
+  minimumMacOSVersion?: string;
   renderBackend: "dxmt" | "d3dmetal";
   supportsD3d12: boolean;
   winePath: string; // Path to the wine directory inside the archive
 }
+
+/** Host facts used to hide Wine builds this Mac cannot run. */
+export type WineHostCriteria = {
+  architecture?: "arm64" | "x64";
+  macOSVersion?: string;
+};
 
 export function isWineRuntimeReady(
   attributes: Partial<WineDistributionAttributes>,
@@ -57,6 +68,8 @@ const RECOMMENDED_WINE_DISTRO: WineDistribution = {
   checksum:
     "sha-256=89fa7e90fb626523a90d5867a03c6be785d017176739c6320a3b86c7838c3a35",
   attributes: {
+    architecture: "x86_64",
+    minimumMacOSVersion: "15.0.0",
     renderBackend: "dxmt",
     winePath: "wine",
   },
@@ -66,7 +79,21 @@ export function resolveRecommendedWineDistro(): WineDistribution {
   return RECOMMENDED_WINE_DISTRO;
 }
 
-const YAAGL_BUILTIN_WINE: WineDistribution[] = [
+export const YAAGL_BUILTIN_WINE: WineDistribution[] = [
+  {
+    id: "wine-11-22-alpha-1-arm64",
+    displayName: "Wine 11.22 ARM64 (Alpha)",
+    remoteUrl:
+      "https://github.com/yaagl/anime-game-wine/releases/download/wine-11-22-alpha1/wine-11.22-alpha-1-arm64.tar.xz",
+    checksum:
+      "sha-256=45480533a1b4bb7cbf6d1dc2ae05dee4546b2e655dd064b661621c3efd506ba1",
+    attributes: {
+      architecture: "arm64",
+      minimumMacOSVersion: "26.4.0",
+      renderBackend: "dxmt",
+      winePath: "wine",
+    },
+  },
   RECOMMENDED_WINE_DISTRO,
   {
     id: "11.0-dxmt-signed-with-patches",
@@ -76,6 +103,8 @@ const YAAGL_BUILTIN_WINE: WineDistribution[] = [
     checksum:
       "sha-256=4ebba536115e937c3826fa5808dbed50cd5e91c8454999b54cbe0cd2a43d8b4c",
     attributes: {
+      architecture: "x86_64",
+      minimumMacOSVersion: "15.0.0",
       renderBackend: "dxmt",
       winePath: "wine",
     },
@@ -88,6 +117,8 @@ const YAAGL_BUILTIN_WINE: WineDistribution[] = [
     checksum:
       "sha-256=42430b7e8398642d7121e7cbac0aa03ce7312b4500e4ddf7eb75a7c8f2407a9c",
     attributes: {
+      architecture: "x86_64",
+      minimumMacOSVersion: "15.0.0",
       renderBackend: "dxmt",
       winePath: "wine",
     },
@@ -98,6 +129,8 @@ const YAAGL_BUILTIN_WINE: WineDistribution[] = [
     remoteUrl:
       "https://github.com/dawn-winery/dawn-signed/releases/download/wine-gcenx-11.4-osx64/wine-devel-11.4-osx64-signed.tar.xz",
     attributes: {
+      architecture: "x86_64",
+      minimumMacOSVersion: "15.0.0",
       renderBackend: "dxmt",
       winePath: "wine-devel-11.4-osx64-signed/Contents/Resources/wine",
     },
@@ -108,6 +141,8 @@ const YAAGL_BUILTIN_WINE: WineDistribution[] = [
     remoteUrl:
       "https://github.com/dawn-winery/dawn-signed/releases/download/wine-stable-gcenx-11.0-osx64/wine-stable-11.0-osx64-signed.tar.xz",
     attributes: {
+      architecture: "x86_64",
+      minimumMacOSVersion: "15.0.0",
       renderBackend: "dxmt",
       winePath: "Wine Stable.app/Contents/Resources/wine",
     },
@@ -119,6 +154,7 @@ const YAAGL_BUILTIN_WINE: WineDistribution[] = [
     remoteUrl: runtime.url,
     checksum: `sha-256=${runtime.sha256}` as const,
     attributes: {
+      architecture: "arm64" as const,
       renderBackend: "d3dmetal" as const,
       supportsD3d12: true,
       winePath: "wine",
@@ -130,15 +166,85 @@ const YAAGL_BUILTIN_WINE: WineDistribution[] = [
     remoteUrl:
       "https://github.com/3Shain/wine/releases/download/v9.9-mingw/wine.tar.gz",
     attributes: {
+      architecture: "x86_64",
+      minimumMacOSVersion: "15.0.0",
       renderBackend: "dxmt",
     },
   },
 ];
 
+/**
+ * Reads the host facts that decide whether an architecture-specific build can
+ * run. Both probes are best effort: an unknown host keeps every build visible,
+ * which is what non-macOS development hosts and tests rely on.
+ */
+async function detectWineHost(): Promise<WineHostCriteria> {
+  const host: WineHostCriteria = {};
+  try {
+    const { stdOut } = await exec(["/usr/bin/uname", "-m"]);
+    const machine = stdOut.trim().toLowerCase();
+    if (machine === "arm64" || machine === "aarch64")
+      host.architecture = "arm64";
+    else if (machine === "x86_64" || machine === "amd64")
+      host.architecture = "x64";
+  } catch {
+    // Fall back to the Neutralino runtime API below.
+  }
+  if (!host.architecture) {
+    try {
+      const arch = await Neutralino.computer.getArch();
+      if (arch === "arm") host.architecture = "arm64";
+      else if (arch === "x64") host.architecture = "x64";
+    } catch {
+      // Unknown runtime: leave the architecture unset.
+    }
+  }
+  try {
+    const { stdOut } = await exec(["/usr/bin/sw_vers", "-productVersion"]);
+    const version = coerce(stdOut.trim());
+    if (version) host.macOSVersion = version.version;
+  } catch {
+    // Non-macOS hosts and failing probes leave the version unset.
+  }
+  return host;
+}
+
+/**
+ * Hides builds this Mac cannot run. An ARM Mac can still run x86_64 builds
+ * through Rosetta 2, so only an Intel Mac filters them out; every build also
+ * has to satisfy its declared minimum macOS version.
+ */
+export function filterWineDistributionsForHost(
+  distributions: WineDistribution[],
+  host: WineHostCriteria
+): WineDistribution[] {
+  return distributions.filter(distribution => {
+    const { architecture, minimumMacOSVersion } = distribution.attributes;
+    if (
+      host.architecture === "x64" &&
+      architecture !== undefined &&
+      architecture !== "x86_64"
+    ) {
+      return false;
+    }
+    const hostVersion = host.macOSVersion ? coerce(host.macOSVersion) : null;
+    if (minimumMacOSVersion && hostVersion) {
+      try {
+        if (!gte(hostVersion, minimumMacOSVersion)) return false;
+      } catch {
+        // An unparsable minimum version must not hide an otherwise usable build.
+      }
+    }
+    return true;
+  });
+}
+
 export async function getWineDistributions(): Promise<WineDistribution[]> {
   const gptk = await getSystemGPTKWineDistribution();
   const customWines = await getCustomWineDistributions();
-  return [...(gptk ? [gptk] : []), ...customWines, ...YAAGL_BUILTIN_WINE];
+  const host = await detectWineHost();
+  const builtin = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, host);
+  return [...(gptk ? [gptk] : []), ...customWines, ...builtin];
 }
 
 /**

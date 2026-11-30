@@ -164,7 +164,7 @@ export async function createHK4EChannelClient({
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
   const [runtimeReady, setRuntimeReady] = createSignal(
-    await measure("dxmt-installed-check", isDXMTInstalled)
+    await measure("dxmt-installed-check", () => isDXMTInstalled())
   );
   const [_gameInstallDir, setGameInstallDir] = createSignal(
     gameInstallDir ?? ""

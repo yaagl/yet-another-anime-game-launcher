@@ -30,7 +30,13 @@ import { globalStorage, type Storage } from "@runtime/storage";
 import { Config } from "@config";
 import { disableUnityFeature } from "./unity";
 import { Wine } from "@wine";
-import { DXMT_FILES, DXVK_FILES } from "@wine/runtime-resources";
+import {
+  DXMT_FILES,
+  DXVK_FILES,
+  dxmtUnixRuntimeFile,
+  dxmtWindowsRuntimeFile,
+  getDXMTArchitecture,
+} from "@wine/runtime-resources";
 
 type PatchProgressRange = {
   start: number;
@@ -85,6 +91,9 @@ export async function* patchProgram(
   const removedFileSteps = server.removed.length;
   const addedFileSteps = server.added.length;
   const usesDxmt = wine.attributes.renderBackend == "dxmt";
+  // DXMT binaries must match the Wine runtime architecture: an ARM64 Wine
+  // loads aarch64-windows DLLs and aarch64-unix winemetal.so, x86_64 stays put.
+  const dxmtArchitecture = getDXMTArchitecture(wine);
   const dxmtSteps = usesDxmt ? DXMT_FILES.length * 2 + 3 : 0;
   const usesReshade = config.reshade && usesDxmt;
   // NGX is only required by the HSR DX12 path.  ZZZ with DX12/MetalFX
@@ -156,11 +165,14 @@ export async function* patchProgram(
   // their shipped libraries, otherwise D3D12 and the NVIDIA spoof break.
   if (usesDxmt) {
     for (const f of DXMT_FILES) {
-      const wineLibPath = wineLibraryPath(wine, `lib/wine/x86_64-windows/${f}`);
+      const wineLibPath = wineLibraryPath(
+        wine,
+        `lib/wine/${dxmtArchitecture}-windows/${f}`
+      );
       yield* report(++step, totalSteps, `补丁阶段：备份 Wine 运行库 ${f}`);
       await forceMove(wineLibPath, wineLibPath + ".bak");
       yield* report(++step, totalSteps, `补丁阶段：安装 DXMT 运行库 ${f}`);
-      await cp(`./dxmt/${f}`, wineLibPath);
+      await cp(dxmtWindowsRuntimeFile(f, dxmtArchitecture), wineLibPath);
     }
 
     // winemetal files always go to Wine lib directories
@@ -170,8 +182,11 @@ export async function* patchProgram(
       "补丁阶段：安装 winemetal.dll 到 Wine 运行库"
     );
     await cp(
-      `./dxmt/winemetal.dll`,
-      wineLibraryPath(wine, "lib/wine/x86_64-windows/winemetal.dll")
+      dxmtWindowsRuntimeFile("winemetal.dll", dxmtArchitecture),
+      wineLibraryPath(
+        wine,
+        `lib/wine/${dxmtArchitecture}-windows/winemetal.dll`
+      )
     );
 
     yield* report(
@@ -180,8 +195,8 @@ export async function* patchProgram(
       "补丁阶段：安装 winemetal.so 到 Wine 运行库"
     );
     await cp(
-      `./dxmt/winemetal.so`,
-      wineLibraryPath(wine, "lib/wine/x86_64-unix/winemetal.so")
+      dxmtUnixRuntimeFile("winemetal.so", dxmtArchitecture),
+      wineLibraryPath(wine, `lib/wine/${dxmtArchitecture}-unix/winemetal.so`)
     );
 
     // winemetal.dll also to system32 for both native and builtin
@@ -190,7 +205,10 @@ export async function* patchProgram(
       totalSteps,
       "补丁阶段：安装 winemetal.dll 到 system32"
     );
-    await cp(`./dxmt/winemetal.dll`, join(system32Dir, "winemetal.dll"));
+    await cp(
+      dxmtWindowsRuntimeFile("winemetal.dll", dxmtArchitecture),
+      join(system32Dir, "winemetal.dll")
+    );
   }
 
   if (needsNvngx) {
@@ -200,11 +218,14 @@ export async function* patchProgram(
       "补丁阶段：安装 nvngx.dll 到 Wine 运行库"
     );
     await cp(
-      `./dxmt/nvngx.dll`,
-      wineLibraryPath(wine, "lib/wine/x86_64-windows/nvngx.dll")
+      dxmtWindowsRuntimeFile("nvngx.dll", dxmtArchitecture),
+      wineLibraryPath(wine, `lib/wine/${dxmtArchitecture}-windows/nvngx.dll`)
     );
     yield* report(++step, totalSteps, "补丁阶段：安装 nvngx.dll 到 system32");
-    await cp(`./dxmt/nvngx.dll`, join(system32Dir, "nvngx.dll"));
+    await cp(
+      dxmtWindowsRuntimeFile("nvngx.dll", dxmtArchitecture),
+      join(system32Dir, "nvngx.dll")
+    );
   }
 
   if (usesReshade) {
@@ -266,6 +287,7 @@ export async function* patchRevertProgram(
   const removedFileSteps = server.removed.length;
   const addedFileSteps = server.added.length;
   const usesDxmt = wine.attributes.renderBackend == "dxmt";
+  const dxmtArchitecture = getDXMTArchitecture(wine);
   const dxmtSteps = usesDxmt ? DXMT_FILES.length : 0;
   const usesReshade = config.reshade && usesDxmt;
   const totalSteps = Math.max(
@@ -322,7 +344,10 @@ export async function* patchRevertProgram(
     for (const f of DXMT_FILES) {
       ++step;
       yield* report(`还原阶段：还原 Wine 运行库 ${f}`);
-      const wineLibPath = wineLibraryPath(wine, `lib/wine/x86_64-windows/${f}`);
+      const wineLibPath = wineLibraryPath(
+        wine,
+        `lib/wine/${dxmtArchitecture}-windows/${f}`
+      );
       await forceMove(wineLibPath + ".bak", wineLibPath);
     }
   }

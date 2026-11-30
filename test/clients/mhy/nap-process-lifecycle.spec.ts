@@ -299,11 +299,11 @@ describe("nap game process lifecycle", () => {
       expect(raw.setNVExtension).toHaveBeenCalledOnce();
       expect(raw.clearNVExtension).not.toHaveBeenCalled();
       expect(cp).toHaveBeenCalledWith(
-        "./dxmt/nvngx.dll",
+        "./dxmt/x86_64-windows/nvngx.dll",
         "/wine/lib/wine/x86_64-windows/nvngx.dll"
       );
       expect(cp).toHaveBeenCalledWith(
-        "./dxmt/nvngx.dll",
+        "./dxmt/x86_64-windows/nvngx.dll",
         "/prefix/drive_c/windows/system32/nvngx.dll"
       );
       expect(raw.exec2).toHaveBeenCalledWith(
@@ -468,7 +468,7 @@ describe("nap game process lifecycle", () => {
       "/prefix/drive_c/windows/system32/nvapi64.dll"
     );
     expect(cp).toHaveBeenCalledWith(
-      "./dxmt/nvngx.dll",
+      "./dxmt/x86_64-windows/nvngx.dll",
       "/prefix/drive_c/windows/system32/nvngx.dll"
     );
   });
