@@ -14,6 +14,7 @@ export function reconcileDownloadTasks(next: readonly DownloadTaskSnapshot[]) {
       ...task,
       engines: [...task.engines],
       files: task.files.map(file => ({ ...file })),
+      aria2History: task.aria2History?.slice(),
     })),
     { key: "id" }
   );
