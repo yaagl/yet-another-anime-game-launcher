@@ -616,7 +616,8 @@ export async function createHypLauncher({
       directory: string,
       selection?: SophonInstallSelection,
       skipVerification?: boolean,
-      recommendations?: InstallRecommendations
+      recommendations?: InstallRecommendations,
+      importVerification?: SophonInstallSelection
     ) {
       if (!ensureDownloadService()) return;
       await log(`Game installation requested: ${directory}`);
@@ -625,7 +626,12 @@ export async function createHypLauncher({
           key: game.id,
           fn: gameProgram(aria2, baseWine, game, async function* () {
             if (recommendations?.launch) await applyLaunchPreset(game);
-            yield* game.client.install(directory, selection, skipVerification);
+            yield* game.client.install(
+              directory,
+              selection,
+              skipVerification,
+              importVerification
+            );
           }),
           name: "INSTALL",
           downloadTask: gameDownloadTaskMetadata(game, locale, "install"),
@@ -2919,7 +2925,7 @@ export async function createHypLauncher({
                   return null;
                 }
               }}
-              canSkipVerification={Boolean(prompt.game.client.installOptions)}
+              loadImportVerification={prompt.game.client.integrityOptions}
               recommendations={
                 prompt.purpose === "install"
                   ? {
@@ -2943,7 +2949,8 @@ export async function createHypLauncher({
                 directory,
                 selection,
                 skipVerification,
-                recommendations
+                recommendations,
+                importVerification
               ) => {
                 setInstallPrompt();
                 if (prompt.purpose === "verify") {
@@ -2954,7 +2961,8 @@ export async function createHypLauncher({
                     directory,
                     selection,
                     skipVerification,
-                    recommendations
+                    recommendations,
+                    importVerification
                   ).catch(error =>
                     reportActionFailure(locale, "INSTALL", error)
                   );

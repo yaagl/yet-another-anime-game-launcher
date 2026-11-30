@@ -47,7 +47,9 @@ export function SophonInstallModal(props: {
     directory: string
   ) => Promise<SophonInstallOptionsMetadata | null | undefined>;
   chooseDirectory?: () => Promise<string>;
-  canSkipVerification: boolean;
+  loadImportVerification?: (
+    directory: string
+  ) => Promise<SophonInstallOptionsMetadata>;
   recommendations?: {
     launch: boolean;
     wine?: {
@@ -61,7 +63,8 @@ export function SophonInstallModal(props: {
     directory: string,
     selection: SophonInstallSelection | undefined,
     skipVerification: boolean,
-    recommendations: InstallRecommendations | undefined
+    recommendations: InstallRecommendations | undefined,
+    importVerification: SophonInstallSelection | undefined
   ) => void;
 }) {
   const id = createUniqueId();
@@ -75,17 +78,38 @@ export function SophonInstallModal(props: {
   const [skipVerification, setSkipVerification] = createSignal(false);
   const [launchPresetChoice, setLaunchPresetChoice] = createSignal<boolean>();
   const [useRecommendedWine, setUseRecommendedWine] = createSignal(false);
-  const [options, { refetch }] = createResource(directory, async path => {
+  async function loadOptions(path: string, load: typeof props.load) {
     try {
-      return { catalog: await props.load(path) };
+      return { catalog: await load(path) };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
-  });
-  const catalog = () => options()?.catalog;
-  const error = () => directoryError() || options()?.error;
-  const busy = () => options.loading || choosingDirectory();
-  const importing = () => !verification && catalog() === null;
+  }
+  const [options, { refetch }] = createResource(directory, path =>
+    loadOptions(path, props.load)
+  );
+  const directoryBusy = () => options.loading || choosingDirectory();
+  const importing = () => !verification && options()?.catalog === null;
+  const importCheckPath = () =>
+    importing() &&
+    !directoryBusy() &&
+    !skipVerification() &&
+    props.loadImportVerification
+      ? directory()
+      : false;
+  const [importOptions, { refetch: refetchImportOptions }] = createResource(
+    importCheckPath,
+    path => loadOptions(path, props.loadImportVerification!)
+  );
+  const catalog = () =>
+    importCheckPath() ? importOptions()?.catalog : options()?.catalog;
+  const error = () =>
+    directoryError() ||
+    options()?.error ||
+    (importCheckPath() ? importOptions()?.error : undefined);
+  const busy = () =>
+    directoryBusy() || (Boolean(importCheckPath()) && importOptions.loading);
+  const checkingResources = () => verification || importing();
   const resuming = () => Boolean(catalog()?.resume);
   const recommendations = () =>
     options() && !verification && !busy() && !error() && !resuming()
@@ -106,7 +130,7 @@ export function SophonInstallModal(props: {
   });
   const totalSize = () => {
     const value = catalog();
-    return value && !options.loading
+    return value && !busy()
       ? humanFileSize(sophonInstallSize(value, selection()))
       : "—";
   };
@@ -134,15 +158,16 @@ export function SophonInstallModal(props: {
   }
   const actionLabel = () =>
     props.locale.get(verification ? "SETTING_CHECK_INTEGRITY" : "INSTALL");
-  const modeLabels = verification
-    ? {
-        full: zh ? "完整资源" : "Full resources",
-        base: zh ? "基础资源" : "Base resources",
-      }
-    : {
-        full: zh ? "完整安装" : "Full install",
-        base: zh ? "基础安装" : "Base install",
-      };
+  const modeLabels = () =>
+    checkingResources()
+      ? {
+          full: zh ? "完整资源" : "Full resources",
+          base: zh ? "基础资源" : "Base resources",
+        }
+      : {
+          full: zh ? "完整安装" : "Full install",
+          base: zh ? "基础安装" : "Base install",
+        };
   const voiceLocked = (pack: string) =>
     busy() || resuming() || installedVoicePacks().includes(pack);
 
@@ -197,7 +222,7 @@ export function SophonInstallModal(props: {
           <Show when={catalog()}>
             <VStack alignItems="flex-start" spacing={0} mr="auto">
               <Text size="xs" color="rgba(var(--app-ink), 0.72)">
-                {verification
+                {checkingResources()
                   ? zh
                     ? "所选资源大小"
                     : "Selected resource size"
@@ -224,13 +249,13 @@ export function SophonInstallModal(props: {
               busy() ||
               Boolean(error()) ||
               !options() ||
-              (verification && !catalog()) ||
+              ((verification || Boolean(importCheckPath())) && !catalog()) ||
               (wantsRecommendedWine() && recommendations()?.wine?.disabled())
             }
             onClick={() =>
               props.onConfirm(
                 directory(),
-                catalog() ? selection() : undefined,
+                !importing() && catalog() ? selection() : undefined,
                 importing() && skipVerification(),
                 recommendations()
                   ? {
@@ -239,11 +264,12 @@ export function SophonInstallModal(props: {
                         wantsLaunchPreset(),
                       wine: wantsRecommendedWine(),
                     }
-                  : undefined
+                  : undefined,
+                importCheckPath() && catalog() ? selection() : undefined
               )
             }
           >
-            {catalog() === null
+            {importing()
               ? zh
                 ? "导入"
                 : "Import"
@@ -302,15 +328,17 @@ export function SophonInstallModal(props: {
             variant="subtle"
             size="sm"
             alignSelf="flex-start"
-            onClick={() =>
-              directoryError() ? void chooseDirectory() : void refetch()
-            }
+            onClick={() => {
+              if (directoryError()) void chooseDirectory();
+              else if (importCheckPath()) void refetchImportOptions();
+              else void refetch();
+            }}
           >
             {zh ? "重试" : "Retry"}
           </Button>
         </Show>
         <Show
-          when={!busy() && !error() && importing() && props.canSkipVerification}
+          when={!directoryBusy() && importing() && props.loadImportVerification}
         >
           <Box as="label" {...optionStyle} alignItems="center">
             <input
@@ -328,7 +356,7 @@ export function SophonInstallModal(props: {
         <Show when={!busy() && catalog()}>
           <Box as="fieldset" border={0} p={0} minW={0}>
             <FormLabel as="legend" fontSize="$sm">
-              {verification
+              {checkingResources()
                 ? zh
                   ? "资源模式"
                   : "Resource mode"
@@ -360,7 +388,7 @@ export function SophonInstallModal(props: {
                         id={`${id}-mode-${option.mode}`}
                         name={`${id}-mode`}
                         value={option.mode}
-                        aria-label={modeLabels[option.mode]}
+                        aria-label={modeLabels()[option.mode]}
                         checked={mode() === option.mode}
                         disabled={busy() || resuming()}
                         aria-describedby={
@@ -371,7 +399,7 @@ export function SophonInstallModal(props: {
                         onChange={() => setSelectedMode(option.mode)}
                       />
                       <Text as="span" size="sm" fontWeight={600}>
-                        {modeLabels[option.mode]}
+                        {modeLabels()[option.mode]}
                       </Text>
                       <Text
                         as="span"
