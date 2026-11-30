@@ -103,7 +103,8 @@ export interface ChannelClient {
   install(
     path: string,
     options?: SophonInstallSelection,
-    skipVerification?: boolean
+    skipVerification?: boolean,
+    importVerification?: SophonInstallSelection
   ): TaskProgram;
   predownload(): TaskProgram;
   launch(config: Config): TaskProgram;

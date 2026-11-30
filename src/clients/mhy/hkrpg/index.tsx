@@ -227,11 +227,18 @@ export async function createHKRPGChannelClient({
     async *install(
       selection: string,
       options?: SophonInstallSelection,
-      skipVerification?: boolean
+      skipVerification?: boolean,
+      importVerification?: SophonInstallSelection
     ): TaskProgram {
       const info = await loadVersionInfo(selection);
       if (!info) return;
-      yield* sophon.install(selection, info, options, skipVerification);
+      yield* sophon.install(
+        selection,
+        info,
+        options,
+        skipVerification,
+        importVerification
+      );
       await refreshInstalledVersion(selection);
       batch(() => {
         setInstalled("INSTALLED");

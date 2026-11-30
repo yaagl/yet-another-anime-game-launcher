@@ -88,9 +88,59 @@ it("runs repair by default when importing an existing installation", async () =>
 it("rejects skipping verification when the selected game executable is missing", async () => {
   await expect(
     game.install(directory, info, undefined, true).next()
-  ).rejects.toThrow("The existing installation could not be found");
+  ).rejects.toThrow(
+    "The import options no longer match the installation directory"
+  );
   expect(writeFile).not.toHaveBeenCalled();
   expect(getSophonClient).not.toHaveBeenCalled();
+});
+
+it("uses the verification manifest and selected resources when importing", async () => {
+  vi.mocked(fileOrDirExists).mockResolvedValueOnce(true);
+  const selection = {
+    version: catalog.version,
+    mode: "base" as const,
+    voicePacks: ["en-us"],
+  };
+
+  for await (const _ of game.install(
+    directory,
+    info,
+    undefined,
+    false,
+    selection
+  )) {
+    // Run the import through completion.
+  }
+
+  expect(sophon.getInstallOptions).toHaveBeenCalledOnce();
+  expect(sophon.getInstallOptions).toHaveBeenCalledWith(
+    "nap",
+    directory,
+    "verify"
+  );
+  expect(sophon.startRepair).toHaveBeenCalledWith(
+    expect.objectContaining({
+      gamedir: directory,
+      selection: { ...selection, voicePacks: ["ja-jp", "en-us"] },
+    }),
+    "nap"
+  );
+});
+
+it("rejects import verification if the existing installation disappeared", async () => {
+  await expect(
+    game
+      .install(directory, info, undefined, false, {
+        version: catalog.version,
+        mode: "base",
+        voicePacks: ["en-us"],
+      })
+      .next()
+  ).rejects.toThrow(
+    "The import options no longer match the installation directory"
+  );
+  expect(sophon.startRepair).not.toHaveBeenCalled();
 });
 
 it("finishes a pending update before checking the selected resources and preserving installed voices", async () => {

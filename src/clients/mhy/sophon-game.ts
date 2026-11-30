@@ -160,13 +160,26 @@ export function createSophonGame(
       gameDir: string,
       info: SophonOnlineGameInfo,
       selection?: SophonInstallSelection,
-      skipVerification = false
+      skipVerification = false,
+      importVerification?: SophonInstallSelection
     ): TaskProgram {
       const existing = await fileOrDirExists(join(gameDir, server.executable));
-      if (skipVerification && (!existing || selection)) {
-        throw new TaskFailedError(
-          "The existing installation could not be found. Please choose the directory again."
-        );
+      if (skipVerification || importVerification) {
+        if (
+          !existing ||
+          selection ||
+          (skipVerification && importVerification)
+        ) {
+          throw new TaskFailedError(
+            "The import options no longer match the installation directory. Please choose the directory again."
+          );
+        }
+        if (importVerification) {
+          yield* repair(gameDir, undefined, importVerification);
+        } else {
+          await prepareGameDirectory(gameDir);
+        }
+        return;
       }
       let installSize = info.install_size;
       let resumable = false;
@@ -200,7 +213,7 @@ export function createSophonGame(
       }
       await prepareGameDirectory(gameDir);
       if (existing && !selection) {
-        if (!skipVerification) yield* repair(gameDir);
+        yield* repair(gameDir);
       } else {
         yield* downloadAndInstallGameProgram({
           sophonClient: await client(),
