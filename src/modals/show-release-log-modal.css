@@ -16,7 +16,7 @@
 
 .release-log-meta {
   flex: 0 0 auto;
-  color: rgba(var(--app-ink), 0.6);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.6));
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -35,10 +35,10 @@
   margin: 0;
   padding: 24px 0;
   text-align: center;
-  color: rgba(var(--app-ink), 0.55);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.55));
   font-size: 13px;
 }
 
 .release-log-error {
-  color: #ff8a8a;
+  color: var(--app-danger-ink, #ff8a8a);
 }

@@ -19,6 +19,9 @@
   --app-accent-ink: #6d4800;
   --app-danger-hover: #f9dee5;
   --app-text: rgb(var(--app-ink));
+  --app-muted-ink: #535d70;
+  --app-danger-solid: #a8293b;
+  --app-danger-solid-hover: #931f30;
   --app-danger-ink: #9f2637;
   --app-success-ink: #19724a;
   --app-link: #245aa9;
@@ -114,7 +117,7 @@ textarea,
   position: absolute;
   left: 24px;
   bottom: 20px;
-  color: rgba(var(--app-ink), 0.62);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.62));
   font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
@@ -843,7 +846,7 @@ textarea,
 
 .hyp-download-detail {
   overflow: hidden;
-  color: rgba(var(--app-ink), 0.62);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.62));
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -864,7 +867,7 @@ textarea,
 }
 
 .hyp-download-details-link:hover {
-  color: var(--hyp-accent, #ffd834);
+  color: var(--app-accent-ink, var(--hyp-accent, #ffd834));
 }
 
 .hyp-download-summary-metrics {
@@ -960,7 +963,7 @@ textarea,
 
 .hyp-download-label {
   flex-shrink: 0;
-  color: rgba(var(--app-ink), 0.55);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.55));
 }
 
 .hyp-download-value {

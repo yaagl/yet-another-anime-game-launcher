@@ -169,7 +169,7 @@ function headerStyle(narrow: boolean) {
   return {
     padding: narrow ? "8px 2px" : "8px 10px",
     textAlign: narrow ? "center" : "left",
-    color: "rgba(var(--app-ink), 0.52)",
+    color: "var(--app-muted-ink, rgba(var(--app-ink), 0.52))",
     fontSize: "12px",
     fontWeight: 700,
     borderBottom: "1px solid rgba(var(--app-ink), 0.12)",

@@ -33,7 +33,7 @@
 
 .download-queue-empty {
   padding: 28px 0 12px;
-  color: rgba(var(--app-ink), 0.62);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.62));
   text-align: center;
 }
 
@@ -140,7 +140,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 2px;
-  color: rgba(var(--app-ink), 0.58);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.58));
   font-size: 12px;
 }
 
@@ -190,7 +190,7 @@
 }
 
 .download-task-meter {
-  color: rgba(var(--app-ink), 0.62);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.62));
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -264,7 +264,7 @@
 }
 
 .download-telemetry dt {
-  color: rgba(var(--app-ink), 0.46);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.46));
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.04em;

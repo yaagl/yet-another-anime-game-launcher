@@ -162,6 +162,10 @@
   gap: 12px;
 }
 
+.pull-analysis-file-settings > img {
+  filter: var(--app-icon-filter, none);
+}
+
 .pull-analysis-archive-settings,
 .pull-analysis-clear-confirm {
   display: grid;

@@ -22,7 +22,7 @@
 
 .wine-binary-root-hint {
   margin: 0;
-  color: rgba(var(--app-ink), 0.46) !important;
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.46)) !important;
   font-size: 12px !important;
   line-height: 1.45;
 }
@@ -66,7 +66,7 @@
     rgba(var(--app-ink), 0.09),
     rgba(var(--app-ink), 0.045)
   );
-  color: rgba(var(--app-ink), 0.52);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.52));
   font-size: 12px;
   font-weight: 700;
   text-align: left;
@@ -176,7 +176,7 @@
   padding: 1px 5px;
   border: 1px solid rgba(var(--app-ink), 0.14);
   border-radius: 4px;
-  color: rgba(var(--app-ink), 0.58) !important;
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.58)) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   line-height: 1.35 !important;
@@ -227,6 +227,15 @@
   height: 15px;
 }
 
+.wine-distribution-download-icon {
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: url("../../../assets/icons/download.svg") center / contain
+    no-repeat;
+  mask: url("../../../assets/icons/download.svg") center / contain no-repeat;
+}
+
 .wine-distribution-version-row
   .wine-distribution-button--primary:not(:disabled),
 .wine-distribution-version-row
@@ -260,16 +269,16 @@
 
 .wine-distribution-version-row
   .wine-distribution-button--danger:not(:disabled) {
-  border-color: #e5484d !important;
-  background: #e5484d !important;
+  border-color: var(--app-danger-solid, #e5484d) !important;
+  background: var(--app-danger-solid, #e5484d) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
 .wine-distribution-version-row
   .wine-distribution-button--danger:not(:disabled):hover {
-  border-color: #f2555a !important;
-  background: #f2555a !important;
+  border-color: var(--app-danger-solid-hover, #f2555a) !important;
+  background: var(--app-danger-solid-hover, #f2555a) !important;
   color: #fff !important;
 }
 

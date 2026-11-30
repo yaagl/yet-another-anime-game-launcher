@@ -34,7 +34,7 @@
 }
 
 .about-detail {
-  color: rgba(var(--app-ink), 0.6);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.6));
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -74,7 +74,7 @@
   border: 0;
   border-radius: 8px;
   cursor: pointer;
-  color: rgba(var(--app-ink), 0.55);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.55));
   background: transparent;
   font: inherit;
   font-size: 12px;
