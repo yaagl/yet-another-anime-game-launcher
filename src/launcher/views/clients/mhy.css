@@ -61,13 +61,9 @@
 }
 
 :root[data-launcher-appearance="light"] .hyp-mhy-board {
-  background: linear-gradient(
-    145deg,
-    rgba(var(--app-glass-rgb), 0.54),
-    rgba(var(--app-glass-rgb), 0.7)
-  );
-  backdrop-filter: blur(16px) saturate(115%);
-  -webkit-backdrop-filter: blur(16px) saturate(115%);
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .hyp-mhy-banner-wrap {
@@ -366,26 +362,26 @@
 }
 
 :root[data-launcher-appearance="light"] .hyp-mhy-social {
-  border-color: rgba(255, 255, 255, 0.34);
-  background: rgba(255, 255, 255, 0.1);
+  background: #fff;
   box-shadow: 0 10px 26px rgba(23, 34, 48, 0.12);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 :root[data-launcher-appearance="light"] .hyp-mhy-social-item {
-  border-color: rgba(255, 255, 255, 0.34);
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 2px 8px rgba(23, 34, 48, 0.12);
+  border-color: #e1e4e8;
+  background: #fff;
+  box-shadow: none;
 }
 
 :root[data-launcher-appearance="light"]
   .hyp-mhy-social-item:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.28);
+  background: #f0f2f5;
+  filter: none;
 }
 
 :root[data-launcher-appearance="light"] .hyp-mhy-social-item img {
-  filter: drop-shadow(0 1px 2px rgba(23, 34, 48, 0.52));
+  filter: brightness(0);
 }
 
 .hyp-mhy-qr-popover {

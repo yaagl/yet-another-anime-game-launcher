@@ -221,6 +221,12 @@ textarea,
   opacity: 1;
 }
 
+:root[data-launcher-appearance="light"] .hyp-bg-switcher {
+  background: #fff;
+  backdrop-filter: none;
+  opacity: 1;
+}
+
 /* The library takes over the lower stage, so the home-screen controls leave
    upward and return downward instead of being removed abruptly. */
 .hyp-shell .hyp-bg-switcher {
