@@ -70,7 +70,13 @@ interface InstallationMetrics {
 
 interface UpdateMetrics {
   common: CommonMetrics;
-  patch: { retainedBytes: number; verifiedBytes: number; bundlesReady: number };
+  patch: {
+    data: SophonMetric;
+    network: SophonMetric;
+    retainedBytes: number;
+    verifiedBytes: number;
+    bundlesReady: number;
+  };
   repair: { files: number };
   skippedFiles: number;
   cachedFiles: number;
@@ -128,7 +134,12 @@ export function progressEvent(
       overall_progress: { overall_percent: processed ? percent(processed) : 0 },
     };
   }
-  if (phase === "metadata" || network.total === undefined) return;
+  // Cache-only updates report their total in the patch payload meter.
+  const patch =
+    phase === "caching" && "patch" in metrics ? metrics.patch : undefined;
+  const transfer = patch?.data ?? network;
+  const speed = patch?.network ?? network;
+  if (phase === "metadata" || transfer.total === undefined) return;
   return {
     type: "chunk_progress",
     task_id: taskId,
@@ -136,10 +147,10 @@ export function progressEvent(
     current_file_index: files.completed,
     total_file_count: files.total,
     overall_progress: {
-      downloaded_size: network.completed,
-      total_size: network.total,
-      download_speed: network.rate ?? network.averageRate ?? 0,
-      overall_percent: percent(network),
+      downloaded_size: transfer.completed,
+      total_size: transfer.total,
+      download_speed: speed.rate ?? speed.averageRate ?? 0,
+      overall_percent: percent(transfer),
     },
     active_files: active.slice(0, 8).map(payload => ({
       filename: payload.id,
