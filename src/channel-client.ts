@@ -98,7 +98,11 @@ export interface ChannelClient {
   update(): TaskProgram;
   installOptions?(path: string): Promise<SophonInstallOptionsMetadata | null>;
   integrityOptions?(path: string): Promise<SophonInstallOptionsMetadata>;
-  install(path: string, options?: SophonInstallSelection): TaskProgram;
+  install(
+    path: string,
+    options?: SophonInstallSelection,
+    skipVerification?: boolean
+  ): TaskProgram;
   predownload(): TaskProgram;
   launch(config: Config): TaskProgram;
   checkIntegrity(

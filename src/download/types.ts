@@ -38,6 +38,8 @@ export interface DownloadStream {
   key?: string;
   title: string;
   icon?: DownloadTaskIcon;
+  runtime?: boolean;
+  currentFile?: string;
   phaseKind?: DownloadTaskPhase;
   status: DownloadStatus;
   progress: number;
@@ -60,6 +62,7 @@ export type DownloadTaskSnapshot = {
   key?: string;
   title: string;
   icon?: DownloadTaskIcon;
+  currentFile?: string;
   /** Short heading for the selected game's progress card. */
   progressTitle?: string;
   phaseKind?: DownloadTaskPhase;
@@ -94,6 +97,7 @@ export type DownloadStreamUpdate = Partial<
   Pick<
     DownloadStream,
     | "phaseKind"
+    | "currentFile"
     | "status"
     | "progress"
     | "speed"

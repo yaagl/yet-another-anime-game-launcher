@@ -19,6 +19,7 @@ describe("Sophon predownload progress", () => {
     };
     const scan: SophonSnapshot = {
       phase: "scanning",
+      currentFile: "data.blk",
       metrics: {
         common,
         verification: {
@@ -52,6 +53,7 @@ describe("Sophon predownload progress", () => {
 
     expect(progressEvent("task", scan)).toMatchObject({
       type: "processing_progress",
+      filename: "data.blk",
       processed_files: 10,
       total_files: 10,
     });
@@ -62,6 +64,26 @@ describe("Sophon predownload progress", () => {
         total_size: 1000,
         download_speed: 80,
         overall_percent: 40,
+      },
+    });
+    expect(
+      progressEvent("task", {
+        ...scan,
+        phase: "running",
+        currentFile: "new-data.blk",
+        metrics: {
+          ...scan.metrics,
+          download: { completed: 150, total: 600 },
+        },
+      })
+    ).toMatchObject({
+      type: "chunk_progress",
+      filename: "new-data.blk",
+      overall_progress: {
+        downloaded_size: 150,
+        total_size: 600,
+        download_speed: 90,
+        overall_percent: 25,
       },
     });
   });

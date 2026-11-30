@@ -39,9 +39,13 @@ export function SophonInstallModal(props: {
   purpose: "install" | "verify";
   locale: Locale;
   load: (directory: string) => Promise<SophonInstallOptionsMetadata | null>;
-  chooseDirectory: () => Promise<string>;
+  chooseDirectory?: () => Promise<string>;
   onClose: () => void;
-  onConfirm: (directory: string, selection?: SophonInstallSelection) => void;
+  onConfirm: (
+    directory: string,
+    selection: SophonInstallSelection | undefined,
+    skipVerification: boolean
+  ) => void;
 }) {
   const id = createUniqueId();
   const zh = props.locale.currentLanguage.startsWith("zh");
@@ -51,6 +55,7 @@ export function SophonInstallModal(props: {
   const [directoryError, setDirectoryError] = createSignal("");
   const [selectedMode, setSelectedMode] = createSignal<"full" | "base">("full");
   const [selectedVoices, setSelectedVoices] = createSignal<string[]>([]);
+  const [skipVerification, setSkipVerification] = createSignal(false);
   const [options, { refetch }] = createResource(directory, async path => {
     try {
       return { catalog: await props.load(path) };
@@ -61,6 +66,7 @@ export function SophonInstallModal(props: {
   const catalog = () => options()?.catalog;
   const error = () => directoryError() || options()?.error;
   const busy = () => options.loading || choosingDirectory();
+  const importing = () => !verification && catalog() === null;
   const resuming = () => Boolean(catalog()?.resume);
   const mode = () => catalog()?.resume?.mode ?? selectedMode();
   const installedVoicePacks = () => catalog()?.installedVoicePacks ?? [];
@@ -79,7 +85,7 @@ export function SophonInstallModal(props: {
       : "—";
   };
   async function chooseDirectory() {
-    if (choosingDirectory()) return;
+    if (choosingDirectory() || !props.chooseDirectory) return;
     setChoosingDirectory(true);
     setDirectoryError("");
     try {
@@ -88,6 +94,7 @@ export function SophonInstallModal(props: {
         batch(() => {
           setSelectedMode("full");
           setSelectedVoices([]);
+          setSkipVerification(false);
           setDirectory(path);
         });
       }
@@ -190,7 +197,11 @@ export function SophonInstallModal(props: {
               (verification && !catalog())
             }
             onClick={() =>
-              props.onConfirm(directory(), catalog() ? selection() : undefined)
+              props.onConfirm(
+                directory(),
+                catalog() ? selection() : undefined,
+                importing() && skipVerification()
+              )
             }
           >
             {catalog() === null
@@ -219,16 +230,18 @@ export function SophonInstallModal(props: {
               bg="$neutral2"
               css={{ textOverflow: "ellipsis" }}
             />
-            <Button
-              class="sophon-install-button"
-              variant="subtle"
-              size="sm"
-              flexShrink={0}
-              disabled={choosingDirectory()}
-              onClick={() => void chooseDirectory()}
-            >
-              {props.locale.get("SETTING_CHANGE_GAME_INSTALL_DIR")}
-            </Button>
+            <Show when={props.chooseDirectory}>
+              <Button
+                class="sophon-install-button"
+                variant="subtle"
+                size="sm"
+                flexShrink={0}
+                disabled={choosingDirectory()}
+                onClick={() => void chooseDirectory()}
+              >
+                {props.locale.get("SETTING_CHANGE_GAME_INSTALL_DIR")}
+              </Button>
+            </Show>
           </HStack>
         </FormControl>
         <Show when={busy()}>
@@ -257,12 +270,19 @@ export function SophonInstallModal(props: {
             {zh ? "重试" : "Retry"}
           </Button>
         </Show>
-        <Show when={!busy() && catalog() === null}>
-          <Text size="sm">
-            {zh
-              ? "将校验并导入现有游戏文件。"
-              : "Verify and import the existing game files."}
-          </Text>
+        <Show when={!busy() && !error() && importing()}>
+          <Box as="label" {...optionStyle} alignItems="center">
+            <input
+              type="checkbox"
+              checked={skipVerification()}
+              onChange={event =>
+                setSkipVerification(event.currentTarget.checked)
+              }
+            />
+            <Text as="span" size="sm">
+              {zh ? "不进行校验" : "Skip verification"}
+            </Text>
+          </Box>
         </Show>
         <Show when={!busy() && catalog()}>
           <Box as="fieldset" border={0} p={0} minW={0}>

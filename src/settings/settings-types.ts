@@ -21,6 +21,7 @@ export type SettingsUIProps = {
   onOpenGlobalSettings?: () => void;
   contentOnly?: boolean;
   initialTab?: number;
+  onGameInstallDirChange?: (path: string) => Promise<void>;
 };
 
 export type SettingsUI = (props: SettingsUIProps) => JSXElement;
@@ -51,7 +52,9 @@ export type GlobalLoadedSettings = BaseLoadedSettings & {
 export type GameLoadedSettings = BaseLoadedSettings & {
   metalHUD: SettingsComponent;
   exitOnWindowClose: SettingsComponent;
-  gameInstallDir: SettingsComponent;
+  gameInstallDir: (
+    props: Pick<SettingsUIProps, "onGameInstallDirChange">
+  ) => JSXElement;
   retina: SettingsComponent;
   vsync: SettingsComponent;
   dxmtRefreshRate: SettingsComponent;

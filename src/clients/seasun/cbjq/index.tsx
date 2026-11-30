@@ -288,7 +288,7 @@ export async function createCBJQChannelClient({
       if (wine.attributes.renderBackend == "dxmt") {
         yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
-      yield* checkAndDownloadJadeite(aria2);
+      yield* checkAndDownloadJadeite(aria2, storage.namespace);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,

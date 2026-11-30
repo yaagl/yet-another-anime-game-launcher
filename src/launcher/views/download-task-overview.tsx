@@ -1,4 +1,5 @@
 import { Progress, ProgressIndicator } from "@hope-ui/solid";
+import { basename } from "path-browserify";
 import {
   createEffect,
   createMemo,
@@ -9,7 +10,6 @@ import {
 } from "solid-js";
 import type { DownloadTaskSnapshot } from "../../download/types";
 import type { ActivitySample } from "../../integrations/sophon-activity";
-import type { SophonMetric } from "../../integrations/sophon-progress";
 import type { Locale } from "../../locale";
 import { downloadManagerText } from "../../locale/download-manager";
 import { formatDownloadSpeed, humanFileSize } from "../../runtime/format";
@@ -20,13 +20,6 @@ const disk = (sample: ActivitySample) =>
 
 function formatRate(rate: number | undefined) {
   return rate === undefined ? "—" : formatDownloadSpeed(rate);
-}
-
-function metricPercent(metric: SophonMetric | undefined) {
-  return (
-    metric?.percentage ??
-    (metric?.total ? (metric.completed / metric.total) * 100 : undefined)
-  );
 }
 
 function formatRemaining(seconds: number | undefined) {
@@ -293,14 +286,13 @@ export function DownloadTaskDetail(props: {
   const active = () => props.task.status === "active";
   const history = () => (active() ? activity()?.history ?? [] : []);
   const common = () => activity()?.progress?.metrics.common;
-  const downloaded = () => common()?.network.completed ?? props.task.downloaded;
-  const total = () =>
-    common()?.network.total ?? (props.task.total || undefined);
+  const downloaded = () => props.task.downloaded;
+  const currentFile = () => basename(props.task.currentFile ?? "");
+  const total = () => props.task.total || undefined;
   const transferValue = () =>
-    metricPercent(common()?.network) ??
-    (props.task.transferring && !props.task.indeterminate
+    props.task.transferring && !props.task.indeterminate
       ? props.task.progress
-      : props.fileProgress?.value);
+      : props.fileProgress?.value;
   const remaining = () => {
     if (!active() || !props.task.transferring) return undefined;
     const estimate = common()?.timing.etaSeconds;
@@ -329,10 +321,11 @@ export function DownloadTaskDetail(props: {
   return (
     <div class="download-task-detail">
       <div class="download-task-meter">
-        <span>
-          {props.fileProgress && !props.task.transferring
-            ? props.locale.get("DOWNLOAD_FILE_INDEX")
-            : text().download}
+        <span class="download-task-file-name" title={props.task.currentFile}>
+          {currentFile() ||
+            (props.fileProgress && !props.task.transferring
+              ? props.locale.get("DOWNLOAD_FILE_INDEX")
+              : text().download)}
         </span>
         <span>{meta()}</span>
       </div>

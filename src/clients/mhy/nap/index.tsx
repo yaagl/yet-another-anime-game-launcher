@@ -241,11 +241,12 @@ export async function createNAPChannelClient({
     installOptions: sophon.installOptions,
     async *install(
       selection: string,
-      options?: SophonInstallSelection
+      options?: SophonInstallSelection,
+      skipVerification?: boolean
     ): TaskProgram {
       const info = await loadVersionInfo(selection);
       if (!info) return;
-      yield* sophon.install(selection, info, options);
+      yield* sophon.install(selection, info, options, skipVerification);
       await refreshInstalledVersion(selection);
       batch(() => {
         setInstalled("INSTALLED");

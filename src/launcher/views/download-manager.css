@@ -172,6 +172,7 @@
 
 .download-task-detail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 0 12px 12px 68px;
 }
@@ -192,8 +193,18 @@
 
 .download-task-meter span:last-child {
   min-width: 0;
+  max-width: 65%;
+  flex-shrink: 0;
   overflow: hidden;
   text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download-task-file-name {
+  min-width: 0;
+  max-width: min(45%, 30ch);
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -49,7 +49,9 @@ export async function createGameInstallDirConfig({
   });
 
   return [
-    function UI() {
+    function UI(props: {
+      onGameInstallDirChange?: (path: string) => Promise<void>;
+    }) {
       return (
         <FormControl id="gameInstallDir">
           <FormLabel>{locale.get("SETTING_GAME_INSTALL_DIR")}</FormLabel>
@@ -62,8 +64,10 @@ export async function createGameInstallDirConfig({
                 onClick={async () => {
                   const path = await selectGameInstallationDirectory(locale);
                   if (!path) return;
-                  if (onGameInstallDirChange) {
-                    await onGameInstallDirChange(path);
+                  const changeDirectory =
+                    props.onGameInstallDirChange ?? onGameInstallDirChange;
+                  if (changeDirectory) {
+                    await changeDirectory(path);
                     await updateDiskUsage(gameInstallDir());
                   } else {
                     await store.write(configEntries.gameInstallDir, path);

@@ -43,6 +43,7 @@ export type HypGame = {
     onOpenLogs: () => void;
     actionDisabled: () => boolean;
     onOpenGlobalSettings?: () => void;
+    onGameInstallDirChange?: (path: string) => Promise<void>;
   }) => JSXElement;
   wineRef?: MultiGameWineRef;
   wineTag?: Accessor<string>;
