@@ -133,11 +133,13 @@ export class GameSettings extends SettingsController<GameLoadedSettings> {
         />
         <LaunchTab
           locale={this.locale}
-          onApplyRecommendedSettings={props.onApplyRecommendedSettings}
-          recommendedSettingsDisabled={props.recommendedSettingsDisabled}
-          recommendedSettingsUsesSharedWine={
-            props.recommendedSettingsUsesSharedWine
+          onApplyRecommendedLaunchSettings={
+            props.onApplyRecommendedLaunchSettings
           }
+          recommendedLaunchSettingsDisabled={
+            props.recommendedLaunchSettingsDisabled
+          }
+          recommendedWine={props.recommendedWine}
           ChannelClientConfig={settings.channelClientGame}
           onOpenGlobalSettings={props.onOpenGlobalSettings}
           DebugModeConfig={settings.debugMode}

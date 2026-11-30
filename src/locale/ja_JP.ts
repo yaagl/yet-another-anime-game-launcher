@@ -166,9 +166,11 @@ export const ja_JP: typeof zh_CN = {
   SETTING_WINE_VERSION_UPDATE_BUSY:
     "Wine environment updates are unavailable while a task, download, or game is running.",
   SETTING_QUICK_ACTIONS: "クイックアクション",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "推奨設定を適用",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "このゲームは共有 Wine を使用しています。推奨設定を適用すると、同じ環境を使用する他のゲームにも Wine のバージョンが適用されます。",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS: "推奨の起動設定を適用",
+  SETTING_USE_RECOMMENDED_WINE: "推奨の Wine を使用",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL:
+    "ランチャー全体で使用する Wine のバージョンが切り替わります。",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "現在：{0}。推奨：{1}。",
   SETTING_GENERAL: "全般",
   SETTING_DOWNLOAD: "ダウンロード",
   SETTING_GAME: "ゲーム",
@@ -371,7 +373,6 @@ export const ja_JP: typeof zh_CN = {
   INIT_ENVIRONMENT_DESC:
     "The Wine runtime environment must be initialized before installing or launching the game. You can skip this now and initialize it later.",
   INIT_ENVIRONMENT_CONFIRM_DESC: en.INIT_ENVIRONMENT_CONFIRM_DESC,
-  INIT_ENVIRONMENT_USE_RECOMMENDED: en.INIT_ENVIRONMENT_USE_RECOMMENDED,
   INIT_ENVIRONMENT_CUSTOM_WINE: en.INIT_ENVIRONMENT_CUSTOM_WINE,
   INIT_ENVIRONMENT_WINE_VERSION: en.INIT_ENVIRONMENT_WINE_VERSION,
   WINE_MISSING_TITLE: en.WINE_MISSING_TITLE,

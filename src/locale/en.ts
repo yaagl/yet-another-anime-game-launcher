@@ -165,9 +165,12 @@ export const en: typeof zh_CN = {
   SETTING_WINE_VERSION_UPDATE_BUSY:
     "Wine environment updates are unavailable while a task, download, or game is running.",
   SETTING_QUICK_ACTIONS: "Quick Actions",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "Apply Recommended Settings",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "This game uses shared Wine. Applying the preset also selects the Wine version for other games using that environment.",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS:
+    "Apply Recommended Launch Settings",
+  SETTING_USE_RECOMMENDED_WINE: "Use Recommended Wine",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL:
+    "This switches the launcher’s global Wine version.",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "Current: {0}. Recommended: {1}.",
   SETTING_GENERAL: "General",
   SETTING_DOWNLOAD: "Download",
   SETTING_GAME: "Game",
@@ -375,7 +378,6 @@ export const en: typeof zh_CN = {
     "The Wine runtime environment must be initialized before installing or launching the game. You can skip this now and initialize it later.",
   INIT_ENVIRONMENT_CONFIRM_DESC:
     "This initialization will install and enable the following Wine version:\n{0}",
-  INIT_ENVIRONMENT_USE_RECOMMENDED: "Use Recommended Settings",
   INIT_ENVIRONMENT_CUSTOM_WINE: "Custom Wine Version",
   INIT_ENVIRONMENT_WINE_VERSION: "Wine Version",
   WINE_MISSING_TITLE: "Selected Wine is unavailable",

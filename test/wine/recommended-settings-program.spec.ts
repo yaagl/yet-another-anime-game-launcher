@@ -7,6 +7,7 @@ function setup(available: boolean) {
   const options = {
     installed: async () => available,
     effectiveDistroId: "custom",
+    sharesGlobalPrefix: true,
     download: vi.fn(async function* () {
       calls.push("download");
     }),
@@ -48,17 +49,45 @@ describe("recommended Wine program", () => {
         calls.push("prepare");
       }),
     };
-    await run(applyRecommendedWineProgram({ ...options, separatePrefix }));
+    const independent = {
+      ...options,
+      separatePrefix,
+      sharesGlobalPrefix: false,
+    };
+    await run(applyRecommendedWineProgram(independent));
     await run(
       applyRecommendedWineProgram({
-        ...options,
+        ...independent,
         effectiveDistroId: RECOMMENDED_WINE_DISTRO_ID,
-        separatePrefix,
       })
     );
     expect(calls).toEqual(["prepare"]);
     expect(separatePrefix.prepare).toHaveBeenCalledWith(
       RECOMMENDED_WINE_DISTRO_ID
     );
+  });
+
+  it("keeps the shared prefix when it already uses the recommendation and isolates a version change", async () => {
+    const { calls, options } = setup(true);
+    const separatePrefix = {
+      ready: vi.fn(async () => false),
+      prepare: vi.fn(async function* (_tag: string) {
+        calls.push("prepare");
+      }),
+    };
+    const shared = { ...options, separatePrefix };
+    await run(
+      applyRecommendedWineProgram({
+        ...shared,
+        effectiveDistroId: RECOMMENDED_WINE_DISTRO_ID,
+      })
+    );
+    expect(calls).toEqual([]);
+    await run(applyRecommendedWineProgram(shared));
+    expect(calls).toEqual(["prepare"]);
+    expect(separatePrefix.prepare).toHaveBeenCalledWith(
+      RECOMMENDED_WINE_DISTRO_ID
+    );
+    expect(separatePrefix.ready).not.toHaveBeenCalled();
   });
 });

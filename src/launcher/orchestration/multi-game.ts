@@ -291,8 +291,10 @@ export async function createMultiGameLauncher({
         downloadKey,
       });
       await setMultiGameGameWineTag(spec.id, tag);
+      if (!wineEnabled()) await setMultiGameGameWineEnabled(spec.id, true);
       wineRef.current = prepared;
       setWineTag(tag);
+      setWineEnabled(true);
       await refreshGameWineState();
       setWineOptions(await getMultiGameWineOptions(tag));
     }
@@ -429,10 +431,18 @@ export async function createMultiGameLauncher({
         if (wineTag() === AUTO_WINE_TAG) await ensureGameWineObject();
         setWineOptions(await getMultiGameWineOptions(wineTag()));
       },
-      recommendedWinePrefix: {
-        ready: () => isMultiGamePrefixReady(gamePrefixPath()),
-        prepare: tag => prepareGameWine(tag, false),
-      },
+      recommendedWinePrefix: spec.wineUserData
+        ? {
+            ready: () => isMultiGamePrefixReady(gamePrefixPath()),
+            prepare: async function* (tag) {
+              const migrate =
+                wineTag() === SHARED_WINE_TAG &&
+                !(await fileOrDirExists(gamePrefixPath()));
+              // The global Wine task pauses downloads with per-game keys.
+              yield* prepareGameWine(tag, migrate);
+            },
+          }
+        : undefined,
     });
     completed++;
   }

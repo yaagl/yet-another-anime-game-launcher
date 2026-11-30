@@ -4,12 +4,18 @@ import {
   SOPHON_PREDOWNLOAD_TARGET_KEY,
 } from "../../integrations/sophon-settings";
 import { removeExternalSophonPredownload } from "@download/sophon-predownload";
-import { SophonInstallModal } from "../../modals/sophon-install-modal";
+import {
+  SophonInstallModal,
+  type InstallRecommendations,
+} from "../../modals/sophon-install-modal";
 import type { SophonInstallSelection } from "../../integrations/sophon-install-options";
 import { resolvePredownloadVisibility } from "../model/predownload-visibility";
 import { createGlobalSettings, GLOBAL_SETTINGS_TAB } from "@settings";
 import { createConfigStore } from "@config";
-import { applyRecommendedGameSettings } from "@settings/recommended-settings";
+import {
+  applyRecommendedGameSettings,
+  getRecommendedGameSettings,
+} from "@settings/recommended-settings";
 import { TaskFailedError } from "@tasks/task-program";
 import { isAuthorizationCancelledError } from "../../runtime/authorization";
 import { isConnectionError } from "../../services/connection-error";
@@ -609,21 +615,34 @@ export async function createHypLauncher({
       game: HypGame,
       directory: string,
       selection?: SophonInstallSelection,
-      skipVerification?: boolean
+      skipVerification?: boolean,
+      recommendations?: InstallRecommendations,
+      importVerification?: SophonInstallSelection
     ) {
       if (!ensureDownloadService()) return;
       await log(`Game installation requested: ${directory}`);
-      taskQueue.enqueue({
-        key: game.id,
-        fn: gameProgram(aria2, baseWine, game, () =>
-          game.client.install(directory, selection, skipVerification)
-        ),
-        name: "INSTALL",
-        downloadTask: gameDownloadTaskMetadata(game, locale, "install"),
-      });
+      const install = () =>
+        taskQueue.enqueue({
+          key: game.id,
+          fn: gameProgram(aria2, baseWine, game, async function* () {
+            if (recommendations?.launch) await applyLaunchPreset(game);
+            yield* game.client.install(
+              directory,
+              selection,
+              skipVerification,
+              importVerification
+            );
+          }),
+          name: "INSTALL",
+          downloadTask: gameDownloadTaskMetadata(game, locale, "install"),
+        });
+      if (recommendations?.wine) {
+        enqueueRecommendedWine(game, install);
+      } else {
+        install();
+      }
     }
     const [initialWineSetup, setInitialWineSetup] = createSignal<{
-      game: HypGame;
       distributions: WineDistribution[];
     }>();
     // The selected Wine can disappear between sessions: system Wine gets
@@ -1565,47 +1584,90 @@ export async function createHypLauncher({
     }
     _launcherDataBusy = () => launcherTasksBusy() || hasActiveDownloads();
 
-    function recommendedSettingsDisabled() {
+    function recommendedWineDisabled() {
       return !wineInstalled() || launcherTasksBusy();
     }
 
-    function applyRecommendedSettings(game: HypGame) {
-      if (recommendedSettingsDisabled()) return;
-      const distro = resolveRecommendedWineDistro();
-      const shared = usesSharedWine(game);
-      closeNativeSettings();
+    const recommendedWine = resolveRecommendedWineDistro();
+
+    function effectiveWineDistroId(game: HypGame) {
+      const tag = game.wineTag?.();
+      return !tag || tag === SHARED_WINE_TAG || tag === AUTO_WINE_TAG
+        ? activeWineDistroId()
+        : tag;
+    }
+
+    function recommendedWineVersions(game: HypGame) {
+      const current = effectiveWineDistroId(game);
+      const currentName =
+        game.wineOptions?.find(option => option.tag === current)?.displayName ??
+        (current === recommendedWine.id
+          ? recommendedWine.displayName
+          : current);
+      return locale.format("SETTING_RECOMMENDED_WINE_VERSIONS", [
+        currentName,
+        recommendedWine.displayName,
+      ]);
+    }
+
+    function recommendedWineSwitchesGlobal(game: HypGame) {
+      return (
+        !game.recommendedWinePrefix &&
+        effectiveWineDistroId(game) !== recommendedWine.id
+      );
+    }
+
+    function hasLaunchPreset(game: HypGame) {
+      return Object.keys(getRecommendedGameSettings(game.clientId)).length > 0;
+    }
+
+    async function applyLaunchPreset(game: HypGame) {
+      try {
+        await applyRecommendedGameSettings(
+          createConfigStore(game.storage),
+          game.clientId,
+          game.config
+        );
+      } catch (error) {
+        throw new TaskFailedError(String(error));
+      }
+    }
+
+    function enqueueRecommendedWine(game: HypGame, onReady?: () => void) {
+      if (recommendedWineDisabled()) {
+        if (onReady) {
+          throw new TaskFailedError(
+            locale.get("SETTING_WINE_VERSION_UPDATE_BUSY")
+          );
+        }
+        return;
+      }
       taskQueue.enqueue({
         fn: async function* () {
           try {
-            const tag = game.wineTag?.();
-            const effectiveDistroId =
-              shared || tag === AUTO_WINE_TAG ? activeWineDistroId() : tag;
+            const effectiveDistroId = effectiveWineDistroId(game);
+            let switchedGlobal = false;
             yield* applyRecommendedWineProgram({
               effectiveDistroId,
-              installed: () => isWineDistroInstalled(distro.id),
-              separatePrefix: shared ? undefined : game.recommendedWinePrefix,
+              sharesGlobalPrefix: usesSharedWine(game),
+              installed: () => isWineDistroInstalled(recommendedWine.id),
+              separatePrefix: game.recommendedWinePrefix,
               download: downloadWineDistro,
               enable: async function* (distro) {
                 yield* enableWineDistro(distro);
                 notifyWineDistroInitialized(distro);
+                switchedGlobal = true;
               },
             });
 
-            await applyRecommendedGameSettings(
-              createConfigStore(game.storage),
-              game.clientId,
-              game.config
-            );
-
-            for (const candidate of games) {
+            for (const candidate of switchedGlobal ? games : [game]) {
               await candidate.refreshGameWineSelection?.(
-                shared ? distro : undefined
+                switchedGlobal ? recommendedWine : undefined
               );
               if (
                 candidate === game ||
-                (shared &&
-                  (usesSharedWine(candidate) ||
-                    candidate.wineTag?.() === AUTO_WINE_TAG))
+                usesSharedWine(candidate) ||
+                candidate.wineTag?.() === AUTO_WINE_TAG
               ) {
                 await candidate.client.refreshRuntimeReady();
               }
@@ -1619,8 +1681,10 @@ export async function createHypLauncher({
             }
             throw new TaskFailedError(String(error));
           }
+          onReady?.();
         },
-        name: "SETTING_APPLY_RECOMMENDED_SETTINGS",
+        name: "SETTING_USE_RECOMMENDED_WINE",
+        downloadTask: { title: recommendedWine.displayName },
       });
     }
 
@@ -1701,10 +1765,7 @@ export async function createHypLauncher({
       });
     }
 
-    function startInitializeWine(
-      distro: WineDistribution,
-      recommendedFor?: HypGame
-    ) {
+    function startInitializeWine(distro: WineDistribution) {
       if (actionDisabled() || wineInstalled()) return;
       setInitialWineSetup(undefined);
       log(`Initialize Wine environment requested: ${distro.id}`);
@@ -1713,17 +1774,7 @@ export async function createHypLauncher({
       taskQueue.enqueue({
         fn: async function* () {
           try {
-            yield* initializeWine(
-              distro,
-              recommendedFor
-                ? () =>
-                    applyRecommendedGameSettings(
-                      createConfigStore(recommendedFor.storage),
-                      recommendedFor.clientId,
-                      recommendedFor.config
-                    )
-                : undefined
-            );
+            yield* initializeWine(distro);
           } catch (error) {
             if (
               isDownloadCancelledError(error) ||
@@ -1801,7 +1852,7 @@ export async function createHypLauncher({
         case "initialize-wine": {
           const distributions = await getWineDistributions();
           if (!wineInstalled() && !actionDisabled()) {
-            setInitialWineSetup({ game, distributions });
+            setInitialWineSetup({ distributions });
           }
           return;
         }
@@ -1826,7 +1877,7 @@ export async function createHypLauncher({
         case "install": {
           const selection = await selectPath();
           if (!selection) return;
-          if (game.client.installOptions) {
+          if (game.client.installOptions || game.client.legacyInstallMarker) {
             setInstallPrompt({
               game,
               directory: selection,
@@ -2790,11 +2841,33 @@ export async function createHypLauncher({
                 opened={nativeSettingsOpen()}
                 onOpenLogs={openLogs}
                 actionDisabled={actionDisabled}
-                onApplyRecommendedSettings={() =>
-                  applyRecommendedSettings(game())
+                onApplyRecommendedLaunchSettings={
+                  hasLaunchPreset(game())
+                    ? () => {
+                        const target = game();
+                        if (launcherTasksBusy()) return;
+                        taskQueue.enqueue({
+                          key: target.id,
+                          fn: async function* () {
+                            await applyLaunchPreset(target);
+                          },
+                          name: "SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS",
+                        });
+                      }
+                    : undefined
                 }
-                recommendedSettingsDisabled={recommendedSettingsDisabled}
-                recommendedSettingsUsesSharedWine={() => usesSharedWine(game())}
+                recommendedLaunchSettingsDisabled={launcherTasksBusy}
+                recommendedWine={{
+                  apply: () => {
+                    if (recommendedWineDisabled()) return;
+                    const target = game();
+                    closeNativeSettings();
+                    enqueueRecommendedWine(target);
+                  },
+                  disabled: recommendedWineDisabled,
+                  versions: () => recommendedWineVersions(game()),
+                  switchesGlobal: () => recommendedWineSwitchesGlobal(game()),
+                }}
                 onGameInstallDirChange={
                   game().client.installOptions
                     ? directory => changeGameInstallDirectory(game(), directory)
@@ -2837,13 +2910,48 @@ export async function createHypLauncher({
               chooseDirectory={
                 prompt.purpose === "relocate" ? undefined : selectPath
               }
-              load={directory =>
-                prompt.purpose === "verify"
-                  ? prompt.game.client.integrityOptions!(directory)
-                  : prompt.game.client.installOptions!(directory)
+              load={async directory => {
+                const client = prompt.game.client;
+                if (prompt.purpose === "verify") {
+                  return client.integrityOptions!(directory);
+                }
+                if (client.installOptions)
+                  return client.installOptions(directory);
+                const marker = client.legacyInstallMarker;
+                if (
+                  marker &&
+                  (await fileOrDirExists(join(directory, marker)))
+                ) {
+                  return null;
+                }
+              }}
+              loadImportVerification={prompt.game.client.integrityOptions}
+              recommendations={
+                prompt.purpose === "install"
+                  ? {
+                      launch: hasLaunchPreset(prompt.game),
+                      wine:
+                        effectiveWineDistroId(prompt.game) !==
+                        recommendedWine.id
+                          ? {
+                              versions: () =>
+                                recommendedWineVersions(prompt.game),
+                              disabled: recommendedWineDisabled,
+                              switchesGlobal: () =>
+                                recommendedWineSwitchesGlobal(prompt.game),
+                            }
+                          : undefined,
+                    }
+                  : undefined
               }
               onClose={() => setInstallPrompt()}
-              onConfirm={(directory, selection, skipVerification) => {
+              onConfirm={(
+                directory,
+                selection,
+                skipVerification,
+                recommendations,
+                importVerification
+              ) => {
                 setInstallPrompt();
                 if (prompt.purpose === "verify") {
                   enqueueCheckIntegrity(prompt.game, directory, selection);
@@ -2852,7 +2960,9 @@ export async function createHypLauncher({
                     prompt.game,
                     directory,
                     selection,
-                    skipVerification
+                    skipVerification,
+                    recommendations,
+                    importVerification
                   ).catch(error =>
                     reportActionFailure(locale, "INSTALL", error)
                   );
@@ -3037,24 +3147,18 @@ export async function createHypLauncher({
 
         <Show when={initialWineSetup()} keyed>
           {setup => {
-            const recommended = resolveRecommendedWineDistro();
             return (
               <InitialWineSetupModal
                 locale={locale}
-                recommended={recommended}
+                recommended={recommendedWine}
                 defaultDistro={
                   setup.distributions.find(
                     distro => distro.id === wineDistroId
-                  ) ?? recommended
+                  ) ?? recommendedWine
                 }
                 distributions={setup.distributions}
                 onClose={() => setInitialWineSetup(undefined)}
-                onConfirm={(distro, useRecommended) =>
-                  startInitializeWine(
-                    distro,
-                    useRecommended ? setup.game : undefined
-                  )
-                }
+                onConfirm={startInitializeWine}
               />
             );
           }}
