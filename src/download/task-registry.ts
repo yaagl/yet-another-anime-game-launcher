@@ -35,6 +35,8 @@ type DownloadTaskRecord = {
   total: number;
   completedAria2Downloaded: number;
   completedAria2Total: number;
+  startedAt: number;
+  aria2History: NonNullable<DownloadTaskSnapshot["aria2History"]>;
   fileIndex?: number;
   fileCount?: number;
 };
@@ -100,6 +102,7 @@ function taskFiles(record: DownloadTaskRecord): DownloadFileSnapshot[] {
 
 function toSnapshot(record: DownloadTaskRecord): DownloadTaskSnapshot {
   const streams = [...record.streams.values()];
+  const icon = streams.find(stream => stream.icon)?.icon;
   const fallback = aria2Overall(record);
   const sophonActivities = new Map<
     string,
@@ -117,6 +120,7 @@ function toSnapshot(record: DownloadTaskRecord): DownloadTaskSnapshot {
     id: record.id,
     key: record.key,
     title: record.title,
+    ...(icon ? { icon } : {}),
     ...(record.progressTitle ? { progressTitle: record.progressTitle } : {}),
     phaseKind: record.phaseKind,
     phase: record.phase,
@@ -137,6 +141,9 @@ function toSnapshot(record: DownloadTaskRecord): DownloadTaskSnapshot {
     fileCount: record.fileCount,
     engines: [...record.engines],
     files: taskFiles(record),
+    ...(record.aria2History.length
+      ? { aria2History: record.aria2History }
+      : {}),
     ...(sophonActivities.size ? { sophonActivities } : {}),
     canPause: streams.some(
       stream =>
@@ -183,6 +190,8 @@ export function beginDownloadTask(metadata: DownloadTaskMetadata): string {
     total: 0,
     completedAria2Downloaded: 0,
     completedAria2Total: 0,
+    startedAt: performance.now(),
+    aria2History: [],
   });
   if (metadata.showImmediately) emit();
   return id;
@@ -236,6 +245,7 @@ export function updateDownloadStream(stream: DownloadStream) {
   record.streams.set(stream.id, stream);
   if (stream.phaseKind !== undefined) record.phaseKind = stream.phaseKind;
   record.engines.add(stream.kind);
+  if (stream.kind === "aria2") sampleAria2Speed(record);
   if (stream.kind === "sophon" && stream.total > 0) {
     Object.assign(record, {
       explicitOverall: true,
@@ -246,6 +256,22 @@ export function updateDownloadStream(stream: DownloadStream) {
     });
   }
   emit();
+}
+
+function sampleAria2Speed(record: DownloadTaskRecord) {
+  const time = (performance.now() - record.startedAt) / 1000;
+  const history = record.aria2History;
+  if (Math.floor(history.at(-1)?.time ?? -1) === Math.floor(time)) return;
+  const active = [...record.streams.values()].filter(
+    stream =>
+      stream.kind === "aria2" && stream.status === "active" && stream.total > 0
+  );
+  if (!active.length) return;
+  const speed = active.reduce((sum, stream) => sum + stream.speed, 0);
+  record.aria2History = [
+    ...history.filter(sample => time - sample.time <= 60),
+    { time, values: { "common.network": speed } },
+  ];
 }
 
 export function detachDownloadStream(stream: DownloadStream) {

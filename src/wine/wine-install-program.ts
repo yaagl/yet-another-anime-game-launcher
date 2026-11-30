@@ -181,6 +181,7 @@ async function* installWineBinariesAndConfigure({
       for await (const progress of aria2.doStreamingDownload({
         uri: wineDistro.remoteUrl,
         absDst: wineTarPath,
+        icon: "wine",
         ...(wineDistro.checksum ? { checksum: wineDistro.checksum } : {}),
         downloadKey,
       })) {
