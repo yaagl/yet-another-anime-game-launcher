@@ -60,6 +60,16 @@
   pointer-events: auto;
 }
 
+:root[data-launcher-appearance="light"] .hyp-mhy-board {
+  background: linear-gradient(
+    145deg,
+    rgba(var(--app-glass-rgb), 0.54),
+    rgba(var(--app-glass-rgb), 0.7)
+  );
+  backdrop-filter: blur(16px) saturate(115%);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+}
+
 .hyp-mhy-banner-wrap {
   position: relative;
   width: 100%;
@@ -295,6 +305,10 @@
   color: rgba(235, 242, 252, 0.66);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+
+:root[data-launcher-appearance="light"] .hyp-mhy-post time {
+  color: rgba(var(--app-ink), 0.86);
 }
 
 .hyp-mhy-post:hover span {
