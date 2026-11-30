@@ -7,6 +7,7 @@ import type { Config } from "../../config/config-def";
 import type { Wine, WineDistribution } from "../../wine";
 import type { MultiGameWineRef } from "@wine/multi-game";
 import type { Storage } from "@runtime/storage";
+import type { SettingsUIProps } from "@settings/settings-types";
 
 export type HypGameWineOption = {
   tag: string;
@@ -34,17 +35,7 @@ export type HypGame = {
   serverLabel: string;
   client: ChannelClient;
   config: Config;
-  ConfigurationUI: (props: {
-    onApplyRecommendedSettings?: () => void;
-    recommendedSettingsDisabled?: () => boolean;
-    recommendedSettingsUsesSharedWine?: () => boolean;
-    opened: boolean;
-    onClose: (action: "check-integrity" | "close") => void;
-    onOpenLogs: () => void;
-    actionDisabled: () => boolean;
-    onOpenGlobalSettings?: () => void;
-    onGameInstallDirChange?: (path: string) => Promise<void>;
-  }) => JSXElement;
+  ConfigurationUI: (props: SettingsUIProps) => JSXElement;
   wineRef?: MultiGameWineRef;
   wineTag?: Accessor<string>;
   setWineTag?: (value: string) => void;

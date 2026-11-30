@@ -33,18 +33,33 @@ const voiceLabels: Record<string, [string, string]> = {
   "zh-cn": ["Chinese", "中文"],
 };
 
+export type InstallRecommendations = {
+  launch: boolean;
+  wine: boolean;
+};
+
 export function SophonInstallModal(props: {
   title: string;
   directory: string;
   purpose: "install" | "verify";
   locale: Locale;
-  load: (directory: string) => Promise<SophonInstallOptionsMetadata | null>;
+  load: (
+    directory: string
+  ) => Promise<SophonInstallOptionsMetadata | null | undefined>;
   chooseDirectory?: () => Promise<string>;
+  canSkipVerification: boolean;
+  recommendations?: {
+    launch: boolean;
+    wineVersions: () => string;
+    wineDisabled: () => boolean;
+    wineSwitchesGlobal: () => boolean;
+  };
   onClose: () => void;
   onConfirm: (
     directory: string,
     selection: SophonInstallSelection | undefined,
-    skipVerification: boolean
+    skipVerification: boolean,
+    recommendations: InstallRecommendations | undefined
   ) => void;
 }) {
   const id = createUniqueId();
@@ -56,6 +71,8 @@ export function SophonInstallModal(props: {
   const [selectedMode, setSelectedMode] = createSignal<"full" | "base">("full");
   const [selectedVoices, setSelectedVoices] = createSignal<string[]>([]);
   const [skipVerification, setSkipVerification] = createSignal(false);
+  const [applyLaunchPreset, setApplyLaunchPreset] = createSignal(true);
+  const [useRecommendedWine, setUseRecommendedWine] = createSignal(false);
   const [options, { refetch }] = createResource(directory, async path => {
     try {
       return { catalog: await props.load(path) };
@@ -68,6 +85,15 @@ export function SophonInstallModal(props: {
   const busy = () => options.loading || choosingDirectory();
   const importing = () => !verification && catalog() === null;
   const resuming = () => Boolean(catalog()?.resume);
+  const recommendations = () =>
+    options() &&
+    !verification &&
+    !busy() &&
+    !error() &&
+    !importing() &&
+    !resuming()
+      ? props.recommendations
+      : undefined;
   const mode = () => catalog()?.resume?.mode ?? selectedMode();
   const installedVoicePacks = () => catalog()?.installedVoicePacks ?? [];
   const voicePacks = () =>
@@ -166,25 +192,27 @@ export function SophonInstallModal(props: {
       contentClass="sophon-install-modal"
       footer={
         <>
-          <VStack alignItems="flex-start" spacing={0} mr="auto">
-            <Text size="xs" color="rgba(255, 255, 255, 0.72)">
-              {verification
-                ? zh
-                  ? "所选资源大小"
-                  : "Selected resource size"
-                : zh
-                ? "预计安装大小"
-                : "Estimated installation size"}
-            </Text>
-            <Text
-              fontSize="$xl"
-              fontWeight={600}
-              color="#f4f5f8"
-              aria-live="polite"
-            >
-              {totalSize()}
-            </Text>
-          </VStack>
+          <Show when={catalog()}>
+            <VStack alignItems="flex-start" spacing={0} mr="auto">
+              <Text size="xs" color="rgba(255, 255, 255, 0.72)">
+                {verification
+                  ? zh
+                    ? "所选资源大小"
+                    : "Selected resource size"
+                  : zh
+                  ? "预计安装大小"
+                  : "Estimated installation size"}
+              </Text>
+              <Text
+                fontSize="$xl"
+                fontWeight={600}
+                color="#f4f5f8"
+                aria-live="polite"
+              >
+                {totalSize()}
+              </Text>
+            </VStack>
+          </Show>
           <AppModalButton onClick={props.onClose}>
             {props.locale.get("SETTING_CANCEL")}
           </AppModalButton>
@@ -194,13 +222,22 @@ export function SophonInstallModal(props: {
               busy() ||
               Boolean(error()) ||
               !options() ||
-              (verification && !catalog())
+              (verification && !catalog()) ||
+              (useRecommendedWine() && recommendations()?.wineDisabled())
             }
             onClick={() =>
               props.onConfirm(
                 directory(),
                 catalog() ? selection() : undefined,
-                importing() && skipVerification()
+                importing() && skipVerification(),
+                recommendations()
+                  ? {
+                      launch:
+                        Boolean(recommendations()?.launch) &&
+                        applyLaunchPreset(),
+                      wine: useRecommendedWine(),
+                    }
+                  : undefined
               )
             }
           >
@@ -270,7 +307,9 @@ export function SophonInstallModal(props: {
             {zh ? "重试" : "Retry"}
           </Button>
         </Show>
-        <Show when={!busy() && !error() && importing()}>
+        <Show
+          when={!busy() && !error() && importing() && props.canSkipVerification}
+        >
           <Box as="label" {...optionStyle} alignItems="center">
             <input
               type="checkbox"
@@ -413,6 +452,58 @@ export function SophonInstallModal(props: {
               </Box>
             </Box>
           </Show>
+        </Show>
+        <Show when={recommendations()} keyed>
+          {recommended => (
+            <VStack alignItems="stretch" spacing="$2">
+              <Show when={recommended.launch}>
+                <Box as="label" {...optionStyle} alignItems="center">
+                  <input
+                    type="checkbox"
+                    checked={applyLaunchPreset()}
+                    onChange={event =>
+                      setApplyLaunchPreset(event.currentTarget.checked)
+                    }
+                  />
+                  <Text as="span" size="sm">
+                    {props.locale.get(
+                      "SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS"
+                    )}
+                  </Text>
+                </Box>
+              </Show>
+              <Box as="label" {...optionStyle}>
+                <input
+                  type="checkbox"
+                  checked={useRecommendedWine()}
+                  disabled={recommended.wineDisabled() && !useRecommendedWine()}
+                  onChange={event =>
+                    setUseRecommendedWine(event.currentTarget.checked)
+                  }
+                />
+                <VStack alignItems="start" spacing="$1">
+                  <Text as="span" size="sm">
+                    {props.locale.get("SETTING_USE_RECOMMENDED_WINE")}
+                  </Text>
+                  <Text as="span" size="xs" color="$neutral11">
+                    {recommended.wineVersions()}
+                  </Text>
+                  <Show when={recommended.wineSwitchesGlobal()}>
+                    <Text as="span" size="xs" color="$neutral11">
+                      {props.locale.get(
+                        "SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL"
+                      )}
+                    </Text>
+                  </Show>
+                  <Show when={recommended.wineDisabled()}>
+                    <Text as="span" size="xs" color="$neutral11">
+                      {props.locale.get("SETTING_WINE_VERSION_UPDATE_BUSY")}
+                    </Text>
+                  </Show>
+                </VStack>
+              </Box>
+            </VStack>
+          )}
         </Show>
       </VStack>
     </AppModal>

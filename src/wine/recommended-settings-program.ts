@@ -4,12 +4,14 @@ import type { WineDistribution } from "./distro";
 
 export async function* applyRecommendedWineProgram({
   effectiveDistroId,
+  sharesGlobalPrefix,
   installed,
   separatePrefix,
   download,
   enable,
 }: {
   effectiveDistroId: string | undefined;
+  sharesGlobalPrefix: boolean;
   installed: () => Promise<boolean>;
   separatePrefix?: {
     ready: () => Promise<boolean>;
@@ -21,7 +23,10 @@ export async function* applyRecommendedWineProgram({
   const distro = resolveRecommendedWineDistro();
   const available = await installed();
   const alreadySelected = effectiveDistroId === distro.id && available;
-  if (separatePrefix) {
+  if (
+    separatePrefix &&
+    (!sharesGlobalPrefix || effectiveDistroId !== distro.id)
+  ) {
     if (!alreadySelected || !(await separatePrefix.ready())) {
       yield* separatePrefix.prepare(distro.id);
     }

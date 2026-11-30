@@ -52,6 +52,7 @@ import {
   prepareMultiGameGameWine,
   ensureMultiGameGameWine,
   setMultiGameGameWineEnabled,
+  setMultiGameGameWineTag,
 } from "@wine/multi-game";
 import { createMultiGameLauncher } from "@src/launcher/orchestration/multi-game";
 import { BootPerformance } from "@src/boot-performance";
@@ -290,6 +291,53 @@ describe("multi-game launcher orchestration", () => {
       })
     );
   });
+
+  it.each([
+    { tag: "__shared__", prefixExists: false, migrate: true },
+    { tag: "__shared__", prefixExists: true, migrate: false },
+    { tag: "custom", prefixExists: true, migrate: false },
+  ])(
+    "prepares recommended Wine for $tag with an existing prefix of $prefixExists",
+    async ({ tag, prefixExists, migrate }) => {
+      const game = {
+        ...spec("first"),
+        wineUserData: getWineUserData(HK4E_CN_USER_DATA_PATH),
+      };
+      vi.mocked(getMultiGameGameWineTag).mockResolvedValue(tag);
+      vi.mocked(getMultiGameGameWineEnabled).mockResolvedValue(
+        tag !== "__shared__"
+      );
+      vi.mocked(fileOrDirExists).mockResolvedValue(prefixExists);
+
+      await createMultiGameLauncher(options([game]));
+
+      const [target] = vi.mocked(createHypLauncher).mock.lastCall![0].games;
+      for await (const _command of target.recommendedWinePrefix!.prepare(
+        "recommended"
+      )) {
+        /* consume task */
+      }
+
+      expect(prepareMultiGameGameWine).toHaveBeenCalledWith(
+        expect.objectContaining({
+          gameId: game.id,
+          wineTag: "recommended",
+          migrate,
+          downloadKey: undefined,
+        })
+      );
+      expect(setMultiGameGameWineTag).toHaveBeenCalledWith(
+        game.id,
+        "recommended"
+      );
+      if (tag === "__shared__") {
+        expect(setMultiGameGameWineEnabled).toHaveBeenCalledWith(game.id, true);
+      } else {
+        expect(setMultiGameGameWineEnabled).not.toHaveBeenCalled();
+      }
+      expect(target.wineTag?.()).toBe("recommended");
+    }
+  );
 
   it("rejects removal while a per-game environment is enabled", async () => {
     await createMultiGameLauncher(options([spec("first")]));
