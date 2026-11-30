@@ -16,6 +16,10 @@
   max-height: min(560px, calc(100vh - 88px)) !important;
 }
 
+.download-manager-modal .app-modal-icon-button img {
+  filter: var(--app-icon-filter, none);
+}
+
 .download-queue-global-hint {
   margin-bottom: 12px;
   padding: 8px 12px;
