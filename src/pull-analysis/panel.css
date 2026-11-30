@@ -21,6 +21,11 @@
   --miyo-header: linear-gradient(110deg, #f7f0e7, var(--miyo-bg) 66%);
   --miyo-control: #eff2f7;
   --miyo-track: #e0e5ee;
+  --miyo-timing-default: #aab8ce;
+  --miyo-timing-early: #74c7a3;
+  --miyo-timing-middle: #8aacf4;
+  --miyo-timing-late: #f4a284;
+  --miyo-timing-ongoing: #b5c1d4;
   --miyo-error-bg: #fae6ea;
   --miyo-rank-three-bg: #e8f0fc;
   --miyo-rank-three-text: #29517f;
@@ -389,7 +394,7 @@
 }
 
 .pull-analysis-chart > li {
-  --miyo-timing: #535d70;
+  --miyo-timing: var(--miyo-timing-default, #535d70);
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr);
   align-items: center;
@@ -398,19 +403,19 @@
 }
 
 .pull-analysis-chart > li[data-timing="early"] {
-  --miyo-timing: #25684e;
+  --miyo-timing: var(--miyo-timing-early, #25684e);
 }
 
 .pull-analysis-chart > li[data-timing="middle"] {
-  --miyo-timing: #425a98;
+  --miyo-timing: var(--miyo-timing-middle, #425a98);
 }
 
 .pull-analysis-chart > li[data-timing="late"] {
-  --miyo-timing: #954c36;
+  --miyo-timing: var(--miyo-timing-late, #954c36);
 }
 
 .pull-analysis-chart > .pull-analysis-chart-ongoing {
-  --miyo-timing: #646c7c;
+  --miyo-timing: var(--miyo-timing-ongoing, #646c7c);
   padding-bottom: 7px;
   border-bottom: 1px solid var(--miyo-line);
 }
@@ -471,6 +476,11 @@
   width: var(--miyo-fill);
   background: var(--miyo-timing);
   border-radius: 4px;
+}
+
+:root[data-launcher-appearance="light"] .pull-analysis-chart-fill {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--miyo-timing) 70%, var(--miyo-text));
 }
 
 .pull-analysis-chart-value {
