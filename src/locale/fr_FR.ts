@@ -169,9 +169,12 @@ export const fr_FR: typeof zh_CN = {
   SETTING_WINE_VERSION_UPDATE_BUSY:
     "Wine environment updates are unavailable while a task, download, or game is running.",
   SETTING_QUICK_ACTIONS: "Actions rapides",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "Appliquer les paramètres recommandés",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "Ce jeu utilise un environnement Wine partagé. Le préréglage sélectionne aussi la version de Wine pour les autres jeux qui utilisent cet environnement.",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS:
+    "Appliquer les paramètres de lancement recommandés",
+  SETTING_USE_RECOMMENDED_WINE: "Utiliser Wine recommandé",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL:
+    "Cela change la version globale de Wine du lanceur.",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "Actuelle : {0}. Recommandée : {1}.",
   SETTING_GENERAL: "Général",
   SETTING_DOWNLOAD: "Téléchargement",
   SETTING_GAME: "Jeu",
@@ -383,7 +386,6 @@ export const fr_FR: typeof zh_CN = {
   INIT_ENVIRONMENT_DESC:
     "The Wine runtime environment must be initialized before installing or launching the game. You can skip this now and initialize it later.",
   INIT_ENVIRONMENT_CONFIRM_DESC: en.INIT_ENVIRONMENT_CONFIRM_DESC,
-  INIT_ENVIRONMENT_USE_RECOMMENDED: en.INIT_ENVIRONMENT_USE_RECOMMENDED,
   INIT_ENVIRONMENT_CUSTOM_WINE: en.INIT_ENVIRONMENT_CUSTOM_WINE,
   INIT_ENVIRONMENT_WINE_VERSION: en.INIT_ENVIRONMENT_WINE_VERSION,
   WINE_MISSING_TITLE: en.WINE_MISSING_TITLE,

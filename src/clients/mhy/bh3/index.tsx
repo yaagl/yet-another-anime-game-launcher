@@ -239,6 +239,7 @@ export async function createBH3ChannelClient({
         setRuntimeReady(true);
       }
     },
+    legacyInstallMarker: "pkg_version",
     async *install(selection: string): TaskProgram {
       if (!versionLoaded) {
         try {

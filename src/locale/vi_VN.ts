@@ -167,9 +167,12 @@ export const vi_VN: typeof zh_CN = {
   SETTING_WINE_VERSION_UPDATE_BUSY:
     "Wine environment updates are unavailable while a task, download, or game is running.",
   SETTING_QUICK_ACTIONS: "Cài đặt nhanh",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "Áp dụng Cài đặt Đề xuất",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "Trò chơi này dùng môi trường Wine chung. Áp dụng thiết lập đề xuất cũng sẽ chọn phiên bản Wine cho các trò chơi khác dùng cùng môi trường.",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS:
+    "Áp dụng cài đặt khởi chạy đề xuất",
+  SETTING_USE_RECOMMENDED_WINE: "Dùng Wine được đề xuất",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL:
+    "Thao tác này sẽ đổi phiên bản Wine toàn cục của trình khởi chạy.",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "Hiện tại: {0}. Đề xuất: {1}.",
   SETTING_GENERAL: "Cài đặt chung",
   SETTING_DOWNLOAD: "Tải xuống",
   SETTING_GAME: "Trò chơi",
@@ -370,7 +373,6 @@ export const vi_VN: typeof zh_CN = {
   INIT_ENVIRONMENT_DESC:
     "The Wine runtime environment must be initialized before installing or launching the game. You can skip this now and initialize it later.",
   INIT_ENVIRONMENT_CONFIRM_DESC: en.INIT_ENVIRONMENT_CONFIRM_DESC,
-  INIT_ENVIRONMENT_USE_RECOMMENDED: en.INIT_ENVIRONMENT_USE_RECOMMENDED,
   INIT_ENVIRONMENT_CUSTOM_WINE: en.INIT_ENVIRONMENT_CUSTOM_WINE,
   INIT_ENVIRONMENT_WINE_VERSION: en.INIT_ENVIRONMENT_WINE_VERSION,
   WINE_MISSING_TITLE: en.WINE_MISSING_TITLE,

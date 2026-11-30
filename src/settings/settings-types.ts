@@ -9,9 +9,14 @@ export type AdvancedSettingsComponent = (opts?: {
 }) => JSXElement;
 
 export type SettingsUIProps = {
-  onApplyRecommendedSettings?: () => void;
-  recommendedSettingsDisabled?: () => boolean;
-  recommendedSettingsUsesSharedWine?: () => boolean;
+  onApplyRecommendedLaunchSettings?: () => void;
+  recommendedLaunchSettingsDisabled?: () => boolean;
+  recommendedWine?: {
+    apply: () => void;
+    disabled: () => boolean;
+    versions: () => string;
+    switchesGlobal: () => boolean;
+  };
   opened: boolean;
   onClose: (action: "check-integrity" | "close") => void;
   onOpenLogs: () => void;

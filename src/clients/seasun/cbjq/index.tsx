@@ -152,6 +152,7 @@ export async function createCBJQChannelClient({
         setRuntimeReady(true);
       }
     },
+    legacyInstallMarker: "manifest.json",
     async *install(selection: string): TaskProgram {
       if (!versionLoaded) {
         try {

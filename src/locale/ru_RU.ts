@@ -165,9 +165,12 @@ export const ru_RU: typeof zh_CN = {
   SETTING_WINE_VERSION_UPDATE_BUSY:
     "Wine environment updates are unavailable while a task, download, or game is running.",
   SETTING_QUICK_ACTIONS: "Быстрые действия",
-  SETTING_APPLY_RECOMMENDED_SETTINGS: "Применить рекомендуемые настройки",
-  SETTING_RECOMMENDED_SETTINGS_SHARED_WINE:
-    "Эта игра использует общую среду Wine. Рекомендуемые настройки также выбирают версию Wine для других игр в этой среде.",
+  SETTING_APPLY_RECOMMENDED_LAUNCH_SETTINGS:
+    "Применить рекомендуемые настройки запуска",
+  SETTING_USE_RECOMMENDED_WINE: "Использовать рекомендуемую версию Wine",
+  SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL:
+    "Это изменит глобальную версию Wine в программе запуска.",
+  SETTING_RECOMMENDED_WINE_VERSIONS: "Текущая: {0}. Рекомендуемая: {1}.",
   SETTING_GENERAL: "Основные",
   SETTING_DOWNLOAD: "Загрузка",
   SETTING_GAME: "Игра",
@@ -374,7 +377,6 @@ export const ru_RU: typeof zh_CN = {
   INIT_ENVIRONMENT_DESC:
     "The Wine runtime environment must be initialized before installing or launching the game. You can skip this now and initialize it later.",
   INIT_ENVIRONMENT_CONFIRM_DESC: en.INIT_ENVIRONMENT_CONFIRM_DESC,
-  INIT_ENVIRONMENT_USE_RECOMMENDED: en.INIT_ENVIRONMENT_USE_RECOMMENDED,
   INIT_ENVIRONMENT_CUSTOM_WINE: en.INIT_ENVIRONMENT_CUSTOM_WINE,
   INIT_ENVIRONMENT_WINE_VERSION: en.INIT_ENVIRONMENT_WINE_VERSION,
   WINE_MISSING_TITLE: en.WINE_MISSING_TITLE,
