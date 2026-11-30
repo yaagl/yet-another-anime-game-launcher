@@ -197,6 +197,7 @@ export const ko_KR: typeof zh_CN = {
   SETTING_APPEARANCE_MODE: "화면 모드",
   SETTING_APPEARANCE_LIGHT: "라이트",
   SETTING_APPEARANCE_DARK: "다크",
+  SETTING_APPEARANCE_SYSTEM: "시스템 설정 따르기",
   SETTING_APPEARANCE_SAVE_FAILED: "화면 모드 설정을 저장할 수 없습니다",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",

@@ -201,6 +201,7 @@ export const es_ES: typeof zh_CN = {
   SETTING_APPEARANCE_MODE: "Apariencia",
   SETTING_APPEARANCE_LIGHT: "Claro",
   SETTING_APPEARANCE_DARK: "Oscuro",
+  SETTING_APPEARANCE_SYSTEM: "Sistema",
   SETTING_APPEARANCE_SAVE_FAILED:
     "No se pudo guardar la configuración de apariencia",
   SETTING_THEME_COLOR: "Launcher Theme Color",

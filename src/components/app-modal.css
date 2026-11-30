@@ -212,6 +212,12 @@
   background: var(--hyp-accent, var(--hope-colors-primary9, #ffd834));
 }
 
+.app-modal-content .appearance-mode-toggle button {
+  min-width: 0;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
 .app-modal-content .appearance-mode-toggle button.active {
   color: rgb(var(--app-ink));
 }
