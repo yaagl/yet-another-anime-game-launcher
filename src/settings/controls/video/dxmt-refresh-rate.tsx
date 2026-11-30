@@ -44,6 +44,7 @@ export default async function ({
           onChange={enabled => save(enabled, setting().rate)}
           control={
             <Input
+              id="dxmtRefreshRateValue"
               aria-label={locale.get("SETTING_DXMT_MAX_FRAMERATE")}
               type="number"
               min={0}
