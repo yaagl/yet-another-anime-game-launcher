@@ -2,10 +2,9 @@ body {
   --app-settings-accent: var(--hope-colors-primary9, #ffb224);
 }
 
-/* Settings sit on dark surfaces even when Hope's document theme is light.
-   Select popups are rendered in a portal, so they need the same neutral colors. */
-.app-settings-controls,
-.app-settings-select {
+/* Match the launcher’s dark surfaces and select popups rendered in portals. */
+:root:not([data-launcher-appearance="light"])
+  :is(.app-settings-controls, .app-settings-select) {
   color-scheme: dark;
   --hope-colors-loContrast: #191b22;
   --hope-colors-hiContrast: #f4f5f8;
@@ -23,7 +22,7 @@ body {
   --hope-colors-neutral12: #f4f5f8;
 }
 
-.app-settings-controls {
+:root:not([data-launcher-appearance="light"]) .app-settings-controls {
   --hope-colors-primary4: #292d38;
   --hope-colors-primary5: #323745;
   --hope-colors-primary6: #3c4252;
@@ -45,7 +44,7 @@ body {
 }
 
 @supports (color: color-mix(in srgb, black, white)) {
-  .app-settings-controls {
+  :root:not([data-launcher-appearance="light"]) .app-settings-controls {
     --hope-colors-primary4: color-mix(
       in srgb,
       var(--app-settings-accent) 15%,
@@ -97,7 +96,7 @@ body {
 }
 
 .app-settings-controls .app-select-option--selected {
-  color: var(--hope-colors-primary11);
+  color: var(--app-accent-ink, var(--hope-colors-primary11));
 }
 
 .app-settings-select .hope-select__option[aria-selected="true"],
@@ -107,5 +106,5 @@ body {
 }
 
 .app-settings-select .hope-select__option-indicator {
-  color: #ffcf79;
+  color: var(--app-accent-ink, #ffcf79);
 }

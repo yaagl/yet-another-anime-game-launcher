@@ -72,6 +72,7 @@ export class GlobalSettings extends SettingsController<GlobalLoadedSettings> {
     return (
       <>
         <GeneralTab
+          locale={this.locale}
           DisableVideoBackgroundConfig={settings.disableVideoBackground}
           AutoUpdateConfig={settings.autoUpdate}
           LocaleConfig={settings.locale}

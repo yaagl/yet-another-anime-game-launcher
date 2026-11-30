@@ -40,7 +40,7 @@ export function BlockHostsTable(props: {
             width: "100%",
             "table-layout": "fixed",
             "border-collapse": "collapse",
-            color: "rgba(255, 255, 255, 0.88)",
+            color: "rgba(var(--app-ink), 0.88)",
           }}
         >
           <colgroup>
@@ -162,17 +162,17 @@ const narrowCellStyle = {
   padding: "6px 4px",
   verticalAlign: "middle",
   textAlign: "center",
-  borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+  borderBottom: "1px solid rgba(var(--app-ink), 0.1)",
 } as const;
 
 function headerStyle(narrow: boolean) {
   return {
     padding: narrow ? "8px 2px" : "8px 10px",
     textAlign: narrow ? "center" : "left",
-    color: "rgba(255, 255, 255, 0.52)",
+    color: "rgba(var(--app-ink), 0.52)",
     fontSize: "12px",
     fontWeight: 700,
-    borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
+    borderBottom: "1px solid rgba(var(--app-ink), 0.12)",
     whiteSpace: "nowrap",
   } as const;
 }

@@ -196,6 +196,10 @@ export const en: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "Turn off the animated video background on the launcher home page and show the static background image instead.",
   SETTING_UI_LOCALE: "Launcher UI Language",
+  SETTING_APPEARANCE_MODE: "Appearance",
+  SETTING_APPEARANCE_LIGHT: "Light",
+  SETTING_APPEARANCE_DARK: "Dark",
+  SETTING_APPEARANCE_SAVE_FAILED: "Could not save the appearance setting",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT: "This will take effect after restart.",
