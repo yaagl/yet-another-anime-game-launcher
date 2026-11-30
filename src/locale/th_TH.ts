@@ -196,6 +196,10 @@ export const th_TH: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "ปิดใช้งานพื้นหลังวิดีโอแบบเคลื่อนไหวบนหน้าแรก และแสดงภาพพื้นหลังแบบนิ่งแทน",
   SETTING_UI_LOCALE: "ภาษาของลันเชอร์",
+  SETTING_APPEARANCE_MODE: "รูปลักษณ์",
+  SETTING_APPEARANCE_LIGHT: "สว่าง",
+  SETTING_APPEARANCE_DARK: "มืด",
+  SETTING_APPEARANCE_SAVE_FAILED: "ไม่สามารถบันทึกการตั้งค่ารูปลักษณ์ได้",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT: "การตั้งค่านี้จะมีผลหลังจากรีสตาร์ท",

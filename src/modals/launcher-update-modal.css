@@ -1,6 +1,6 @@
 .launcher-update-prompt {
   margin: 0 0 4px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(var(--app-ink), 0.78);
   font-size: 14px;
   line-height: 1.65;
 }

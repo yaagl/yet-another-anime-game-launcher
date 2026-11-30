@@ -13,10 +13,10 @@
   min-width: 120px;
   min-height: 38px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(var(--app-ink), 0.14);
   border-radius: 8px;
-  background: #0b0d12;
-  color: #fff;
+  background: var(--app-control, #0b0d12);
+  color: rgb(var(--app-ink));
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -25,8 +25,8 @@
 }
 
 .app-select-trigger:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: #10131a;
+  border-color: rgba(var(--app-ink), 0.24);
+  background: var(--app-control-hover, #10131a);
 }
 
 .app-select-trigger--open {
@@ -53,14 +53,14 @@
   height: 14px;
   flex: 0 0 auto;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(var(--app-ink), 0.22);
 }
 
 .app-select-chevron {
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(var(--app-ink), 0.65);
   background-color: currentColor;
   mask: url("../assets/icons/chevron-down.svg") center / contain no-repeat;
   -webkit-mask: url("../assets/icons/chevron-down.svg") center / contain
@@ -77,10 +77,10 @@
   max-height: 280px;
   padding: 6px;
   overflow-y: auto;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(var(--app-ink), 0.16);
   border-radius: 10px;
-  background: #0b0d12;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  background: var(--app-control, #0b0d12);
+  box-shadow: 0 16px 40px var(--app-shadow, rgba(0, 0, 0, 0.55));
 }
 
 .app-select-option {
@@ -93,7 +93,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(var(--app-ink), 0.85);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -103,12 +103,15 @@
 
 .app-select-option:hover,
 .app-select-option--selected {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(var(--app-ink), 0.1);
+  color: rgb(var(--app-ink));
 }
 
 .app-select-option--selected {
-  color: var(--hyp-accent, var(--hope-colors-primary9, #ffd834));
+  color: var(
+    --app-accent-ink,
+    var(--hyp-accent, var(--hope-colors-primary9, #ffd834))
+  );
 }
 
 .app-select-option:disabled {

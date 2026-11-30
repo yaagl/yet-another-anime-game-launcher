@@ -46,15 +46,15 @@
   width: 100%;
   padding: 2px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(var(--app-ink), 0.18);
   border-radius: 18px;
   background: linear-gradient(
     145deg,
-    rgba(8, 11, 18, 0.72),
-    rgba(4, 6, 11, 0.72)
+    var(--app-glass, rgba(8, 11, 18, 0.72)),
+    var(--app-glass, rgba(4, 6, 11, 0.72))
   );
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 1px 0 rgba(var(--app-ink), 0.12);
   backdrop-filter: blur(22px) saturate(135%);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   pointer-events: auto;
@@ -256,9 +256,9 @@
   min-height: 34px;
   padding: 5px 0;
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(var(--app-ink), 0.1);
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(var(--app-ink), 0.92);
   background: transparent;
   font: inherit;
   font-size: 12px;
@@ -298,7 +298,7 @@
 }
 
 .hyp-mhy-post:hover span {
-  color: var(--hyp-accent, #ffd834);
+  color: var(--app-accent-ink, var(--hyp-accent, #ffd834));
 }
 
 .hyp-mhy-social {
@@ -310,11 +310,11 @@
   gap: 10px;
   width: fit-content;
   padding: 8px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(var(--app-ink), 0.16);
   border-radius: 18px;
-  background: rgba(10, 14, 22, 0.46);
+  background: var(--app-glass, rgba(10, 14, 22, 0.46));
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 1px 0 rgba(var(--app-ink), 0.12);
   backdrop-filter: blur(18px) saturate(135%);
   -webkit-backdrop-filter: blur(18px) saturate(135%);
   pointer-events: auto;
@@ -334,10 +334,10 @@
   height: 38px;
   padding: 0;
   overflow: visible;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(var(--app-ink), 0.2);
   border-radius: 13px;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--app-ink), 0.12);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
   transition: transform 160ms ease, filter 160ms ease;
 }
@@ -361,12 +361,12 @@
   align-items: center;
   width: 156px;
   padding: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(var(--app-ink), 0.2);
   border-radius: 14px;
-  color: rgba(255, 255, 255, 0.88);
-  background: rgba(10, 14, 22, 0.88);
+  color: rgba(var(--app-ink), 0.88);
+  background: var(--app-popover, rgba(10, 14, 22, 0.88));
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 1px 0 rgba(var(--app-ink), 0.12);
   backdrop-filter: blur(18px) saturate(135%);
   -webkit-backdrop-filter: blur(18px) saturate(135%);
   opacity: 0;

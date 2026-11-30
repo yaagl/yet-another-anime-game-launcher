@@ -203,6 +203,11 @@ export const fr_FR: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "Désactive le fond vidéo animé de la page d'accueil et affiche l'image de fond statique.",
   SETTING_UI_LOCALE: "Langue de l’interface utilisateur du lanceur",
+  SETTING_APPEARANCE_MODE: "Apparence",
+  SETTING_APPEARANCE_LIGHT: "Clair",
+  SETTING_APPEARANCE_DARK: "Sombre",
+  SETTING_APPEARANCE_SAVE_FAILED:
+    "Impossible d’enregistrer le réglage d’apparence",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT:

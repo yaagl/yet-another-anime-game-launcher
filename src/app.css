@@ -1,3 +1,30 @@
+:root {
+  --app-ink: 255, 255, 255;
+  --app-color-scheme: dark;
+}
+
+:root[data-launcher-appearance="light"] {
+  --app-color-scheme: light;
+  --app-ink: 27, 33, 45;
+  --app-canvas: #eef1f6;
+  --app-panel: #f8f9fc;
+  --app-control: #fff;
+  --app-control-hover: #eef1f6;
+  --app-glass-rgb: 248, 250, 255;
+  --app-glass: rgba(var(--app-glass-rgb), 0.9);
+  --app-glass-hover: rgba(232, 237, 247, 0.96);
+  --app-popover: rgba(var(--app-glass-rgb), 0.98);
+  --app-overlay: rgba(29, 39, 56, 0.43);
+  --app-shadow: rgba(31, 46, 71, 0.22);
+  --app-accent-ink: #6d4800;
+  --app-danger-hover: #f9dee5;
+  --app-text: rgb(var(--app-ink));
+  --app-danger-ink: #9f2637;
+  --app-success-ink: #19724a;
+  --app-link: #245aa9;
+  --app-icon-filter: brightness(0) saturate(100%);
+}
+
 html {
   overflow: hidden;
   -webkit-overflow-scrolling: touch;
@@ -37,7 +64,7 @@ textarea,
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  background: #08090d;
+  background: var(--app-canvas, #08090d);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -69,14 +96,14 @@ textarea,
 .app-boot-spinner {
   width: 44px;
   height: 44px;
-  border: 4px solid rgba(255, 255, 255, 0.14);
+  border: 4px solid rgba(var(--app-ink), 0.14);
   border-top-color: var(--hyp-accent, #ffd834);
   border-radius: 50%;
   animation: app-boot-spin 800ms linear infinite;
 }
 
 .app-boot-text {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(var(--app-ink), 0.9);
   font-size: 15px;
   font-weight: 700;
   line-height: 1.4;
@@ -87,7 +114,7 @@ textarea,
   position: absolute;
   left: 24px;
   bottom: 20px;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(var(--app-ink), 0.62);
   font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
@@ -130,8 +157,8 @@ textarea,
   position: fixed;
   inset: 0;
   overflow: hidden;
-  color: white;
-  background-color: #08090d;
+  color: rgb(var(--app-ink));
+  background-color: var(--app-canvas, #08090d);
   background-position: center;
   background-size: cover;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system,
@@ -172,8 +199,8 @@ textarea,
   gap: 4px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(18, 21, 28, 0.62);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background: var(--app-glass, rgba(18, 21, 28, 0.62));
+  box-shadow: inset 0 0 0 1px rgba(var(--app-ink), 0.14);
   backdrop-filter: blur(16px);
   opacity: 0.5;
   transition: opacity 0.2s linear;
@@ -206,8 +233,8 @@ textarea,
   cursor: pointer;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.6) 0,
-    rgba(255, 255, 255, 0.6) 3.5px,
+    rgba(var(--app-ink), 0.6) 0,
+    rgba(var(--app-ink), 0.6) 3.5px,
     transparent 4px
   );
   transition: background 0.2s ease;
@@ -270,8 +297,8 @@ textarea,
   flex-direction: column;
   align-items: center;
   padding: 48px 0 24px;
-  background: rgba(6, 7, 11, 0.74);
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--app-glass, rgba(6, 7, 11, 0.74));
+  border-right: 1px solid rgba(var(--app-ink), 0.1);
   backdrop-filter: blur(18px);
 }
 
@@ -291,7 +318,7 @@ textarea,
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(var(--app-ink), 0.14);
 }
 
 .hyp-orbit-button img {
@@ -317,7 +344,7 @@ textarea,
   height: 44px;
   padding: 2px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--app-ink), 0.12);
   opacity: 0.72;
   transition: opacity 160ms ease, transform 160ms ease,
     background-color 160ms ease;
@@ -355,13 +382,13 @@ textarea,
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: white;
-  background: rgba(255, 255, 255, 0.12);
+  color: rgb(var(--app-ink));
+  background: rgba(var(--app-ink), 0.12);
   transition: background-color 160ms ease;
 }
 
 .hyp-rail-button:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(var(--app-ink), 0.24);
 }
 
 .hyp-gear-icon,
@@ -487,23 +514,23 @@ textarea,
   border-radius: 50%;
   border: 0;
   cursor: pointer;
-  color: white;
-  background: rgba(18, 21, 28, 0.62);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: rgb(var(--app-ink));
+  background: var(--app-glass, rgba(18, 21, 28, 0.62));
+  box-shadow: inset 0 0 0 1px rgba(var(--app-ink), 0.14);
   backdrop-filter: blur(16px);
 }
 
 .hyp-menu-button:hover {
-  background: rgba(42, 47, 58, 0.82);
+  background: var(--app-glass-hover, rgba(42, 47, 58, 0.82));
   transform: none;
 }
 
 .hyp-menu-popover-content {
-  background: rgba(18, 21, 28, 0.96) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: var(--app-popover, rgba(18, 21, 28, 0.96)) !important;
+  border: 1px solid rgba(var(--app-ink), 0.14) !important;
   border-radius: 10px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
-  color: white;
+  box-shadow: 0 12px 32px var(--app-shadow, rgba(0, 0, 0, 0.5)) !important;
+  color: rgb(var(--app-ink));
   backdrop-filter: blur(16px);
   overflow: hidden;
 }
@@ -527,7 +554,7 @@ textarea,
   border: 0;
   border-radius: 8px;
   cursor: pointer;
-  color: white;
+  color: rgb(var(--app-ink));
   background: transparent;
   font: inherit;
   font-size: 14px;
@@ -538,16 +565,16 @@ textarea,
 }
 
 .hyp-menu-item:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--app-ink), 0.12);
 }
 
 .hyp-menu-item-danger {
-  color: #ff7777;
+  color: var(--app-danger-ink, #ff7777);
 }
 
 .hyp-menu-item-danger:hover {
-  color: #ff9a9a;
-  background: rgba(120, 32, 42, 0.7);
+  color: var(--app-danger-ink, #ff9a9a);
+  background: var(--app-danger-hover, rgba(120, 32, 42, 0.7));
 }
 
 .hyp-menu-item:disabled {
@@ -567,13 +594,13 @@ textarea,
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(var(--app-ink), 0.68);
   font-size: 13px;
   font-weight: 600;
 }
 
 .hyp-menu-version strong {
-  color: white;
+  color: rgb(var(--app-ink));
   font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
@@ -582,7 +609,7 @@ textarea,
 .hyp-menu-divider {
   height: 1px;
   margin: 5px 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--app-ink), 0.12);
 }
 
 .hyp-action-group {
@@ -606,10 +633,10 @@ textarea,
   min-width: 42px;
   height: 42px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(var(--app-ink), 0.15);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.9);
-  background: rgba(18, 21, 28, 0.62);
+  color: rgba(var(--app-ink), 0.9);
+  background: var(--app-glass, rgba(18, 21, 28, 0.62));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   font: inherit;
@@ -619,7 +646,7 @@ textarea,
 }
 
 .hyp-launch-tool:hover:not(:disabled) {
-  background: rgba(42, 47, 58, 0.82);
+  background: var(--app-glass-hover, rgba(42, 47, 58, 0.82));
 }
 
 .hyp-launch-tool:focus-visible {
@@ -715,8 +742,8 @@ textarea,
   min-height: 64px;
   padding: 12px 14px 14px;
   border-radius: 10px;
-  background: rgba(6, 7, 11, 0.74);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background: var(--app-glass, rgba(6, 7, 11, 0.74));
+  box-shadow: inset 0 0 0 1px rgba(var(--app-ink), 0.12);
   backdrop-filter: blur(18px);
 }
 
@@ -738,7 +765,7 @@ textarea,
   margin: -3px 0 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(var(--app-ink), 0.18);
 }
 
 .hyp-download-progress-fill {
@@ -786,7 +813,7 @@ textarea,
 .hyp-download-title {
   min-width: 0;
   overflow: hidden;
-  color: white;
+  color: rgb(var(--app-ink));
   font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
@@ -795,7 +822,7 @@ textarea,
 
 .hyp-download-detail {
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(var(--app-ink), 0.62);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -807,7 +834,7 @@ textarea,
   padding: 0;
   border: 0;
   background: transparent;
-  color: #ece6f2;
+  color: var(--app-text, #ece6f2);
   font-size: 12px;
   font-weight: 650;
   text-decoration: underline;
@@ -823,7 +850,7 @@ textarea,
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(var(--app-ink), 0.82);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -845,7 +872,7 @@ textarea,
   border: 0;
   border-radius: 6px;
   cursor: pointer;
-  color: #ff5a5a;
+  color: var(--app-danger-ink, #ff5a5a);
   background: transparent;
   font: inherit;
   font-size: 12px;
@@ -858,7 +885,7 @@ textarea,
 }
 
 .hyp-download-cancel:hover {
-  color: #ff8080;
+  color: var(--app-danger-ink, #ff8080);
   background: rgba(255, 90, 90, 0.14);
 }
 
@@ -875,10 +902,10 @@ textarea,
   right: 0;
   padding: 5px 9px;
   border-radius: 6px;
-  background: rgba(18, 21, 28, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  color: white;
+  background: var(--app-popover, rgba(18, 21, 28, 0.96));
+  border: 1px solid rgba(var(--app-ink), 0.14);
+  box-shadow: 0 8px 24px var(--app-shadow, rgba(0, 0, 0, 0.5));
+  color: rgb(var(--app-ink));
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -905,20 +932,20 @@ textarea,
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--app-ink), 0.6);
   font-size: 12px;
   font-weight: 500;
 }
 
 .hyp-download-label {
   flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(var(--app-ink), 0.55);
 }
 
 .hyp-download-value {
   min-width: 0;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(var(--app-ink), 0.82);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1009,9 +1036,9 @@ textarea,
   height: 48px;
   padding: 0 18px;
   border-radius: 999px;
-  color: white;
-  background: rgba(18, 21, 28, 0.68);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: rgb(var(--app-ink));
+  background: var(--app-glass, rgba(18, 21, 28, 0.68));
+  box-shadow: inset 0 0 0 1px rgba(var(--app-ink), 0.16);
   backdrop-filter: blur(16px);
   font-weight: 800;
 }
@@ -1162,18 +1189,18 @@ textarea,
   padding-top: 13px !important;
   padding-bottom: 13px !important;
   padding-left: 16px !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(var(--app-ink), 0.12) !important;
   border-radius: 16px !important;
   background: linear-gradient(
     145deg,
-    rgba(42, 48, 60, 0.72),
-    rgba(13, 16, 22, 0.86)
+    var(--app-glass, rgba(42, 48, 60, 0.72)),
+    var(--app-popover, rgba(13, 16, 22, 0.86))
   ) !important;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 20px 48px var(--app-shadow, rgba(0, 0, 0, 0.5)),
+    inset 0 1px 0 rgba(var(--app-ink), 0.08) !important;
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
-  color: #fff;
+  color: rgb(var(--app-ink));
   font-size: 14px;
   line-height: 1.45;
 }
@@ -1186,7 +1213,7 @@ textarea,
 }
 
 .hope-notification__title {
-  color: #fff !important;
+  color: rgb(var(--app-ink)) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
@@ -1194,7 +1221,7 @@ textarea,
 }
 
 .hope-notification__description {
-  color: rgba(255, 255, 255, 0.64) !important;
+  color: rgba(var(--app-ink), 0.64) !important;
   font-size: 13px !important;
   line-height: 1.45 !important;
 }
@@ -1203,15 +1230,15 @@ textarea,
   top: 10px !important;
   right: 10px !important;
   border-radius: 999px !important;
-  color: rgba(255, 255, 255, 0.6) !important;
-  background: rgba(255, 255, 255, 0.07) !important;
+  color: rgba(var(--app-ink), 0.6) !important;
+  background: rgba(var(--app-ink), 0.07) !important;
   transition: color 160ms ease, background-color 160ms ease,
     transform 160ms ease;
 }
 
 .hope-notification .hope-close-button:hover {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.16) !important;
+  color: rgb(var(--app-ink)) !important;
+  background: rgba(var(--app-ink), 0.16) !important;
   transform: scale(1.08);
 }
 
@@ -1222,7 +1249,11 @@ textarea,
 }
 
 .hyp-download-queue-button.active {
-  background: color-mix(in srgb, var(--hyp-accent, #ffd834) 20%, #1c1820);
+  background: color-mix(
+    in srgb,
+    var(--hyp-accent, #ffd834) 20%,
+    var(--app-panel, #1c1820)
+  );
   box-shadow: inset 0 0 0 1px var(--hyp-accent, #ffd834);
 }
 
@@ -1272,5 +1303,10 @@ textarea,
 
 /* Sophon download settings */
 .sophon-downloader-settings .hope-form-helper-text {
-  color: rgba(255, 255, 255, 0.66);
+  color: rgba(var(--app-ink), 0.66);
+}
+
+.hyp-orbit-button img,
+.hyp-secondary-button img {
+  filter: var(--app-icon-filter, none);
 }

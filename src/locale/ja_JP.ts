@@ -199,6 +199,10 @@ export const ja_JP: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "ホームページの動画背景を無効にし、代わりに静止画の背景を表示します。",
   SETTING_UI_LOCALE: "ランチャー言語",
+  SETTING_APPEARANCE_MODE: "外観モード",
+  SETTING_APPEARANCE_LIGHT: "ライト",
+  SETTING_APPEARANCE_DARK: "ダーク",
+  SETTING_APPEARANCE_SAVE_FAILED: "外観設定を保存できませんでした",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT: "再起動後に有効になります。",

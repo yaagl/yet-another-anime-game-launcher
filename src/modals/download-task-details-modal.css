@@ -1,5 +1,5 @@
 .download-task-details-modal {
-  color-scheme: dark;
+  color-scheme: var(--app-color-scheme);
 }
 
 .download-task-details-modal .hope-modal__header {
@@ -20,7 +20,7 @@
 }
 
 .download-queue-engine {
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(var(--app-ink), 0.68);
   font-size: 12px;
   font-weight: 700;
 }
@@ -36,7 +36,7 @@
   flex-direction: column;
   gap: 4px;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(var(--app-ink), 0.07);
 }
 
 .download-queue-file-header,
@@ -46,7 +46,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 12px;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(var(--app-ink), 0.7);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -54,7 +54,7 @@
 .download-queue-file-name {
   min-width: 0;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(var(--app-ink), 0.88);
   font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;

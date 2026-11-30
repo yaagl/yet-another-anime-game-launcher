@@ -198,7 +198,7 @@ export function SophonInstallModal(props: {
         <>
           <Show when={catalog()}>
             <VStack alignItems="flex-start" spacing={0} mr="auto">
-              <Text size="xs" color="rgba(255, 255, 255, 0.72)">
+              <Text size="xs" color="rgba(var(--app-ink), 0.72)">
                 {verification
                   ? zh
                     ? "所选资源大小"
@@ -210,7 +210,7 @@ export function SophonInstallModal(props: {
               <Text
                 fontSize="$xl"
                 fontWeight={600}
-                color="#f4f5f8"
+                color="rgb(var(--app-ink))"
                 aria-live="polite"
               >
                 {totalSize()}
@@ -286,7 +286,7 @@ export function SophonInstallModal(props: {
           </HStack>
         </FormControl>
         <Show when={busy()}>
-          <Text role="status" size="sm" color="rgba(255, 255, 255, 0.72)">
+          <Text role="status" size="sm" color="rgba(var(--app-ink), 0.72)">
             {zh ? "正在加载资源选项…" : "Loading resource options…"}
           </Text>
         </Show>

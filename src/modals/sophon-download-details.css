@@ -15,7 +15,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.download-details[data-theme="dark"] {
+:root:not([data-launcher-appearance="light"]) .download-details {
   --activity-bg: #17191c;
   --activity-surface: #202328;
   --activity-text: #e9eaed;

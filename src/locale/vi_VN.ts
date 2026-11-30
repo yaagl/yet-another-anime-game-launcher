@@ -200,6 +200,10 @@ export const vi_VN: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "Tắt nền video động trên trang chủ và hiển thị hình nền tĩnh thay thế.",
   SETTING_UI_LOCALE: "Ngôn ngữ trình khởi động",
+  SETTING_APPEARANCE_MODE: "Giao diện",
+  SETTING_APPEARANCE_LIGHT: "Sáng",
+  SETTING_APPEARANCE_DARK: "Tối",
+  SETTING_APPEARANCE_SAVE_FAILED: "Không thể lưu cài đặt giao diện",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT:

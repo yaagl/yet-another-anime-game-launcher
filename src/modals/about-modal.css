@@ -20,21 +20,21 @@
   height: 88px;
   border-radius: 22px;
   object-fit: cover;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--app-ink), 0.08);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    inset 0 0 0 1px rgba(var(--app-ink), 0.12);
 }
 
 .about-name {
   margin-top: 4px;
-  color: #fff;
+  color: rgb(var(--app-ink));
   font-size: 26px;
   font-weight: 900;
   line-height: 1.25;
 }
 
 .about-detail {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(var(--app-ink), 0.6);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -47,11 +47,11 @@
   place-items: center;
   margin-top: 10px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(var(--app-ink), 0.14);
   border-radius: 50%;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(18, 21, 28, 0.72);
+  color: rgba(var(--app-ink), 0.8);
+  background: var(--app-glass, rgba(18, 21, 28, 0.72));
   transition: background-color 160ms ease, color 160ms ease;
 }
 
@@ -65,8 +65,8 @@
 }
 
 .about-github:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: rgb(var(--app-ink));
+  background: rgba(var(--app-ink), 0.12);
 }
 
 .about-license-link {
@@ -74,7 +74,7 @@
   border: 0;
   border-radius: 8px;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(var(--app-ink), 0.55);
   background: transparent;
   font: inherit;
   font-size: 12px;
@@ -84,8 +84,8 @@
 }
 
 .about-license-link:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: rgb(var(--app-ink));
+  background: rgba(var(--app-ink), 0.08);
 }
 
 /* Push the first footer link (release-log) to the far bottom-left while the
@@ -96,10 +96,10 @@
 
 .about-check-update {
   padding: 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(var(--app-ink), 0.14);
   border-radius: 999px;
-  background: rgba(18, 21, 28, 0.72);
-  color: rgba(255, 255, 255, 0.75);
+  background: var(--app-glass, rgba(18, 21, 28, 0.72));
+  color: rgba(var(--app-ink), 0.75);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -108,6 +108,6 @@
 }
 
 .about-check-update:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: rgb(var(--app-ink));
+  background: rgba(var(--app-ink), 0.12);
 }

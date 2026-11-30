@@ -196,6 +196,10 @@ export const ko_KR: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "홈페이지의 동영상 배경을 비활성화하고 정적 배경 이미지를 표시합니다.",
   SETTING_UI_LOCALE: "런처 UI 언어",
+  SETTING_APPEARANCE_MODE: "화면 모드",
+  SETTING_APPEARANCE_LIGHT: "라이트",
+  SETTING_APPEARANCE_DARK: "다크",
+  SETTING_APPEARANCE_SAVE_FAILED: "화면 모드 설정을 저장할 수 없습니다",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT:

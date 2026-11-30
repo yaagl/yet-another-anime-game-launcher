@@ -1,8 +1,11 @@
 import { Divider } from "@hope-ui/solid";
 import { JSXElement } from "solid-js";
+import type { Locale } from "../../locale";
+import { AppearanceModeControl } from "../controls/general/appearance-mode";
 import { SettingsTabPanel } from "./settings-tab-panel";
 
 export function GeneralTab(props: {
+  locale: Locale;
   DisableVideoBackgroundConfig: () => JSXElement;
   AutoUpdateConfig: () => JSXElement;
   LocaleConfig: () => JSXElement;
@@ -13,6 +16,8 @@ export function GeneralTab(props: {
   return (
     <SettingsTabPanel>
       <>
+        <AppearanceModeControl locale={props.locale} />
+        <Divider />
         <props.ThemeColorConfig />
         <Divider />
         <props.DisableVideoBackgroundConfig />
