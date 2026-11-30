@@ -205,6 +205,28 @@
   filter: brightness(1.08);
 }
 
+:root[data-launcher-appearance="light"] .pull-analysis-export-button {
+  background: var(--miyo-control);
+  color: var(--miyo-text);
+  box-shadow: inset 0 0 0 1px var(--miyo-line);
+}
+
+:root[data-launcher-appearance="light"]
+  .pull-analysis-export-button:hover:not(:disabled) {
+  background: var(--miyo-track);
+}
+
+:root[data-launcher-appearance="light"] .pull-analysis-delete-button {
+  background: var(--miyo-error-bg);
+  color: var(--app-danger-ink);
+  box-shadow: inset 0 0 0 1px #ecc5cd;
+}
+
+:root[data-launcher-appearance="light"]
+  .pull-analysis-delete-button:hover:not(:disabled) {
+  background: #f6d9df;
+}
+
 .pull-analysis-trash-icon {
   width: 13px;
   height: 13px;
