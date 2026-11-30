@@ -48,7 +48,7 @@ export async function getThemeColorHex(): Promise<string> {
   }
 }
 
-export function getContrastText(hex: string): "#333333" | "#ffffff" {
+export function getContrastText(hex: string): "#000000" | "#ffffff" {
   const { r, g, b } = hexToRgb(hex);
   const toLinear = (channel: number) => {
     const normalized = channel / 255;
@@ -59,6 +59,6 @@ export function getContrastText(hex: string): "#333333" | "#ffffff" {
   const luminance =
     0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
   return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
-    ? "#333333"
+    ? "#000000"
     : "#ffffff";
 }

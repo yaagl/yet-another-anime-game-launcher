@@ -202,6 +202,7 @@ export const ja_JP: typeof zh_CN = {
   SETTING_APPEARANCE_MODE: "外観モード",
   SETTING_APPEARANCE_LIGHT: "ライト",
   SETTING_APPEARANCE_DARK: "ダーク",
+  SETTING_APPEARANCE_SYSTEM: "システムに合わせる",
   SETTING_APPEARANCE_SAVE_FAILED: "外観設定を保存できませんでした",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",

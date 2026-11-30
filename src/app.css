@@ -19,6 +19,9 @@
   --app-accent-ink: #6d4800;
   --app-danger-hover: #f9dee5;
   --app-text: rgb(var(--app-ink));
+  --app-muted-ink: #535d70;
+  --app-danger-solid: #a8293b;
+  --app-danger-solid-hover: #931f30;
   --app-danger-ink: #9f2637;
   --app-success-ink: #19724a;
   --app-link: #245aa9;
@@ -114,7 +117,7 @@ textarea,
   position: absolute;
   left: 24px;
   bottom: 20px;
-  color: rgba(var(--app-ink), 0.62);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.62));
   font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
@@ -188,6 +191,17 @@ textarea,
     linear-gradient(to left, rgba(0, 0, 0, 0.45), transparent 12%);
 }
 
+:root[data-launcher-appearance="light"] .hyp-vignette {
+  background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.26),
+      transparent 16%
+    ),
+    linear-gradient(to top, rgba(255, 255, 255, 0.26), transparent 16%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.2), transparent 12%),
+    linear-gradient(to left, rgba(255, 255, 255, 0.2), transparent 12%);
+}
+
 .hyp-bg-switcher {
   position: absolute;
   z-index: 2;
@@ -207,6 +221,12 @@ textarea,
 }
 
 .hyp-bg-switcher:hover {
+  opacity: 1;
+}
+
+:root[data-launcher-appearance="light"] .hyp-bg-switcher {
+  background: #fff;
+  backdrop-filter: none;
   opacity: 1;
 }
 
@@ -300,6 +320,10 @@ textarea,
   background: var(--app-glass, rgba(6, 7, 11, 0.74));
   border-right: 1px solid rgba(var(--app-ink), 0.1);
   backdrop-filter: blur(18px);
+}
+
+:root[data-launcher-appearance="light"] .hyp-game-rail {
+  background: #fff;
 }
 
 .hyp-orbit-button,
@@ -822,7 +846,7 @@ textarea,
 
 .hyp-download-detail {
   overflow: hidden;
-  color: rgba(var(--app-ink), 0.62);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.62));
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -843,7 +867,7 @@ textarea,
 }
 
 .hyp-download-details-link:hover {
-  color: var(--hyp-accent, #ffd834);
+  color: var(--app-accent-ink, var(--hyp-accent, #ffd834));
 }
 
 .hyp-download-summary-metrics {
@@ -939,7 +963,7 @@ textarea,
 
 .hyp-download-label {
   flex-shrink: 0;
-  color: rgba(var(--app-ink), 0.55);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.55));
 }
 
 .hyp-download-value {

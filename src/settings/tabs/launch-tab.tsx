@@ -25,6 +25,7 @@ export function LaunchTab(
       <>
         <Show when={props.onApplyRecommendedLaunchSettings}>
           <Button
+            class="app-primary-button"
             size="sm"
             alignSelf="flex-start"
             disabled={props.recommendedLaunchSettingsDisabled?.()}
@@ -39,6 +40,7 @@ export function LaunchTab(
             <>
               <VStack alignItems="start" spacing="$1">
                 <Button
+                  class="app-primary-button"
                   size="sm"
                   disabled={wine.disabled()}
                   onClick={wine.apply}

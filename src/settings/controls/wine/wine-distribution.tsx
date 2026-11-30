@@ -14,7 +14,6 @@ import { AppModal, AppModalButton } from "../../../components/app-modal";
 import { AppSelect } from "../../../components/app-select";
 import { openDir } from "@platform/neutralino";
 import closeIcon from "../../../assets/icons/close.svg";
-import downloadIcon from "../../../assets/icons/download.svg";
 import editIcon from "../../../assets/icons/edit.svg";
 import trashIcon from "../../../assets/icons/trash.svg";
 import { getWineDistributions, isWineDistroInstalled } from "@wine";
@@ -505,7 +504,10 @@ export async function createWineDistroConfig({
                               `${Math.round(downloadState()?.progress ?? 0)}%`
                             )
                           ) : (
-                            <img src={downloadIcon} alt="" />
+                            <span
+                              class="wine-distribution-download-icon"
+                              aria-hidden="true"
+                            />
                           )}
                         </Button>
                       </Show>

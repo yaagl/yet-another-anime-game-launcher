@@ -23,7 +23,7 @@
 
 .setting-switch-description {
   margin-top: 4px;
-  color: rgba(var(--app-ink), 0.55);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.55));
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -47,6 +47,24 @@
 
 .setting-switch .hope-switch__control[data-checked]::before {
   background: var(--hyp-accent-text, #111418) !important;
+}
+
+:root[data-launcher-appearance="light"]
+  .setting-switch
+  .hope-switch__control:not([data-checked]) {
+  border-color: #7a8496 !important;
+}
+
+:root[data-launcher-appearance="light"]
+  .setting-switch
+  .hope-switch__control:not([data-checked])::before {
+  background: var(--app-muted-ink) !important;
+}
+
+:root[data-launcher-appearance="light"]
+  .setting-switch
+  .hope-switch__control[data-checked]::before {
+  box-shadow: 0 0 0 1px white;
 }
 
 .setting-switch-requirement {

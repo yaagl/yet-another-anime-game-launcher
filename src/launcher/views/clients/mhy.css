@@ -60,6 +60,12 @@
   pointer-events: auto;
 }
 
+:root[data-launcher-appearance="light"] .hyp-mhy-board {
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .hyp-mhy-banner-wrap {
   position: relative;
   width: 100%;
@@ -297,6 +303,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+:root[data-launcher-appearance="light"] .hyp-mhy-post time {
+  color: rgba(var(--app-ink), 0.86);
+}
+
 .hyp-mhy-post:hover span {
   color: var(--app-accent-ink, var(--hyp-accent, #ffd834));
 }
@@ -349,6 +359,29 @@
 
 .hyp-mhy-social-item:disabled {
   opacity: 0.52;
+}
+
+:root[data-launcher-appearance="light"] .hyp-mhy-social {
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(23, 34, 48, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-launcher-appearance="light"] .hyp-mhy-social-item {
+  border-color: #e1e4e8;
+  background: #fff;
+  box-shadow: none;
+}
+
+:root[data-launcher-appearance="light"]
+  .hyp-mhy-social-item:hover:not(:disabled) {
+  background: #f0f2f5;
+  filter: none;
+}
+
+:root[data-launcher-appearance="light"] .hyp-mhy-social-item img {
+  filter: brightness(0);
 }
 
 .hyp-mhy-qr-popover {

@@ -19,7 +19,9 @@ import { isLogWindowArgs } from "./logging/log-window-protocol";
 import {
   applyAppearanceMode,
   readAppearanceMode,
-} from "./settings/theme/appearance";
+  resolveAppearanceMode,
+} from "./runtime/appearance";
+import { AppearanceProvider } from "./settings/theme/appearance-provider";
 import { installTitleBarDrag } from "./platform/neutralino/window-drag";
 
 function launchArgs() {
@@ -96,8 +98,9 @@ if (typeof Neutralino == "undefined") {
   reportBootProgress("BOOT_INITIALIZING", 0);
   // Loaded after the branch check so the log-window process does not evaluate
   // the launcher, Wine, or download graph while this module is parsed.
+  const systemAppearance = window.matchMedia("(prefers-color-scheme: dark)");
   const appearanceMode = readAppearanceMode().then(mode => {
-    applyAppearanceMode(mode);
+    applyAppearanceMode(resolveAppearanceMode(mode, systemAppearance.matches));
     return mode;
   });
   void Promise.all([
@@ -111,9 +114,13 @@ if (typeof Neutralino == "undefined") {
       // this the boot screen (its spinner/text) stays in the DOM behind the
       // app and shows through transparent overlays such as the update screen.
       disposeBoot();
+      const initialAppearance = resolveAppearanceMode(
+        mode,
+        systemAppearance.matches
+      );
       // Hope reads its cache before the provider's initialColorMode.
       try {
-        localStorage.setItem("hope-ui-color-mode", mode);
+        localStorage.setItem("hope-ui-color-mode", initialAppearance);
       } catch {
         // initialColorMode handles environments without localStorage.
       }
@@ -122,13 +129,18 @@ if (typeof Neutralino == "undefined") {
         () => (
           <HopeProvider
             config={{
-              initialColorMode: mode,
+              initialColorMode: initialAppearance,
               lightTheme: { colors },
               darkTheme: { colors },
             }}
           >
             <NotificationsProvider zIndex={2100}>
-              <UI />
+              <AppearanceProvider
+                initialMode={mode}
+                systemAppearance={systemAppearance}
+              >
+                <UI />
+              </AppearanceProvider>
             </NotificationsProvider>
           </HopeProvider>
         ),

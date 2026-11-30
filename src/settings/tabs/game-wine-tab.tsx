@@ -253,6 +253,7 @@ export function GameWineTab(props: {
             </span>
           </Show>
           <Button
+            class="app-primary-button"
             size="sm"
             disabled={
               !dirty() || busy() || (props.wineActionDisabled?.() ?? false)

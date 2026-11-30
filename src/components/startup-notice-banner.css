@@ -34,7 +34,7 @@
   height: 20px;
   margin-top: 1px;
   border-radius: 50%;
-  color: #111418;
+  color: var(--hyp-accent-text, #111418);
   background: var(--hyp-accent, #ffd834);
   font-size: 13px;
   font-weight: 800;
@@ -54,7 +54,7 @@
 
 .startup-notice-detail {
   margin-top: 2px;
-  color: rgba(var(--app-ink), 0.55);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.55));
   font-size: 12px;
   line-height: 1.4;
   word-break: break-word;
@@ -70,7 +70,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: rgba(var(--app-ink), 0.6);
+  color: var(--app-muted-ink, rgba(var(--app-ink), 0.6));
   background: transparent;
   cursor: pointer;
   font: inherit;

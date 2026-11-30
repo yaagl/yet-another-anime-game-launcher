@@ -203,6 +203,7 @@ export const vi_VN: typeof zh_CN = {
   SETTING_APPEARANCE_MODE: "Giao diện",
   SETTING_APPEARANCE_LIGHT: "Sáng",
   SETTING_APPEARANCE_DARK: "Tối",
+  SETTING_APPEARANCE_SYSTEM: "Theo hệ thống",
   SETTING_APPEARANCE_SAVE_FAILED: "Không thể lưu cài đặt giao diện",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",

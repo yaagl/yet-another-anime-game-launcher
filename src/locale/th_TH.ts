@@ -199,6 +199,7 @@ export const th_TH: typeof zh_CN = {
   SETTING_APPEARANCE_MODE: "รูปลักษณ์",
   SETTING_APPEARANCE_LIGHT: "สว่าง",
   SETTING_APPEARANCE_DARK: "มืด",
+  SETTING_APPEARANCE_SYSTEM: "ตามระบบ",
   SETTING_APPEARANCE_SAVE_FAILED: "ไม่สามารถบันทึกการตั้งค่ารูปลักษณ์ได้",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",

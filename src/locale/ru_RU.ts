@@ -202,6 +202,7 @@ export const ru_RU: typeof zh_CN = {
   SETTING_APPEARANCE_MODE: "Оформление",
   SETTING_APPEARANCE_LIGHT: "Светлое",
   SETTING_APPEARANCE_DARK: "Тёмное",
+  SETTING_APPEARANCE_SYSTEM: "Как в системе",
   SETTING_APPEARANCE_SAVE_FAILED: "Не удалось сохранить настройки оформления",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
