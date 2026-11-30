@@ -10,7 +10,9 @@ function stubStorage() {
   return storage;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("launcher appearance storage", () => {
   it.each(["light", "dark"] as const)(
