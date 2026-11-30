@@ -1589,6 +1589,8 @@ export async function createHypLauncher({
     }
 
     const recommendedWine = resolveRecommendedWineDistro();
+    const [recommendedWineGame, setRecommendedWineGame] =
+      createSignal<HypGame>();
 
     function effectiveWineDistroId(game: HypGame) {
       const tag = game.wineTag?.();
@@ -1642,6 +1644,7 @@ export async function createHypLauncher({
         }
         return;
       }
+      setRecommendedWineGame(game);
       taskQueue.enqueue({
         fn: async function* () {
           try {
@@ -1680,6 +1683,8 @@ export async function createHypLauncher({
               throw error;
             }
             throw new TaskFailedError(String(error));
+          } finally {
+            setRecommendedWineGame(undefined);
           }
           onReady?.();
         },
@@ -2858,15 +2863,15 @@ export async function createHypLauncher({
                 }
                 recommendedLaunchSettingsDisabled={launcherTasksBusy}
                 recommendedWine={{
-                  apply: () => {
-                    if (recommendedWineDisabled()) return;
-                    const target = game();
-                    closeNativeSettings();
-                    enqueueRecommendedWine(target);
-                  },
+                  apply: () => enqueueRecommendedWine(game()),
                   disabled: recommendedWineDisabled,
                   versions: () => recommendedWineVersions(game()),
                   switchesGlobal: () => recommendedWineSwitchesGlobal(game()),
+                  status: () =>
+                    recommendedWineGame() === game()
+                      ? taskQueue.getState(GLOBAL_TASK_KEY).statusText() ||
+                        locale.get("CONFIGURING_ENVIRONMENT")
+                      : undefined,
                 }}
                 onGameInstallDirChange={
                   game().client.installOptions
