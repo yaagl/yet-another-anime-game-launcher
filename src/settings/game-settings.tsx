@@ -108,7 +108,11 @@ export class GameSettings extends SettingsController<GameLoadedSettings> {
         <GameTab
           locale={this.locale}
           gameProxyEnabled={settings.gameProxyEnabled}
-          GameInstallDirConfig={settings.gameInstallDir}
+          GameInstallDirConfig={() => (
+            <settings.gameInstallDir
+              onGameInstallDirChange={props.onGameInstallDirChange}
+            />
+          )}
           ProxyEnabledConfig={settings.proxyEnabled}
           ProxyHostConfig={settings.proxyHost}
           MetalHUDConfig={settings.metalHUD}

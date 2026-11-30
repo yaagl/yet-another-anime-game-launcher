@@ -105,7 +105,8 @@ function updateDownloadTaskState(
   updateDownloadTaskPhase(
     taskId,
     presented ? locale.get(presented.titleKey) : formatted,
-    key ? DOWNLOAD_TRANSFER_STATE_KEYS.has(key) : false
+    key ? DOWNLOAD_TRANSFER_STATE_KEYS.has(key) : false,
+    presented?.file
   );
   if (
     presented &&

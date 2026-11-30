@@ -92,6 +92,44 @@ describe("download task snapshots", () => {
     });
     expect(task.files).toHaveLength(1);
     expect(task.files[0]).toMatchObject({ name: "part-1.zip", progress: 25 });
+    expect(task.currentFile).toBe("part-1.zip");
+  });
+
+  it("shows the runtime archive and its bytes during a parent task's initialization", () => {
+    const taskId = createTask();
+    const scan = makeStream(taskId, {
+      id: "sophon",
+      kind: "sophon",
+      phaseKind: "verifying",
+      currentFile: "data.blk",
+    });
+    attachDownloadStream(scan);
+    updateDownloadStream(scan);
+    updateDownloadTaskPhase(taskId, "Verifying", false, "data.blk");
+    expect(getDownloadTasks()[0].currentFile).toBe("data.blk");
+    detachDownloadStream(scan);
+
+    updateDownloadTaskPhase(taskId, "Initializing", false);
+    const runtime = makeStream(taskId, {
+      runtime: true,
+      title: "dxmt-runtime.zip",
+      downloaded: 8,
+      total: 16,
+      progress: 50,
+    });
+    attachDownloadStream(runtime);
+    expect(getDownloadTasks()[0]).toMatchObject({
+      phase: "Initializing",
+      phaseKind: "transferring",
+      transferring: true,
+      currentFile: "dxmt-runtime.zip",
+      downloaded: 8,
+      total: 16,
+      progress: 50,
+      files: [expect.objectContaining({ name: "dxmt-runtime.zip" })],
+    });
+    detachDownloadStream(runtime);
+    expect(getDownloadTasks()[0].currentFile).toBeUndefined();
   });
 
   it("keeps one minute of aria2 speed samples across files and skips paused streams", () => {

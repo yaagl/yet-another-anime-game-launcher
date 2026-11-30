@@ -603,19 +603,20 @@ export async function createHypLauncher({
     const [installPrompt, setInstallPrompt] = createSignal<{
       game: HypGame;
       directory: string;
-      purpose: "install" | "verify";
+      purpose: "install" | "verify" | "relocate";
     }>();
     async function enqueueInstall(
       game: HypGame,
       directory: string,
-      selection?: SophonInstallSelection
+      selection?: SophonInstallSelection,
+      skipVerification?: boolean
     ) {
       if (!ensureDownloadService()) return;
       await log(`Game installation requested: ${directory}`);
       taskQueue.enqueue({
         key: game.id,
         fn: gameProgram(aria2, baseWine, game, () =>
-          game.client.install(directory, selection)
+          game.client.install(directory, selection, skipVerification)
         ),
         name: "INSTALL",
         downloadTask: gameDownloadTaskMetadata(game, locale, "install"),
@@ -1874,6 +1875,27 @@ export async function createHypLauncher({
       }
     }
 
+    async function changeGameInstallDirectory(
+      game: HypGame,
+      directory: string
+    ) {
+      if (directory === game.client.installDir()) return;
+      const executable = game.client.gameExecutable?.();
+      try {
+        if (
+          executable &&
+          (await fileOrDirExists(join(directory, executable)))
+        ) {
+          closeNativeSettings();
+          setInstallPrompt({ game, directory, purpose: "relocate" });
+        } else {
+          await game.client.changeInstallDir?.(directory);
+        }
+      } catch (error) {
+        reportActionFailure(locale, "INSTALL", error);
+      }
+    }
+
     function enqueueCheckIntegrity(
       game: HypGame,
       directory?: string,
@@ -2773,6 +2795,11 @@ export async function createHypLauncher({
                 }
                 recommendedSettingsDisabled={recommendedSettingsDisabled}
                 recommendedSettingsUsesSharedWine={() => usesSharedWine(game())}
+                onGameInstallDirChange={
+                  game().client.installOptions
+                    ? directory => changeGameInstallDirectory(game(), directory)
+                    : undefined
+                }
                 onOpenGlobalSettings={() => {
                   closeNativeSettings();
                   setGlobalModalRoute("settings");
@@ -2793,30 +2820,41 @@ export async function createHypLauncher({
           {prompt => (
             <SophonInstallModal
               locale={locale}
-              title={formatGameTaskTitle(
-                prompt.game,
-                locale,
-                prompt.purpose === "verify" ? "integrity" : "install",
-                prompt.purpose === "verify"
-                  ? prompt.game.client.gameVersion?.()
-                  : prompt.game.client.latestVersion?.()
-              )}
+              title={
+                prompt.purpose === "relocate"
+                  ? locale.get("SETTING_CHANGE_GAME_INSTALL_DIR")
+                  : formatGameTaskTitle(
+                      prompt.game,
+                      locale,
+                      prompt.purpose === "verify" ? "integrity" : "install",
+                      prompt.purpose === "verify"
+                        ? prompt.game.client.gameVersion?.()
+                        : prompt.game.client.latestVersion?.()
+                    )
+              }
               directory={prompt.directory}
-              purpose={prompt.purpose}
-              chooseDirectory={selectPath}
+              purpose={prompt.purpose === "verify" ? "verify" : "install"}
+              chooseDirectory={
+                prompt.purpose === "relocate" ? undefined : selectPath
+              }
               load={directory =>
                 prompt.purpose === "verify"
                   ? prompt.game.client.integrityOptions!(directory)
                   : prompt.game.client.installOptions!(directory)
               }
               onClose={() => setInstallPrompt()}
-              onConfirm={(directory, selection) => {
+              onConfirm={(directory, selection, skipVerification) => {
                 setInstallPrompt();
                 if (prompt.purpose === "verify") {
                   enqueueCheckIntegrity(prompt.game, directory, selection);
                 } else {
-                  void enqueueInstall(prompt.game, directory, selection).catch(
-                    error => reportActionFailure(locale, "INSTALL", error)
+                  void enqueueInstall(
+                    prompt.game,
+                    directory,
+                    selection,
+                    skipVerification
+                  ).catch(error =>
+                    reportActionFailure(locale, "INSTALL", error)
                   );
                 }
               }}

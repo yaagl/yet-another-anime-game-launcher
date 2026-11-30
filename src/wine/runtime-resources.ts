@@ -197,12 +197,22 @@ export async function* checkAndDownloadDXVK(aria2: Aria2): TaskProgram {
   await setKey("installed_dxvk_version", CURRENT_DXVK_VERSION);
 }
 
-export function checkAndDownloadJadeite(aria2: Aria2): TaskProgram {
+export function checkAndDownloadJadeite(
+  aria2: Aria2,
+  downloadKey?: string
+): TaskProgram {
   const archive = resolve("./jadeite/archive.zip");
-  return installRuntimeArchive(archive, installJadeite(aria2, archive));
+  return installRuntimeArchive(
+    archive,
+    installJadeite(aria2, archive, downloadKey)
+  );
 }
 
-async function* installJadeite(aria2: Aria2, archive: string): TaskProgram {
+async function* installJadeite(
+  aria2: Aria2,
+  archive: string,
+  downloadKey?: string
+): TaskProgram {
   if (
     CURRENT_JADEITE_VERSION ===
       (await getKeyOrDefault("installed_jadeite_version", "")) &&
@@ -217,6 +227,8 @@ async function* installJadeite(aria2: Aria2, archive: string): TaskProgram {
   for await (const progress of aria2.doStreamingDownload({
     uri: "https://codeberg.org/mkrsym1/jadeite/releases/download/v4.1.0/v4.1.0.zip",
     absDst: archive,
+    runtimeName: `jadeite-${CURRENT_JADEITE_VERSION}.zip`,
+    downloadKey,
   })) {
     yield [
       "setProgress",
@@ -319,6 +331,7 @@ async function* installDXMT(
       uri: `https://github.com/yaagl/anime-game-wine/releases/download/dxmt-${CURRENT_DXMT_VERSION}/${archiveName}`,
       absDst: archive,
       checksum: DXMT_CHECKSUM,
+      runtimeName: archiveName,
       downloadKey,
     })) {
       yield [

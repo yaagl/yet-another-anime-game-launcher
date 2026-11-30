@@ -156,6 +156,7 @@ async function* integrityProgress(sophon: Sophon, taskId: string): TaskProgram {
           "SCANNING_FILES",
           String(progress.overall_progress.checked_files),
           String(progress.overall_progress.total_files),
+          basename(progress.filename ?? ""),
         ];
         yield [
           "setProgress",
