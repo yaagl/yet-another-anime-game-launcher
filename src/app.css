@@ -313,6 +313,15 @@ textarea,
   backdrop-filter: blur(18px);
 }
 
+:root[data-launcher-appearance="light"] .hyp-game-rail {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hyp-accent, #ffd834) 40%, var(--app-glass)),
+    color-mix(in srgb, var(--hyp-accent, #ffd834) 16%, var(--app-glass)) 50%,
+    color-mix(in srgb, var(--hyp-accent, #ffd834) 30%, var(--app-glass))
+  );
+}
+
 .hyp-orbit-button,
 .hyp-game-icon,
 .hyp-rail-button,
