@@ -73,7 +73,7 @@ export function SophonInstallModal(props: {
   const [selectedMode, setSelectedMode] = createSignal<"full" | "base">("full");
   const [selectedVoices, setSelectedVoices] = createSignal<string[]>([]);
   const [skipVerification, setSkipVerification] = createSignal(false);
-  const [applyLaunchPreset, setApplyLaunchPreset] = createSignal(true);
+  const [launchPresetChoice, setLaunchPresetChoice] = createSignal<boolean>();
   const [useRecommendedWine, setUseRecommendedWine] = createSignal(false);
   const [options, { refetch }] = createResource(directory, async path => {
     try {
@@ -88,14 +88,10 @@ export function SophonInstallModal(props: {
   const importing = () => !verification && catalog() === null;
   const resuming = () => Boolean(catalog()?.resume);
   const recommendations = () =>
-    options() &&
-    !verification &&
-    !busy() &&
-    !error() &&
-    !importing() &&
-    !resuming()
+    options() && !verification && !busy() && !error() && !resuming()
       ? props.recommendations
       : undefined;
+  const wantsLaunchPreset = () => launchPresetChoice() ?? !importing();
   const wantsRecommendedWine = () =>
     Boolean(recommendations()?.wine) && useRecommendedWine();
   const mode = () => catalog()?.resume?.mode ?? selectedMode();
@@ -125,6 +121,8 @@ export function SophonInstallModal(props: {
           setSelectedMode("full");
           setSelectedVoices([]);
           setSkipVerification(false);
+          setLaunchPresetChoice(undefined);
+          setUseRecommendedWine(false);
           setDirectory(path);
         });
       }
@@ -238,7 +236,7 @@ export function SophonInstallModal(props: {
                   ? {
                       launch:
                         Boolean(recommendations()?.launch) &&
-                        applyLaunchPreset(),
+                        wantsLaunchPreset(),
                       wine: wantsRecommendedWine(),
                     }
                   : undefined
@@ -464,9 +462,9 @@ export function SophonInstallModal(props: {
                 <Box as="label" {...optionStyle} alignItems="center">
                   <input
                     type="checkbox"
-                    checked={applyLaunchPreset()}
+                    checked={wantsLaunchPreset()}
                     onChange={event =>
-                      setApplyLaunchPreset(event.currentTarget.checked)
+                      setLaunchPresetChoice(event.currentTarget.checked)
                     }
                   />
                   <Text as="span" size="sm">
