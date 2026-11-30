@@ -157,9 +157,7 @@ export async function createNAPChannelClient({
   const [installed, setInstalled] = createSignal<ChannelClientInstallState>(
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
-  const [runtimeReady, setRuntimeReady] = createSignal(
-    await isDXMTInstalled()
-  );
+  const [runtimeReady, setRuntimeReady] = createSignal(await isDXMTInstalled());
   const [_gameInstallDir, setGameInstallDir] = createSignal(
     gameInstallDir ?? ""
   );
