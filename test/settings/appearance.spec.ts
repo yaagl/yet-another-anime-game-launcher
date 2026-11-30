@@ -3,7 +3,7 @@ import {
   readAppearanceMode,
   resolveAppearanceMode,
   writeAppearanceMode,
-} from "@src/settings/theme/appearance";
+} from "@runtime/appearance";
 
 function stubStorage() {
   const storage = { getData: vi.fn(), setData: vi.fn() };

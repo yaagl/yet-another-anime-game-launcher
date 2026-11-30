@@ -14,7 +14,7 @@ import {
   resolveAppearanceMode,
   writeAppearanceMode,
   type AppearanceMode,
-} from "./appearance";
+} from "@runtime/appearance";
 
 const AppearanceContext = createContext<{
   mode: () => AppearanceMode;

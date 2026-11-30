@@ -1,7 +1,7 @@
 import { HStack, Text, notificationService } from "@hope-ui/solid";
 import { For } from "solid-js";
 import type { Locale, LocaleTextKey } from "../../../locale";
-import { APPEARANCE_MODES, type AppearanceMode } from "../../theme/appearance";
+import { APPEARANCE_MODES, type AppearanceMode } from "@runtime/appearance";
 import { useAppearance } from "../../theme/appearance-provider";
 
 const appearanceLabels: Record<AppearanceMode, LocaleTextKey> = {

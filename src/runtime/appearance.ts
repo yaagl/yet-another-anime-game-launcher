@@ -1,6 +1,6 @@
 export const APPEARANCE_MODES = ["light", "dark", "system"] as const;
 export type AppearanceMode = (typeof APPEARANCE_MODES)[number];
-type ResolvedAppearanceMode = Exclude<AppearanceMode, "system">;
+export type ResolvedAppearanceMode = Exclude<AppearanceMode, "system">;
 
 const STORAGE_KEY = "color_mode";
 export const DEFAULT_APPEARANCE_MODE: AppearanceMode = "dark";

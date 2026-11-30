@@ -20,7 +20,7 @@ import {
   applyAppearanceMode,
   readAppearanceMode,
   resolveAppearanceMode,
-} from "./settings/theme/appearance";
+} from "./runtime/appearance";
 import { AppearanceProvider } from "./settings/theme/appearance-provider";
 import { installTitleBarDrag } from "./platform/neutralino/window-drag";
 
