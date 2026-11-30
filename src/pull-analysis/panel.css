@@ -95,6 +95,10 @@
   font-size: 12px;
 }
 
+.pull-analysis-settings-button img {
+  filter: var(--app-icon-filter, none);
+}
+
 .pull-analysis-refresh-icon {
   flex: none;
 }
