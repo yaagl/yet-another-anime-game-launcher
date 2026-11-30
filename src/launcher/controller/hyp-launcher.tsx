@@ -3045,6 +3045,9 @@ export async function createHypLauncher({
               opened={pullsOpen()}
               onClose={() => setPullsOpen(false)}
               onArchiveStatusChange={setPullArchiveStatus}
+              gameInstalled={
+                selectedGame().client.installState() === "INSTALLED"
+              }
               installDir={selectedGame().client.installDir()}
               executable={selectedGame().client.gameExecutable?.()}
               winePrefix={
