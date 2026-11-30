@@ -252,10 +252,10 @@ export default async function ({
       const thStyle = {
         padding: "8px 10px",
         textAlign: "left",
-        color: "rgba(255, 255, 255, 0.52)",
+        color: "rgba(var(--app-ink), 0.52)",
         fontSize: "12px",
         fontWeight: 700,
-        borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
+        borderBottom: "1px solid rgba(var(--app-ink), 0.12)",
         whiteSpace: "nowrap",
       } as const;
       const thNarrowStyle = {
@@ -267,7 +267,7 @@ export default async function ({
         padding: "6px 4px",
         verticalAlign: "middle",
         textAlign: "center",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+        borderBottom: "1px solid rgba(var(--app-ink), 0.1)",
       } as const;
 
       return (
@@ -287,7 +287,7 @@ export default async function ({
                     width: "100%",
                     "table-layout": "fixed",
                     "border-collapse": "collapse",
-                    color: "rgba(255, 255, 255, 0.88)",
+                    color: "rgba(var(--app-ink), 0.88)",
                   }}
                 >
                   <colgroup>
