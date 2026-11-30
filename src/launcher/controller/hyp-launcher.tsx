@@ -76,7 +76,6 @@ import { GameIcon } from "../components/game-icon";
 import { GameLibraryView, GameLibraryItem } from "../views/game-library";
 import { MhyClientView } from "../views/clients/mhy";
 import settingsIcon from "../../assets/icons/settings.svg";
-import userIcon from "../../assets/icons/user.svg";
 import { AppModal } from "../../components/app-modal";
 import { GlobalModals } from "../../modals/global-modal-host";
 import type { GlobalModalRoute } from "../../modals/global-modal-host";
@@ -2288,7 +2287,7 @@ export async function createHypLauncher({
           }}
         >
           <button class="hyp-orbit-button" aria-label="Yaaglm">
-            <img src={userIcon} alt="" />
+            <span class="hyp-orbit-icon" aria-hidden="true" />
           </button>
           <div class="hyp-game-icons">
             <For each={sidebarGames()}>
