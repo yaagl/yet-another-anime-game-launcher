@@ -35,7 +35,7 @@ export function WineEnvironmentInfo(props: {
       </HStack>
       <Text
         mt="$2"
-        color="rgba(255, 255, 255, 0.52)"
+        color="rgba(var(--app-ink), 0.6)"
         fontSize="$sm"
         userSelect="none"
       >

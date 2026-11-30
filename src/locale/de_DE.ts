@@ -198,6 +198,11 @@ export const de_DE: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "Deaktiviert den animierten Video-Hintergrund der Startseite und zeigt stattdessen das statische Hintergrundbild.",
   SETTING_UI_LOCALE: "Launcher UI-Sprache",
+  SETTING_APPEARANCE_MODE: "Erscheinungsbild",
+  SETTING_APPEARANCE_LIGHT: "Hell",
+  SETTING_APPEARANCE_DARK: "Dunkel",
+  SETTING_APPEARANCE_SAVE_FAILED:
+    "Die Einstellung zum Erscheinungsbild konnte nicht gespeichert werden",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT: "Dies wird nach dem Neustart wirksam.",

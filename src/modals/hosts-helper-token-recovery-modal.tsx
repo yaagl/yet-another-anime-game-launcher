@@ -51,7 +51,10 @@ export function HostsHelperTokenRecoveryModal(props: {
         <div class="app-modal-message">{props.busyText()}</div>
       ) : null}
       {props.error() ? (
-        <div class="app-modal-message" style={{ color: "#ff8080" }}>
+        <div
+          class="app-modal-message"
+          style={{ color: "var(--app-danger-ink, #ff8080)" }}
+        >
           {props.error()}
         </div>
       ) : null}

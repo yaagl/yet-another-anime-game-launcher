@@ -196,6 +196,10 @@ export const ru_RU: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "Отключает анимированный видеофон на главной странице и показывает статичное фоновое изображение.",
   SETTING_UI_LOCALE: "Язык лаунчера",
+  SETTING_APPEARANCE_MODE: "Оформление",
+  SETTING_APPEARANCE_LIGHT: "Светлое",
+  SETTING_APPEARANCE_DARK: "Тёмное",
+  SETTING_APPEARANCE_SAVE_FAILED: "Не удалось сохранить настройки оформления",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT:

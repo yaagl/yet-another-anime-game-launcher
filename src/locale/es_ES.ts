@@ -198,6 +198,11 @@ export const es_ES: typeof zh_CN = {
   SETTING_DISABLE_VIDEO_BACKGROUND_DESC:
     "Desactiva el fondo de video animado de la página de inicio y muestra la imagen de fondo estática.",
   SETTING_UI_LOCALE: en.SETTING_UI_LOCALE,
+  SETTING_APPEARANCE_MODE: "Apariencia",
+  SETTING_APPEARANCE_LIGHT: "Claro",
+  SETTING_APPEARANCE_DARK: "Oscuro",
+  SETTING_APPEARANCE_SAVE_FAILED:
+    "No se pudo guardar la configuración de apariencia",
   SETTING_THEME_COLOR: "Launcher Theme Color",
   SETTING_THEME_COLOR_CUSTOM: "Custom Color",
   SETTING_RESTART_TO_TAKE_EFFECT: en.SETTING_RESTART_TO_TAKE_EFFECT,

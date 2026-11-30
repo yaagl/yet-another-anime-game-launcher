@@ -16,6 +16,10 @@ import {
   CURRENT_YAAGL_VERSION,
 } from "./constants/version";
 import { isLogWindowArgs } from "./logging/log-window-protocol";
+import {
+  applyAppearanceMode,
+  readAppearanceMode,
+} from "./settings/theme/appearance";
 import { installTitleBarDrag } from "./platform/neutralino/window-drag";
 
 function launchArgs() {
@@ -92,24 +96,35 @@ if (typeof Neutralino == "undefined") {
   reportBootProgress("BOOT_INITIALIZING", 0);
   // Loaded after the branch check so the log-window process does not evaluate
   // the launcher, Wine, or download graph while this module is parsed.
-  void import("./app")
-    .then(({ createApp }) => createApp(bootPerformance))
-    .then(UI => {
+  const appearanceMode = readAppearanceMode().then(mode => {
+    applyAppearanceMode(mode);
+    return mode;
+  });
+  void Promise.all([
+    import("./app").then(({ createApp }) => createApp(bootPerformance)),
+    appearanceMode,
+  ])
+    .then(([UI, mode]) => {
       reportBootProgress("BOOT_ENTERING_MAIN_SCREEN", 100);
       // Remove the startup loading screen before mounting the real UI.
       // Solid's render() appends when the container is not empty, so without
       // this the boot screen (its spinner/text) stays in the DOM behind the
       // app and shows through transparent overlays such as the update screen.
       disposeBoot();
+      // Hope reads its cache before the provider's initialColorMode.
+      try {
+        localStorage.setItem("hope-ui-color-mode", mode);
+      } catch {
+        // initialColorMode handles environments without localStorage.
+      }
+      const colors = createPlates("primary", amber, "amber");
       render(
         () => (
           <HopeProvider
             config={{
-              lightTheme: {
-                colors: {
-                  ...createPlates("primary", amber, "amber"), // 兔兔伯爵，出击
-                },
-              },
+              initialColorMode: mode,
+              lightTheme: { colors },
+              darkTheme: { colors },
             }}
           >
             <NotificationsProvider zIndex={2100}>

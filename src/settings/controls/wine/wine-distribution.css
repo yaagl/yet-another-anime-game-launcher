@@ -5,7 +5,7 @@
 .wine-distribution-heading {
   margin: 0;
   padding: 0;
-  color: rgba(255, 255, 255, 0.96) !important;
+  color: rgba(var(--app-ink), 0.96) !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
@@ -22,7 +22,7 @@
 
 .wine-binary-root-hint {
   margin: 0;
-  color: rgba(255, 255, 255, 0.46) !important;
+  color: rgba(var(--app-ink), 0.46) !important;
   font-size: 12px !important;
   line-height: 1.45;
 }
@@ -45,28 +45,28 @@
 .wine-distribution-table-shell {
   max-width: 680px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(var(--app-ink), 0.14);
   border-radius: 8px;
-  background: rgba(8, 10, 14, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  background: var(--app-control, rgba(8, 10, 14, 0.22));
+  box-shadow: inset 0 1px 0 rgba(var(--app-ink), 0.035);
 }
 
 .wine-distribution-table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(var(--app-ink), 0.88);
 }
 
 .wine-distribution-table th {
   padding: 8px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(var(--app-ink), 0.12);
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.09),
-    rgba(255, 255, 255, 0.045)
+    rgba(var(--app-ink), 0.09),
+    rgba(var(--app-ink), 0.045)
   );
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(var(--app-ink), 0.52);
   font-size: 12px;
   font-weight: 700;
   text-align: left;
@@ -107,7 +107,7 @@
   height: 48px;
   box-sizing: border-box;
   padding: 6px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(var(--app-ink), 0.1);
   vertical-align: middle;
 }
 
@@ -135,7 +135,7 @@
   height: 8px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.38);
+  background: rgba(var(--app-ink), 0.38);
   box-shadow: none;
 }
 
@@ -163,7 +163,7 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: #fff !important;
+  color: rgb(var(--app-ink)) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
   letter-spacing: 0 !important;
@@ -174,9 +174,9 @@
 .wine-distribution-source-label {
   flex: 0 0 auto;
   padding: 1px 5px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(var(--app-ink), 0.14);
   border-radius: 4px;
-  color: rgba(255, 255, 255, 0.58) !important;
+  color: rgba(var(--app-ink), 0.58) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   line-height: 1.35 !important;
@@ -195,19 +195,19 @@
   min-height: 32px;
   height: 32px;
   padding: 0 10px !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(var(--app-ink), 0.16) !important;
   border-radius: 6px !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(var(--app-ink), 0.08) !important;
+  color: rgba(var(--app-ink), 0.92) !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
   box-shadow: none !important;
 }
 
 .wine-distribution-version-row .hope-button:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.24) !important;
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: #fff !important;
+  border-color: rgba(var(--app-ink), 0.24) !important;
+  background: rgba(var(--app-ink), 0.14) !important;
+  color: rgb(var(--app-ink)) !important;
   text-decoration: none;
 }
 
@@ -247,14 +247,14 @@
 .wine-distribution-version-row .wine-distribution-button--active {
   border-color: rgba(54, 217, 125, 0.4) !important;
   background: rgba(54, 217, 125, 0.14) !important;
-  color: #36d97d !important;
+  color: var(--app-success-ink, #36d97d) !important;
   box-shadow: none !important;
 }
 
 .wine-distribution-version-row .wine-distribution-button--active:disabled {
   border-color: rgba(54, 217, 125, 0.4) !important;
   background: rgba(54, 217, 125, 0.14) !important;
-  color: #36d97d !important;
+  color: var(--app-success-ink, #36d97d) !important;
   opacity: 1 !important;
 }
 
@@ -279,4 +279,8 @@
 
 .hope-modal__content-container:has(.wine-edit-modal-content) {
   z-index: 2001 !important;
+}
+
+.wine-distribution-icon-button:not(.wine-distribution-button--danger) img {
+  filter: var(--app-icon-filter, none);
 }
