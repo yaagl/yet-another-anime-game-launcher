@@ -36,6 +36,7 @@ import {
   checkAndDownloadReshade,
   getDXMTArchitecture,
   isDXMTInstalled,
+  jadeiteExecutable,
 } from "@wine/runtime-resources";
 import { DownloadCancelledError, DownloadFailedError } from "@download/control";
 const download = vi.fn();
@@ -140,17 +141,24 @@ describe("Wine runtime resource installation", () => {
     expect(exec).toHaveBeenCalledWith([
       "/usr/bin/unzip",
       "-oq",
-      "./jadeite/archive.zip",
+      "./jadeite/x86_64/archive.zip",
       "-d",
-      "./jadeite",
+      "./jadeite/x86_64",
     ]);
-    expect(setKey).toHaveBeenCalledWith("installed_jadeite_version", "4.1.0");
-    expect(removeFileIfExists).toHaveBeenCalledWith("./jadeite/archive.zip");
+    expect(setKey).toHaveBeenCalledWith(
+      "installed_jadeite_version_x86_64",
+      "4.1.0"
+    );
+    expect(removeFileIfExists).toHaveBeenCalledWith(
+      "./jadeite/x86_64/archive.zip"
+    );
     expect(vi.mocked(exec).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(setKey).mock.invocationCallOrder[0]
     );
+    const removalOrders =
+      vi.mocked(removeFileIfExists).mock.invocationCallOrder;
     expect(vi.mocked(setKey).mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(removeFileIfExists).mock.invocationCallOrder[0]
+      Math.max(...removalOrders)
     );
   });
   it("discards a Jadeite ZIP that cannot be extracted without saving the version", async () => {
@@ -159,15 +167,19 @@ describe("Wine runtime resource installation", () => {
       collect(checkAndDownloadJadeite(aria2))
     ).rejects.toBeInstanceOf(DownloadFailedError);
     expect(setKey).not.toHaveBeenCalled();
-    expect(removeFileIfExists).toHaveBeenCalledWith("./jadeite/archive.zip");
-    expect(rmrf_dangerously).toHaveBeenCalledWith("./jadeite");
+    expect(removeFileIfExists).toHaveBeenCalledWith(
+      "./jadeite/x86_64/archive.zip"
+    );
+    expect(rmrf_dangerously).toHaveBeenCalledWith("./jadeite/x86_64");
   });
   it("keeps a cancelled Jadeite extraction cancellable", async () => {
     vi.mocked(exec).mockRejectedValueOnce(new DownloadCancelledError());
     await expect(
       collect(checkAndDownloadJadeite(aria2))
     ).rejects.toBeInstanceOf(DownloadCancelledError);
-    expect(removeFileIfExists).not.toHaveBeenCalled();
+    expect(removeFileIfExists).not.toHaveBeenCalledWith(
+      "./jadeite/x86_64/archive.zip"
+    );
     expect(setKey).not.toHaveBeenCalled();
   });
   it("waits for a shared Jadeite install before checking for a leftover ZIP", async () => {
@@ -182,6 +194,14 @@ describe("Wine runtime resource installation", () => {
     await expect(second).resolves.toEqual([]);
     expect(download).toHaveBeenCalledTimes(1);
     expect(removeFileIfExists).toHaveBeenCalledTimes(2);
+  });
+  it("drops the legacy flat Jadeite payload before installing per architecture", async () => {
+    vi.mocked(fileOrDirExists).mockImplementation(
+      async path => path === "./jadeite/jadeite.exe"
+    );
+    await collect(checkAndDownloadJadeite(aria2));
+    expect(removeFileIfExists).toHaveBeenCalledWith("./jadeite/jadeite.exe");
+    expect(removeFileIfExists).toHaveBeenCalledWith("./jadeite/archive.zip");
   });
   it("logs cleanup failures without blocking use of installed Jadeite", async () => {
     vi.mocked(getKeyOrDefault).mockResolvedValue("4.1.0");
@@ -210,14 +230,16 @@ describe("Wine runtime resource installation", () => {
     expect(exec).toHaveBeenCalledWith(
       expect.arrayContaining(["/usr/bin/tar", "-xf"])
     );
-    expect(forceMove).toHaveBeenCalledWith(
-      `dxmt-staging/${build}/x86_64-unix/winemetal.so`,
-      "dxmt-staging/runtime/winemetal.so"
-    );
-    expect(forceMove).toHaveBeenCalledWith(
-      `dxmt-staging/${build}/x86_64-windows/nvngx.dll`,
-      "dxmt-staging/runtime/nvngx.dll"
-    );
+    for (const architecture of ["x86_64", "aarch64"]) {
+      expect(forceMove).toHaveBeenCalledWith(
+        `dxmt-staging/${build}/${architecture}-windows`,
+        `dxmt-staging/runtime/${architecture}-windows`
+      );
+      expect(forceMove).toHaveBeenCalledWith(
+        `dxmt-staging/${build}/${architecture}-unix`,
+        `dxmt-staging/runtime/${architecture}-unix`
+      );
+    }
     expect(setKey).toHaveBeenCalledWith("installed_dxmt_version", "654f547");
     expect(rmrf_dangerously).toHaveBeenLastCalledWith("./dxmt-staging");
   });
@@ -440,42 +462,75 @@ describe("ARM64 Wine runtime selection", () => {
     expect(getDXMTArchitecture()).toBe("x86_64");
   });
 
-  it("installs the aarch64 DXMT runtime and records an arch-scoped marker", async () => {
-    await collect(checkAndDownloadDXMT(aria2, undefined, arm64Wine));
-    expect(forceMove).toHaveBeenCalledWith(
-      `dxmt-staging/${build}/aarch64-unix/winemetal.so`,
-      "dxmt-staging/runtime/winemetal.so"
-    );
-    expect(forceMove).toHaveBeenCalledWith(
-      `dxmt-staging/${build}/aarch64-windows/nvngx.dll`,
-      "dxmt-staging/runtime/nvngx.dll"
-    );
-    expect(setKey).toHaveBeenCalledWith(
+  it("installs both DXMT architecture pairs from a single download", async () => {
+    await collect(checkAndDownloadDXMT(aria2));
+    expect(download).toHaveBeenCalledTimes(1);
+    for (const architecture of ["x86_64", "aarch64"]) {
+      expect(forceMove).toHaveBeenCalledWith(
+        `dxmt-staging/${build}/${architecture}-windows`,
+        `dxmt-staging/runtime/${architecture}-windows`
+      );
+      expect(forceMove).toHaveBeenCalledWith(
+        `dxmt-staging/${build}/${architecture}-unix`,
+        `dxmt-staging/runtime/${architecture}-unix`
+      );
+    }
+    expect(setKey).toHaveBeenCalledWith("installed_dxmt_version", "654f547");
+    expect(setKey).not.toHaveBeenCalledWith(
       "installed_dxmt_version",
       "654f547-aarch64"
     );
   });
 
-  it("reports the aarch64 DXMT runtime as installed only under its own marker", async () => {
+  it("does not download DXMT again after a game switches Wine architecture", async () => {
+    await collect(checkAndDownloadDXMT(aria2));
+    expect(download).toHaveBeenCalledTimes(1);
     vi.mocked(getKeyOrDefault).mockResolvedValue("654f547");
-    await expect(isDXMTInstalled(arm64Wine)).resolves.toBe(false);
-    vi.mocked(getKeyOrDefault).mockResolvedValue("654f547-aarch64");
-    await expect(isDXMTInstalled(arm64Wine)).resolves.toBe(true);
-    vi.mocked(getKeyOrDefault).mockResolvedValue("654f547");
-    await expect(isDXMTInstalled(x64Wine)).resolves.toBe(true);
+    await expect(collect(checkAndDownloadDXMT(aria2))).resolves.toEqual([]);
+    expect(download).toHaveBeenCalledTimes(1);
   });
 
-  it("downloads the jadeite arm64-ready build for an ARM64 Wine", async () => {
+  it("requires both DXMT architecture pairs before reporting the runtime ready", async () => {
+    vi.mocked(getKeyOrDefault).mockResolvedValue("654f547");
+    await expect(isDXMTInstalled()).resolves.toBe(true);
+    vi.mocked(stats).mockImplementation(async path => {
+      if (path.endsWith("aarch64-unix/winemetal.so"))
+        throw new Error("Missing file");
+      return validFile as never;
+    });
+    await expect(isDXMTInstalled()).resolves.toBe(false);
+  });
+
+  it("downloads the jadeite arm64-ready build into its own directory", async () => {
     await collect(checkAndDownloadJadeite(aria2, arm64Wine));
     expect(download).toHaveBeenCalledWith({
       uri: "https://web.aws.riverfog7.com/files/jadeite/v4.1.0-arm64-ready.zip",
-      absDst: "./jadeite/archive.zip",
+      absDst: "./jadeite/arm64/archive.zip",
       checksum:
         "sha-256=13f9877dd7bf54287e5860fb9211d8667a3bb1ee4263bb0c0c6559f41dcd647b",
     });
+    expect(exec).toHaveBeenCalledWith([
+      "/usr/bin/unzip",
+      "-oq",
+      "./jadeite/arm64/archive.zip",
+      "-d",
+      "./jadeite/arm64",
+    ]);
     expect(setKey).toHaveBeenCalledWith(
-      "installed_jadeite_version",
+      "installed_jadeite_version_arm64",
       "4.1.0-arm64-ready"
     );
+  });
+
+  it("keeps the other architecture's Jadeite when one build is replaced", async () => {
+    await collect(checkAndDownloadJadeite(aria2, x64Wine));
+    expect(rmrf_dangerously).toHaveBeenCalledWith("./jadeite/x86_64");
+    expect(rmrf_dangerously).not.toHaveBeenCalledWith("./jadeite/arm64");
+  });
+
+  it("points each architecture at its own jadeite.exe", () => {
+    expect(jadeiteExecutable(arm64Wine)).toBe("./jadeite/arm64/jadeite.exe");
+    expect(jadeiteExecutable(x64Wine)).toBe("./jadeite/x86_64/jadeite.exe");
+    expect(jadeiteExecutable()).toBe("./jadeite/x86_64/jadeite.exe");
   });
 });

@@ -144,7 +144,7 @@ export async function createHKRPGChannelClient({
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
   const [runtimeReady, setRuntimeReady] = createSignal(
-    await isDXMTInstalled(wine)
+    await isDXMTInstalled()
   );
   const [_gameInstallDir, setGameInstallDir] = createSignal(
     gameInstallDir ?? ""
@@ -217,11 +217,11 @@ export async function createHKRPGChannelClient({
     },
     runtimeReady: () => isWineRuntimeReady(wine.attributes, runtimeReady()),
     async refreshRuntimeReady() {
-      setRuntimeReady(await isDXMTInstalled(wine));
+      setRuntimeReady(await isDXMTInstalled());
     },
     async *continueInstall(): TaskProgram {
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace);
         setRuntimeReady(true);
       }
     },
@@ -240,7 +240,7 @@ export async function createHKRPGChannelClient({
       });
       await setKey("game_install_dir", selection);
       if (wine.attributes.renderBackend === "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
       setRuntimeReady(true);
     },
@@ -285,7 +285,7 @@ export async function createHKRPGChannelClient({
         yield* checkAndDownloadReshade(aria2, wine, _gameInstallDir());
       }
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
       yield* checkAndDownloadJadeite(aria2, wine);
       yield* launchGameProgram({
@@ -352,7 +352,7 @@ export async function createHKRPGChannelClient({
       if (installed() === "INSTALLED") await loadVersionInfo(selection);
     },
     async *init(config: Config) {
-      setRuntimeReady(await isDXMTInstalled(wine));
+      setRuntimeReady(await isDXMTInstalled());
       try {
         await getKey("patched");
       } catch {

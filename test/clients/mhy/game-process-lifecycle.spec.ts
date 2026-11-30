@@ -234,7 +234,7 @@ describe("game launch process-monitor integration", () => {
           "@echo off",
           'cd "%~dp0"',
           'cd /d "Z:\\Games\\Target Game"',
-          '"Z:\\launcher\\jadeite\\jadeite.exe" "Z:\\Games\\Target Game\\TargetGame.exe"',
+          '"Z:\\launcher\\jadeite\\x86_64\\jadeite.exe" "Z:\\Games\\Target Game\\TargetGame.exe"',
         ].join("\n")
       );
     }

@@ -13,7 +13,12 @@ import { xdelta3 } from "@runtime/patching";
 import { globalStorage, type Storage } from "@runtime/storage";
 import { Config } from "@config";
 import { Wine } from "@wine";
-import { DXMT_FILES, DXVK_FILES } from "@wine/runtime-resources";
+import {
+  DXMT_FILES,
+  DXVK_FILES,
+  dxmtWindowsRuntimeFile,
+  getDXMTArchitecture,
+} from "@wine/runtime-resources";
 
 export async function putLocal(url: string, dest: string) {
   return await writeBinary(dest, await (await fetch(url)).arrayBuffer());
@@ -30,9 +35,13 @@ export async function* patchProgram(
   }
   const system32Dir = join(wine.prefix, "drive_c", "windows", "system32");
   if (wine.attributes.renderBackend == "dxmt") {
+    const dxmtArchitecture = getDXMTArchitecture(wine);
     for (const f of DXMT_FILES) {
       await forceMove(join(system32Dir, f), join(system32Dir, f + ".bak"));
-      await cp(`./dxmt/${f}`, join(system32Dir, f));
+      await cp(
+        dxmtWindowsRuntimeFile(f, dxmtArchitecture),
+        join(system32Dir, f)
+      );
     }
   }
   if (config.reshade) {

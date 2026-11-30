@@ -27,7 +27,10 @@ import {
   isRuntimeReplacementError,
   revertMhypBaseReplacement,
 } from "../patch";
-import { getDXMTArchitecture } from "@wine/runtime-resources";
+import {
+  dxmtWindowsRuntimeFile,
+  getDXMTArchitecture,
+} from "@wine/runtime-resources";
 import { GameAlreadyRunningError } from "../../launch-errors";
 import {
   NAP_CN_BLOCK_URL,
@@ -158,8 +161,12 @@ cd /d "${wine.toWinePath(gameDir)}"
       // Keep the bridge in sync with the MetalFX switch on every launch: the
       // cached file patch is not re-applied once recorded, so toggling
       // MetalFX must install/remove nvngx.dll here instead of patchProgram.
-      await cp(`./dxmt/nvngx.dll`, wineLibNvngx);
-      await cp(`./dxmt/nvngx.dll`, system32Nvngx);
+      const nvngx = dxmtWindowsRuntimeFile(
+        "nvngx.dll",
+        getDXMTArchitecture(wine)
+      );
+      await cp(nvngx, wineLibNvngx);
+      await cp(nvngx, system32Nvngx);
     } else {
       await removeFileIfExists(wineLibNvngx);
       await removeFileIfExists(system32Nvngx);

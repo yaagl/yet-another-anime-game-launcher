@@ -14,6 +14,7 @@ import { utf16le } from "@runtime/binary";
 import { mkdirp } from "@runtime/macos-filesystem";
 import { getKeyOrDefault, globalStorage, type Storage } from "@runtime/storage";
 import { Wine } from "@wine";
+import { jadeiteExecutable } from "@wine/runtime-resources";
 import { Config } from "@config";
 import { getCustomEnvironmentVariables } from "@config";
 import { normalizeHttpProxy } from "@config/proxy";
@@ -77,7 +78,7 @@ export async function* launchGameProgram({
   const cmd = `@echo off
 cd "%~dp0"
 cd /d "${wine.toWinePath(gameDir)}"
-"${wine.toWinePath(resolve("./jadeite/jadeite.exe"))}" "${wine.toWinePath(
+"${wine.toWinePath(resolve(jadeiteExecutable(wine)))}" "${wine.toWinePath(
     join(gameDir, gameExecutable)
   )}"`;
   await writeFile(resolve("config.bat"), cmd);

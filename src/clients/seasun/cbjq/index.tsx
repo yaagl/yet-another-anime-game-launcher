@@ -112,7 +112,7 @@ export async function createCBJQChannelClient({
     gameInstalled ? "INSTALLED" : "NOT_INSTALLED"
   );
   const [runtimeReady, setRuntimeReady] = createSignal(
-    await isDXMTInstalled(wine)
+    await isDXMTInstalled()
   );
   const [showPredownloadPrompt, setShowPredownloadPrompt] =
     createSignal<boolean>(
@@ -146,11 +146,11 @@ export async function createCBJQChannelClient({
     },
     runtimeReady: () => isWineRuntimeReady(wine.attributes, runtimeReady()),
     async refreshRuntimeReady() {
-      setRuntimeReady(await isDXMTInstalled(wine));
+      setRuntimeReady(await isDXMTInstalled());
     },
     async *continueInstall(): TaskProgram {
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace);
         setRuntimeReady(true);
       }
     },
@@ -186,7 +186,7 @@ export async function createCBJQChannelClient({
           downloadKey: storage.namespace,
         });
         if (wine.attributes.renderBackend == "dxmt") {
-          yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
+          yield* checkAndDownloadDXMT(aria2, storage.namespace);
         }
         setRuntimeReady(true);
 
@@ -288,7 +288,7 @@ export async function createCBJQChannelClient({
         yield* checkAndDownloadReshade(aria2, wine, _gameInstallDir());
       }
       if (wine.attributes.renderBackend == "dxmt") {
-        yield* checkAndDownloadDXMT(aria2, storage.namespace, wine);
+        yield* checkAndDownloadDXMT(aria2, storage.namespace);
       }
       yield* checkAndDownloadJadeite(aria2, wine);
       yield* launchGameProgram({
@@ -361,7 +361,7 @@ export async function createCBJQChannelClient({
       }
     },
     async *init(config: Config) {
-      setRuntimeReady(await isDXMTInstalled(wine));
+      setRuntimeReady(await isDXMTInstalled());
       try {
         await getKey("patched");
       } catch {

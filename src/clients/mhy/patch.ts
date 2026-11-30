@@ -33,6 +33,8 @@ import { Wine } from "@wine";
 import {
   DXMT_FILES,
   DXVK_FILES,
+  dxmtUnixRuntimeFile,
+  dxmtWindowsRuntimeFile,
   getDXMTArchitecture,
 } from "@wine/runtime-resources";
 
@@ -170,7 +172,7 @@ export async function* patchProgram(
       yield* report(++step, totalSteps, `补丁阶段：备份 Wine 运行库 ${f}`);
       await forceMove(wineLibPath, wineLibPath + ".bak");
       yield* report(++step, totalSteps, `补丁阶段：安装 DXMT 运行库 ${f}`);
-      await cp(`./dxmt/${f}`, wineLibPath);
+      await cp(dxmtWindowsRuntimeFile(f, dxmtArchitecture), wineLibPath);
     }
 
     // winemetal files always go to Wine lib directories
@@ -180,7 +182,7 @@ export async function* patchProgram(
       "补丁阶段：安装 winemetal.dll 到 Wine 运行库"
     );
     await cp(
-      `./dxmt/winemetal.dll`,
+      dxmtWindowsRuntimeFile("winemetal.dll", dxmtArchitecture),
       wineLibraryPath(
         wine,
         `lib/wine/${dxmtArchitecture}-windows/winemetal.dll`
@@ -193,7 +195,7 @@ export async function* patchProgram(
       "补丁阶段：安装 winemetal.so 到 Wine 运行库"
     );
     await cp(
-      `./dxmt/winemetal.so`,
+      dxmtUnixRuntimeFile("winemetal.so", dxmtArchitecture),
       wineLibraryPath(wine, `lib/wine/${dxmtArchitecture}-unix/winemetal.so`)
     );
 
@@ -203,7 +205,10 @@ export async function* patchProgram(
       totalSteps,
       "补丁阶段：安装 winemetal.dll 到 system32"
     );
-    await cp(`./dxmt/winemetal.dll`, join(system32Dir, "winemetal.dll"));
+    await cp(
+      dxmtWindowsRuntimeFile("winemetal.dll", dxmtArchitecture),
+      join(system32Dir, "winemetal.dll")
+    );
   }
 
   if (needsNvngx) {
@@ -213,11 +218,14 @@ export async function* patchProgram(
       "补丁阶段：安装 nvngx.dll 到 Wine 运行库"
     );
     await cp(
-      `./dxmt/nvngx.dll`,
+      dxmtWindowsRuntimeFile("nvngx.dll", dxmtArchitecture),
       wineLibraryPath(wine, `lib/wine/${dxmtArchitecture}-windows/nvngx.dll`)
     );
     yield* report(++step, totalSteps, "补丁阶段：安装 nvngx.dll 到 system32");
-    await cp(`./dxmt/nvngx.dll`, join(system32Dir, "nvngx.dll"));
+    await cp(
+      dxmtWindowsRuntimeFile("nvngx.dll", dxmtArchitecture),
+      join(system32Dir, "nvngx.dll")
+    );
   }
 
   if (usesReshade) {
