@@ -82,6 +82,10 @@ export async function applyRecommendedSettings() {
     await setKey("config_block_net", "false");
   }
 
+  if (channelClient.startsWith("hyg")) {
+    await setKey("config_steam_patch", "true");
+  }
+
   if (channelClient.startsWith("hkrpg")) {
     await setKey("config_block_net", "true");
   }
@@ -707,6 +711,15 @@ export async function createInitialSetupConfiguration({
         <BN />
         <SP />
         <TF />
+      </>
+    );
+  } else if (channelClient.startsWith("hyg")) {
+    const [PO] = await createPatchOff({ locale, config });
+    const [SP] = await createSteamPatch({ locale, config });
+    GameConfigComponent = () => (
+      <>
+        <PO />
+        <SP />
       </>
     );
   } else if (channelClient.startsWith("hkrpg")) {
