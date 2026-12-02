@@ -96,7 +96,7 @@ export async function* patchProgram(
       join(system32Dir, "winemetal.dll")
     );
 
-    if (server.id.startsWith("hkrpg")) {
+    if (/^(hkrpg|hyg)/.test(server.id)) {
       for (const file of architecture === "aarch64"
         ? ["nvngx.dll", "nvapi64.dll"]
         : ["nvngx.dll"]) {
