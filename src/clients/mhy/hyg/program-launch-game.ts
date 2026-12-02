@@ -4,8 +4,11 @@ import { Server } from "@constants";
 import {
   mkdirp,
   removeFile,
+  writeBinary,
   writeFile,
+  readBinary,
   resolve,
+  utf16le,
   log,
   resolvePreferredMaxFrameRate,
 } from "@utils";
@@ -29,6 +32,7 @@ export async function* launchGameProgram({
   yield ["setUndeterminedProgress"];
   yield ["setStateText", "PATCHING"];
 
+  await fixWebview(wine, server);
   await wine.setProps(config);
   if (wine.attributes.renderBackend == "dxmt") await wine.setNVExtension();
 
@@ -89,4 +93,48 @@ cd /d "${wine.toWinePath(gameDir)}"
   await removeFile(resolve("config.bat"));
   yield ["setStateText", "REVERT_PATCHING"];
   yield* patchRevertProgram(gameDir, wine, server, config);
+}
+
+async function fixWebview(wine: Wine, server: Server) {
+  let key = "HKEY_CURRENT_USER\\Software\\\x6d\x69\x48\x6f\x59\x6f\\";
+  if (server.id === "hyg_cn") {
+    key += "\u661f\u5e03\u8c37\u5730";
+  } else if (server.id === "hyg_global") {
+    key += "\x50\x65\x74\x69\x74\x50\x6c\x61\x6e\x65\x74";
+  } else {
+    return;
+  }
+
+  const reg = [
+    `Windows Registry Editor Version 5.00`,
+    ``,
+    `[${key}]`,
+    `"MIHOYOSDK_WEBVIEW_RENDER_METHOD_h1573598267"=-`,
+  ];
+
+  try {
+    await wine.exec("reg", ["query", key], {}, resolve("fix_webview.log"));
+
+    // the output contains malformed CJK characters
+    const decoder = new TextDecoder("utf-8", { fatal: false });
+    const output = decoder.decode(await readBinary(resolve("fix_webview.log")));
+
+    for (let line of output.split("\n")) {
+      line = line.trim();
+      if (line.startsWith("HOYO_WEBVIEW_RENDER_METHOD_ABTEST_")) {
+        const abtest = line.split(" ", 2)[0];
+        reg.push(`"${abtest}"=-`);
+      }
+    }
+  } catch (e: unknown) {
+    return;
+  }
+
+  await writeBinary(resolve("fix_webview.reg"), utf16le(reg.join("\r\n")));
+  await wine.exec(
+    "reg",
+    ["import", `${wine.toWinePath(resolve("./fix_webview.reg"))}`],
+    {},
+    "/dev/null"
+  );
 }
