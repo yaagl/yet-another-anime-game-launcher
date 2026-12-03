@@ -178,7 +178,7 @@ export const YAAGL_BUILTIN_WINE: WineDistribution[] = [
  * run. Both probes are best effort: an unknown host keeps every build visible,
  * which is what non-macOS development hosts and tests rely on.
  */
-async function detectWineHost(): Promise<WineHostCriteria> {
+export async function detectWineHost(): Promise<WineHostCriteria> {
   const host: WineHostCriteria = {};
   try {
     const { stdOut } = await exec(["/usr/bin/uname", "-m"]);
@@ -210,33 +210,44 @@ async function detectWineHost(): Promise<WineHostCriteria> {
 }
 
 /**
- * Hides builds this Mac cannot run. An ARM Mac can still run x86_64 builds
- * through Rosetta 2, so only an Intel Mac filters them out; every build also
- * has to satisfy its declared minimum macOS version.
+ * Explains why a build cannot run on this host, or returns undefined when it
+ * can. An ARM Mac can still run x86_64 builds through Rosetta 2, so only an
+ * Intel Mac rejects them; every build also has to satisfy its declared
+ * minimum macOS version. Unknown host facts never reject a build, which keeps
+ * non-macOS development hosts and tests working.
+ */
+export function describeWineHostIncompatibility(
+  distribution: WineDistribution,
+  host: WineHostCriteria
+): string | undefined {
+  const { architecture, minimumMacOSVersion } = distribution.attributes;
+  if (host.architecture === "x64" && architecture === "arm64") {
+    return "requires Apple silicon";
+  }
+  const hostVersion = host.macOSVersion ? coerce(host.macOSVersion) : null;
+  if (minimumMacOSVersion && hostVersion) {
+    try {
+      if (!gte(hostVersion, minimumMacOSVersion)) {
+        return `requires macOS ${minimumMacOSVersion} or later`;
+      }
+    } catch {
+      // An unparsable minimum version must not hide an otherwise usable build.
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Hides builds this Mac cannot run.
  */
 export function filterWineDistributionsForHost(
   distributions: WineDistribution[],
   host: WineHostCriteria
 ): WineDistribution[] {
-  return distributions.filter(distribution => {
-    const { architecture, minimumMacOSVersion } = distribution.attributes;
-    if (
-      host.architecture === "x64" &&
-      architecture !== undefined &&
-      architecture !== "x86_64"
-    ) {
-      return false;
-    }
-    const hostVersion = host.macOSVersion ? coerce(host.macOSVersion) : null;
-    if (minimumMacOSVersion && hostVersion) {
-      try {
-        if (!gte(hostVersion, minimumMacOSVersion)) return false;
-      } catch {
-        // An unparsable minimum version must not hide an otherwise usable build.
-      }
-    }
-    return true;
-  });
+  return distributions.filter(
+    distribution =>
+      describeWineHostIncompatibility(distribution, host) === undefined
+  );
 }
 
 export async function getWineDistributions(): Promise<WineDistribution[]> {

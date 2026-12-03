@@ -32,7 +32,11 @@ import {
   type Wine,
 } from "./wine";
 import { installMediaFoundation } from "./mf";
-import { WineDistribution } from "./distro";
+import {
+  describeWineHostIncompatibility,
+  detectWineHost,
+  type WineDistribution,
+} from "./distro";
 import {
   assertD3DMetalHostSupported,
   getD3DMetalRuntime,
@@ -168,6 +172,17 @@ async function* installWineBinariesAndConfigure({
   }
 
   if (!installedBefore) {
+    // The settings list already hides builds this Mac cannot run, but boot
+    // fallbacks and channel defaults can still name one. Refuse before the
+    // transfer starts so a large archive is never fetched for a Wine that
+    // could not launch anyway.
+    const host = await detectWineHost();
+    const incompatibility = describeWineHostIncompatibility(wineDistro, host);
+    if (incompatibility) {
+      throw new TaskFailedError(
+        `${wineDistro.displayName} ${incompatibility}. Choose another Wine distribution.`
+      );
+    }
     if (isD3DMetal) {
       await assertD3DMetalHostSupported();
       await requireD3DMetalLicense();

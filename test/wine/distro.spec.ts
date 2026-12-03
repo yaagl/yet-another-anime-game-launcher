@@ -27,6 +27,7 @@ import { ensureActiveWineCompatLink, isWineDistroInstalled } from "@wine/wine";
 import { readCustomWineEntries, findConfiguredWine } from "@wine/system-wine";
 import {
   checkWine,
+  describeWineHostIncompatibility,
   filterWineDistributionsForHost,
   getWineDistributions,
   isWineRuntimeReady,
@@ -263,6 +264,37 @@ describe("Wine build availability by host", () => {
     expect(visible.map(wine => wine.id)).toContain(
       "11.0-1-crossover-signed-experimental"
     );
+  });
+
+  it("explains why a build cannot run on this Mac", () => {
+    const recommended = YAAGL_BUILTIN_WINE.find(wine => wine.id === defaultId);
+    expect(recommended).toBeDefined();
+    expect(
+      describeWineHostIncompatibility(recommended!, {
+        architecture: "x64",
+        macOSVersion: "14.6",
+      })
+    ).toBe("requires macOS 15.0.0 or later");
+    expect(
+      describeWineHostIncompatibility(recommended!, {
+        architecture: "arm64",
+        macOSVersion: "15.0.0",
+      })
+    ).toBeUndefined();
+    expect(
+      describeWineHostIncompatibility(wine1122!, {
+        architecture: "x64",
+        macOSVersion: "26.4.0",
+      })
+    ).toBe("requires Apple silicon");
+  });
+
+  it("has no compatible built-in Wine on Intel Macs below macOS 15", () => {
+    const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {
+      architecture: "x64",
+      macOSVersion: "14.6",
+    });
+    expect(visible).toEqual([]);
   });
 
   it("keeps every build visible when the host is unknown", () => {
