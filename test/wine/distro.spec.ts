@@ -85,7 +85,13 @@ describe("Wine distribution discovery and activation", () => {
   });
   it("advertises DX12 only for managed D3DMetal or recognized toolkit roots", async () => {
     vi.mocked(stats).mockResolvedValue({} as never);
-    vi.mocked(exec).mockResolvedValue({ stdOut: "4.0\n" } as never);
+    vi.mocked(exec).mockImplementation(async segments => {
+      const args = segments as string[];
+      if (args[0] === "/usr/bin/uname") return { stdOut: "arm64\n" } as never;
+      if (args[0] === "/usr/bin/sw_vers")
+        return { stdOut: "26.0.0\n" } as never;
+      return { stdOut: "4.0\n" } as never;
+    });
     vi.mocked(readCustomWineEntries).mockResolvedValue([
       { name: "Custom toolkit", binary: "/local/bin/wine64" },
       { name: "Plain Wine", binary: "/plain/bin/wine64" },
@@ -250,6 +256,32 @@ describe("Wine build availability by host", () => {
     });
     expect(visible.map(wine => wine.id)).not.toContain(
       "wine-11-22-alpha-1-arm64"
+    );
+  });
+
+  it("hides D3DMetal runtimes below their macOS minimum", () => {
+    const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {
+      architecture: "arm64",
+      macOSVersion: "15.6",
+    });
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11.20-d3dmetal-gptk4.0b3-3"
+    );
+    expect(visible.map(wine => wine.id)).not.toContain(
+      "wine-11.17-d3dmetal-gptk4.0b2-10"
+    );
+  });
+
+  it("offers D3DMetal runtimes from macOS 26 on Apple silicon", () => {
+    const visible = filterWineDistributionsForHost(YAAGL_BUILTIN_WINE, {
+      architecture: "arm64",
+      macOSVersion: "26.0.0",
+    });
+    expect(visible.map(wine => wine.id)).toContain(
+      "wine-11.20-d3dmetal-gptk4.0b3-3"
+    );
+    expect(visible.map(wine => wine.id)).toContain(
+      "wine-11.17-d3dmetal-gptk4.0b2-10"
     );
   });
 

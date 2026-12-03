@@ -615,6 +615,7 @@ describe("Experimental D3DMetal Wine installation", () => {
       url: "https://example.invalid/wine.tar.xz",
       sha256: "0".repeat(64),
       size: 1,
+      minimumMacOSVersion: "26.0.0",
       bundledFramework: true,
     });
     await install();
