@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { TaskFailedError, type TaskProgram } from "@tasks/task-program";
+import { setKey } from "@runtime/storage";
 import {
+  clearSharedWineState,
   createWineEnvironmentService,
   type WineEnvironmentServiceDependencies,
 } from "@wine/environment-service";
+
+vi.mock("@runtime/storage", () => ({ setKey: vi.fn(async () => undefined) }));
 
 const distro = {
   id: "test-wine",
@@ -47,6 +51,7 @@ function createHarness(installed = false) {
     configureWineEnvironmentProgram,
     removePrefix: vi.fn(async () => undefined),
     confirmPrefixReset: vi.fn(async () => false),
+    clearWineState: vi.fn(async () => undefined),
   };
   const service = createWineEnvironmentService({
     aria2: {} as never,
@@ -59,6 +64,12 @@ function createHarness(installed = false) {
 }
 
 describe("wine environment service", () => {
+  it("clears both ready markers when the shared state is forgotten", async () => {
+    await clearSharedWineState();
+    expect(setKey).toHaveBeenCalledWith("wine_state", null);
+    expect(setKey).toHaveBeenCalledWith("wine_tag", null);
+  });
+
   it("uses production dependencies when none are injected", () => {
     const service = createWineEnvironmentService({
       aria2: {} as never,
@@ -76,6 +87,7 @@ describe("wine environment service", () => {
       dependencies.removePrefix.mock.invocationCallOrder[0]
     );
     expect(dependencies.removePrefix).toHaveBeenCalledWith("/prefix");
+    expect(dependencies.clearWineState).toHaveBeenCalled();
     expect(setWineInstalled).toHaveBeenCalledWith(false);
   });
 
