@@ -4,6 +4,7 @@
 ### GI: 5.3.0+ OS/CN **
 ### HSR: 4.3.0+ OS/CN
 ### ZZZ: 3.0.0+ OS/CN
+### Petit Planet: 1.0.0+ OS/CN(alpha)
 
 #### **: Starting from release 0.3.12 using DXMT 0.74, you need to update to Sequoia or later. Sonoma is getting old and is lacking technical features to improve the translation.
 
