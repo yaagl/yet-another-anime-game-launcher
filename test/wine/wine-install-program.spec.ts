@@ -28,6 +28,13 @@ vi.mock("@wine/wine", () => ({
   getWineInstallDir: (id: string) => `/wines/${id}`,
   isWineDistroInstalled: vi.fn(),
 }));
+vi.mock("@wine/distro", () => ({
+  describeWineHostIncompatibility: vi.fn(() => undefined),
+  detectWineHost: vi.fn(async () => ({
+    architecture: "arm64",
+    macOSVersion: "26.0.0",
+  })),
+}));
 vi.mock("@wine/mf", () => ({
   installMediaFoundation: vi.fn(async function* () {}),
 }));
@@ -63,6 +70,7 @@ import { rmrf_dangerously, xattrRemove } from "@runtime/macos-filesystem";
 import { setKey } from "@runtime/storage";
 import { createWine, isWineDistroInstalled } from "@wine/wine";
 import { addCertsToWine } from "@wine/cert";
+import { describeWineHostIncompatibility, detectWineHost } from "@wine/distro";
 import { installMediaFoundation } from "@wine/mf";
 import {
   assertD3DMetalHostSupported,
@@ -120,6 +128,17 @@ beforeEach(() => {
 });
 
 describe("Wine environment installation", () => {
+  it("refuses to download a build this Mac cannot run", async () => {
+    vi.mocked(describeWineHostIncompatibility).mockReturnValueOnce(
+      "requires macOS 15.0.0 or later"
+    );
+    await expect(collect(createWineInstallProgram(options()))).rejects.toThrow(
+      "Test Wine requires macOS 15.0.0 or later. Choose another Wine distribution."
+    );
+    expect(detectWineHost).toHaveBeenCalled();
+    expect(download).not.toHaveBeenCalled();
+  });
+
   it("downloads into a staging directory, then activates only after configuration", async () => {
     const commands = await collect(createWineInstallProgram(options()));
     expect(commands).toContainEqual(["setProgress", 50]);
