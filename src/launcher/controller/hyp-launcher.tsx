@@ -134,6 +134,10 @@ import {
   gameProgram,
 } from "./hyp-controller";
 import {
+  needsWinePrefixInitialization,
+  usesSharedWine,
+} from "./wine-prefix-guard";
+import {
   isDownloadDependentAction,
   resolveIntegrityAction,
   resolvePrimaryLauncherAction,
@@ -799,6 +803,8 @@ export async function createHypLauncher({
       createSignal(0);
     const [missingWineGame, setMissingWineGame] = createSignal<HypGame>();
     const [missingGameExecutableGame, setMissingGameExecutableGame] =
+      createSignal<HypGame>();
+    const [winePrefixNeedsInit, setWinePrefixNeedsInit] =
       createSignal<HypGame>();
     const aboutChannelCode = () => {
       const game = selectedGame();
@@ -1569,11 +1575,6 @@ export async function createHypLauncher({
       const globalBusy = taskQueue.getState(GLOBAL_TASK_KEY).busy();
       setGlobalTaskActive(globalBusy);
     });
-    function usesSharedWine(game: HypGame) {
-      const tag = game.wineTag?.();
-      return !game.recommendedWinePrefix || !tag || tag === SHARED_WINE_TAG;
-    }
-
     function launcherTasksBusy() {
       return (
         anyGameRunning() ||
@@ -1967,6 +1968,21 @@ export async function createHypLauncher({
       });
     }
 
+    function initializeGameWinePrefixAndLaunch(game: HypGame) {
+      const separatePrefix = game.recommendedWinePrefix;
+      if (!separatePrefix) return;
+      const tag = game.wineTag?.() ?? AUTO_WINE_TAG;
+      taskQueue.enqueue({
+        key: game.id,
+        fn: gameProgram(aria2, baseWine, game, async function* () {
+          yield* separatePrefix.prepare(tag);
+          yield* createGameLaunchProgram({ game, baseWine });
+        }),
+        name: "LAUNCH",
+        suppressCompletionNotification: true,
+      });
+    }
+
     async function startGameLaunch(
       game: HypGame,
       options: { skipRuntimeReplacements?: boolean } = {}
@@ -1978,6 +1994,14 @@ export async function createHypLauncher({
       }
       if (!(await isSelectedWineAvailable(game))) {
         setMissingWineGame(game);
+        return;
+      }
+      // A separate prefix can disappear under us: the game's own reset
+      // deletes it, and the global reset wipes every per-game prefix. Wine
+      // would silently create an empty prefix on launch instead of running
+      // the setup steps, so stop and offer a real initialization.
+      if (await needsWinePrefixInitialization(game)) {
+        setWinePrefixNeedsInit(game);
         return;
       }
       taskQueue.enqueue({
@@ -3080,6 +3104,36 @@ export async function createHypLauncher({
             closeNativeSettings();
             setGlobalSettingsInitialTab(GLOBAL_SETTINGS_TAB.wine);
             setGlobalModalRoute("settings");
+          }}
+        />
+
+        <LaunchErrorModal
+          opened={winePrefixNeedsInit() != undefined}
+          title={
+            locale.currentLanguage.startsWith("zh")
+              ? "独立 Wine 环境需要初始化"
+              : "Separate Wine environment needs initialization"
+          }
+          message={
+            locale.currentLanguage.startsWith("zh")
+              ? `“${
+                  winePrefixNeedsInit()?.title ?? "该游戏"
+                }”的独立 Wine 前缀不存在或尚未初始化（可能刚重置过）。直接启动只会生成一个空白的 Wine 环境，游戏可能无法正常运行。`
+              : `The separate Wine prefix for ${
+                  winePrefixNeedsInit()?.title ?? "this game"
+                } is missing or not initialized (it may have just been reset). Launching now would only create an empty Wine environment, so the game may not run correctly.`
+          }
+          cancelLabel={locale.get("SETTING_CANCEL")}
+          settingsLabel={
+            locale.currentLanguage.startsWith("zh")
+              ? "立即初始化并启动"
+              : "Initialize and launch"
+          }
+          onCancel={() => setWinePrefixNeedsInit()}
+          onOpenSettings={() => {
+            const game = winePrefixNeedsInit();
+            setWinePrefixNeedsInit();
+            if (game) initializeGameWinePrefixAndLaunch(game);
           }}
         />
 
