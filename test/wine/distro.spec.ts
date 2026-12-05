@@ -45,7 +45,10 @@ beforeEach(() => {
     return values[key];
   });
   vi.mocked(stats).mockRejectedValue(new Error("not installed"));
-  vi.mocked(fileOrDirExists).mockResolvedValue(false);
+  // The shared prefix counts as initialized only when system.reg is present.
+  vi.mocked(fileOrDirExists).mockImplementation(async path =>
+    path.endsWith("wineprefix/system.reg")
+  );
   vi.mocked(readCustomWineEntries).mockResolvedValue([]);
   vi.mocked(isWineDistroInstalled).mockResolvedValue(false);
 });
@@ -186,6 +189,16 @@ describe("Wine distribution discovery and activation", () => {
       wineReady: false,
       wineDistribution: { id: defaultId },
     });
+  });
+  it("requires the shared prefix, not just the ready marker", async () => {
+    values = { wine_state: "ready", wine_tag: defaultId };
+    vi.mocked(isWineDistroInstalled).mockResolvedValue(true);
+    vi.mocked(fileOrDirExists).mockResolvedValue(false);
+    await expect(checkWine(defaultId)).resolves.toMatchObject({
+      wineReady: false,
+      wineDistribution: { id: defaultId },
+    });
+    expect(ensureActiveWineCompatLink).not.toHaveBeenCalled();
   });
   it("recovers an installed default when its persisted tag is missing", async () => {
     values.wine_state = "ready";

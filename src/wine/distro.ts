@@ -376,7 +376,12 @@ export async function checkWine(
     const wineDistribution = wine_versions.find(x => x.id == currrent_wine_tag);
     if (wineDistribution) {
       await migrateLegacyWineDir(currrent_wine_tag);
-      const wineReady = await isWineDistroInstalled(currrent_wine_tag);
+      // Reset deletes the shared prefix but leaves the "ready" marker behind.
+      // A prefix without system.reg is either missing or empty, so setup has
+      // to run again before the environment can be considered usable.
+      const wineReady =
+        (await isWineDistroInstalled(currrent_wine_tag)) &&
+        (await sharedPrefixInitialized());
       if (wineReady) {
         await ensureActiveWineCompatLink(currrent_wine_tag);
         return { wineReady: true, wineDistribution } as const;
@@ -396,7 +401,8 @@ export async function checkWine(
     await migrateLegacyWineDir(defaultDistro.id);
     if (
       (await getKey("wine_state").catch(() => undefined)) == "ready" &&
-      (await isWineDistroInstalled(defaultDistro.id))
+      (await isWineDistroInstalled(defaultDistro.id)) &&
+      (await sharedPrefixInitialized())
     ) {
       await ensureActiveWineCompatLink(defaultDistro.id);
       await setKey("wine_tag", defaultDistro.id);
@@ -410,6 +416,10 @@ export async function checkWine(
       wineDistribution: defaultDistro,
     } as const;
   }
+}
+
+async function sharedPrefixInitialized() {
+  return await fileOrDirExists(join(resolve("./wineprefix"), "system.reg"));
 }
 
 async function migrateLegacyWineDir(distroId: string) {

@@ -1,6 +1,7 @@
 import type { Aria2 } from "@aria2";
 import { TaskFailedError, type TaskProgram } from "@tasks/task-program";
 import { rmrf_dangerously } from "@runtime";
+import { setKey } from "@runtime/storage";
 import { dirname, join } from "path-browserify";
 import { checkWine } from "./distro";
 import type { WineDistribution, WineStatus } from "./distro";
@@ -20,6 +21,8 @@ export type WineEnvironmentServiceDependencies = {
   configureWineEnvironmentProgram: typeof configureWineEnvironmentProgram;
   removePrefix: (path: string) => Promise<unknown>;
   confirmPrefixReset: WinePrefixResetConfirmation;
+  /** Clears the persisted shared-environment markers after a reset. */
+  clearWineState: () => Promise<void>;
 };
 
 const defaultDependencies: WineEnvironmentServiceDependencies = {
@@ -30,7 +33,14 @@ const defaultDependencies: WineEnvironmentServiceDependencies = {
   configureWineEnvironmentProgram,
   removePrefix: rmrf_dangerously,
   confirmPrefixReset: confirmWinePrefixReset,
+  clearWineState: clearSharedWineState,
 };
+
+/** Forget the persisted shared-environment markers after a reset. */
+export async function clearSharedWineState() {
+  await setKey("wine_state", null);
+  await setKey("wine_tag", null);
+}
 
 export async function checkWineEnvironment(
   defaultWineDistroTag: string
@@ -72,6 +82,7 @@ export function createWineEnvironmentService({
     await dependencies.removePrefix(
       join(dirname(wineAbsPrefix), "wineprefixes")
     );
+    await dependencies.clearWineState();
     setWineInstalled(false);
   }
 
