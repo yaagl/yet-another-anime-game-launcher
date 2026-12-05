@@ -167,7 +167,14 @@ cd /d "${wine.toWinePath(gameDir)}"
     const exitState = await processMonitor.waitForExit();
     if (exitState === "unknown") {
       await wine.waitForWineServerExit({ timeoutMs: 0 });
-    } else {
+    } else if (!(await wine.waitForWineServerExit({ timeoutMs: 5_000 }))) {
+      // The Jadeite wrapper and Wine services can stay alive after the real
+      // game exits. They would make the next launch block in `wineserver -w`,
+      // so stop them now that the game lifetime is known to be over.
+      await log(
+        "Wine server did not exit after the game stopped; terminating wrapper leftovers"
+      );
+      await wine.killAll();
       await wine.waitForWineServerExit({ timeoutMs: 5_000 });
     }
     if (exitState === "crashed") {

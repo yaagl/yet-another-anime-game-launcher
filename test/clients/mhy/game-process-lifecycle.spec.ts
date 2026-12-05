@@ -240,6 +240,31 @@ describe("game launch process-monitor integration", () => {
     }
   );
 
+  it("terminates the wrapper after hkrpg exits when Wine does not stop", async () => {
+    const { wine, raw } = createWine();
+    raw.waitForWineServerExit
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+
+    await collect(
+      launchHkrpg({
+        gameDir: "/game",
+        gameExecutable: "TargetGame.exe",
+        wine,
+        config,
+        server: server("hkrpg_cn", "TargetGame.exe"),
+      })
+    );
+
+    expect(raw.killAll).toHaveBeenCalledOnce();
+    expect(raw.waitForWineServerExit).toHaveBeenNthCalledWith(1, {
+      timeoutMs: 5_000,
+    });
+    expect(raw.waitForWineServerExit).toHaveBeenNthCalledWith(2, {
+      timeoutMs: 5_000,
+    });
+  });
+
   it("uses indefinite prefix waiting when hkrpg enumeration becomes unknown", async () => {
     const { wine, raw } = createWine({ exitState: "unknown" });
     const commands = await collect(
