@@ -317,8 +317,19 @@ export async function createMultiGameWineFromRoot({
       logFile,
       options
     );
-  const waitUntilServerOff = async (_timeoutMs = 0) => {
-    await exec2([join(dirname(loaderBin), "wineserver"), "-w"], env());
+  const waitUntilServerOff = async (timeoutMs = 15_000) => {
+    if (await waitForWineServerExit({ timeoutMs })) return;
+    // A wrapper such as jadeite.exe can outlive the game executable and keep
+    // this prefix's wineserver alive forever. A plain `wineserver -w` then
+    // blocks the next launch before Wine can start. Clean the leftovers once
+    // the bounded wait expires instead of waiting indefinitely.
+    await log(
+      "Wine server did not exit in time; terminating stale Wine processes"
+    );
+    await killAll();
+    if (!(await waitForWineServerExit({ timeoutMs: 5_000 }))) {
+      throw new Error("Wine server did not exit after cleanup");
+    }
   };
   const waitForWineServerExit = async ({
     timeoutMs = 5_000,

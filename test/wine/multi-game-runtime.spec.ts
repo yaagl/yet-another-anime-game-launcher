@@ -128,6 +128,25 @@ describe("isolated Wine runtime", () => {
     await wine.waitUntilServerOff();
     await wine.setDistribution(distro);
   });
+  it("force-stops stale Wine processes when the server wait expires", async () => {
+    const wine = await create();
+    vi.useFakeTimers();
+    vi.mocked(exec2)
+      .mockReturnValueOnce(new Promise(() => undefined))
+      .mockResolvedValueOnce({ stdOut: "" } as never);
+
+    const pending = wine.waitUntilServerOff(10);
+    await vi.advanceTimersByTimeAsync(10);
+
+    await expect(pending).resolves.toBeUndefined();
+    expect(exec).toHaveBeenCalledWith(
+      ["/wine/bin/wineserver", "-k", "-9"],
+      expect.objectContaining({ WINEPREFIX: "/prefix" }),
+      false,
+      "/dev/null"
+    );
+    expect(exec2).toHaveBeenCalledTimes(2);
+  });
   it("handles server exit, missing binaries, command failures and timeouts", async () => {
     const wine = await create();
     await expect(wine.waitForWineServerExit({ timeoutMs: 0 })).resolves.toBe(
