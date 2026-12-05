@@ -17,6 +17,8 @@ export type D3DMetalRuntime = {
   url: string;
   sha256: string;
   size: number;
+  /** Oldest macOS release the build supports, as a dotted version. */
+  minimumMacOSVersion: string;
   /**
    * Newer archives ship the D3DMetal framework and need no preparation step.
    * The 4.0b2 archive contains the Wine build only, so a signed native helper
@@ -32,6 +34,7 @@ export const D3DMETAL_RUNTIME_4_0B3: D3DMetalRuntime = {
   url: "https://github.com/dbc-hbin/wine-yaagl-d3dmetal/releases/download/wine-11.20-gptk4.0b3-3/wine-11.20-d3dmetal-gptk4.0b3-macos26.tar.xz",
   sha256: "afbfe46abe2ebe58c5ce04f245669cada42cde99deab8f85663ccb67eb01b0db",
   size: 322652660,
+  minimumMacOSVersion: "26.0.0",
   bundledFramework: true,
 };
 
@@ -41,6 +44,7 @@ export const D3DMETAL_RUNTIME_4_0B2: D3DMetalRuntime = {
   url: "https://github.com/dbc-hbin/wine-yaagl-d3dmetal/releases/download/wine-11.17-gptk4.0b2-10/wine-11.17-d3dmetal-gptk4.0b2-macos26.tar.xz",
   sha256: "5084a2ca19071f9269193c9b6f003a82eeb96f823b1121382aa317ae2fb50fd4",
   size: 239444460,
+  minimumMacOSVersion: "26.0.0",
   bundledFramework: false,
 };
 

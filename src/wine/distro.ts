@@ -155,6 +155,7 @@ export const YAAGL_BUILTIN_WINE: WineDistribution[] = [
     checksum: `sha-256=${runtime.sha256}` as const,
     attributes: {
       architecture: "arm64" as const,
+      minimumMacOSVersion: runtime.minimumMacOSVersion,
       renderBackend: "d3dmetal" as const,
       supportsD3d12: true,
       winePath: "wine",
