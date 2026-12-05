@@ -26,6 +26,7 @@ export type GameProcessMonitor = {
     queryTimeoutMs?: number;
     missingWindowSamples?: number;
     missingWindowGraceMs?: number;
+    suspendedResumeMs?: number;
   }) => Promise<GameProcessExitState>;
 };
 
@@ -34,7 +35,9 @@ export type GameProcessMonitorOptions = {
   listProcesses: () => Promise<WineProcess[]>;
   pinProcessIdsOnStart?: boolean;
   exitOnWindowClose?: boolean;
-  getWindowState?: () => Promise<boolean | undefined>;
+  getWindowState?: (query?: {
+    forceProbe?: boolean;
+  }) => Promise<boolean | undefined>;
   onWindowClosed?: () => Promise<unknown>;
   sleep?: (milliseconds: number) => Promise<void>;
   now?: () => number;
@@ -319,6 +322,7 @@ export function createGameProcessMonitor(
     queryTimeoutMs = 10_000,
     missingWindowSamples = 3,
     missingWindowGraceMs = 2_000,
+    suspendedResumeMs = 20_000,
   }: {
     missingSamples?: number;
     pollIntervalMs?: number;
@@ -326,6 +330,7 @@ export function createGameProcessMonitor(
     queryTimeoutMs?: number;
     missingWindowSamples?: number;
     missingWindowGraceMs?: number;
+    suspendedResumeMs?: number;
   } = {}) {
     if (options.pinProcessIdsOnStart && !startedProcessIds) {
       await writeLog(`Game process identity was not established: ${target}`);
@@ -336,7 +341,22 @@ export function createGameProcessMonitor(
     let firstMissingAt: number | undefined;
     let missingWindow = 0;
     let firstMissingWindowAt: number | undefined;
+    let lastPollAt = now();
     while (missing < missingSamples) {
+      const pollStartedAt = now();
+      // macOS may suspend the launcher page (App Nap) while a fullscreen game
+      // covers it, freezing every timer for minutes. A gap that large means the
+      // window state we read now is authoritative, so an already closed window
+      // must end the process immediately instead of starting a new grace period.
+      const sinceLastPollMs = Math.max(0, pollStartedAt - lastPollAt);
+      const resumedAfterSuspension = sinceLastPollMs >= suspendedResumeMs;
+      if (resumedAfterSuspension) {
+        await writeLog(
+          `Game process monitoring resumed after ${Math.round(
+            sinceLastPollMs
+          )}ms: ${target}`
+        );
+      }
       try {
         const allProcesses = await matchingProcesses(queryTimeoutMs);
         const pinnedIds = startedProcessIds;
@@ -357,7 +377,9 @@ export function createGameProcessMonitor(
           missing = 0;
           firstMissingAt = undefined;
           const hasWindow = options.exitOnWindowClose
-            ? await options.getWindowState?.()
+            ? await options.getWindowState?.(
+                resumedAfterSuspension ? { forceProbe: true } : undefined
+              )
             : undefined;
           if (hasWindow === true) {
             sawApplicationWindow = true;
@@ -371,11 +393,14 @@ export function createGameProcessMonitor(
               now() - (firstMissingWindowAt ?? now())
             );
             if (
-              missingWindow >= missingWindowSamples &&
-              missingFor >= missingWindowGraceMs
+              resumedAfterSuspension ||
+              (missingWindow >= missingWindowSamples &&
+                missingFor >= missingWindowGraceMs)
             ) {
               await writeLog(
-                `Game application window closed while process remains: ${target}`
+                resumedAfterSuspension
+                  ? `Game application window closed while monitoring was suspended: ${target}`
+                  : `Game application window closed while process remains: ${target}`
               );
               await options.onWindowClosed?.();
               firstMissingAt = firstMissingWindowAt;
@@ -397,6 +422,7 @@ export function createGameProcessMonitor(
         // that the game process has disappeared.
         if (unavailable >= 3) return "unknown" as const;
       }
+      lastPollAt = now();
       if (missing < missingSamples) await sleep(pollIntervalMs);
     }
     const runningDurationMs =

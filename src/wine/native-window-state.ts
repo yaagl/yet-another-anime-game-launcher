@@ -150,10 +150,44 @@ function windowSnapshotFingerprint(
   });
 }
 
-export function createNativeGameWindowState(executable: string) {
+export const WINDOW_PROBE_RETRY_BASE_MS = 5_000;
+export const WINDOW_PROBE_RETRY_MAX_MS = 30_000;
+
+/**
+ * A single probe timeout must not disable window tracking for the whole game
+ * session. Retry with exponential backoff so a busy machine recovers instead
+ * of silently falling back to process-only monitoring until the next launch.
+ */
+export function probeRetryDelayMs(
+  failures: number,
+  baseMs = WINDOW_PROBE_RETRY_BASE_MS,
+  maxMs = WINDOW_PROBE_RETRY_MAX_MS
+) {
+  const exponent = Math.min(Math.max(0, failures - 1), 16);
+  return Math.min(maxMs, baseMs * 2 ** exponent);
+}
+
+export type WindowStateQuery = {
+  /** Bypass the failure backoff, e.g. right after monitoring was suspended. */
+  forceProbe?: boolean;
+};
+
+export function createNativeGameWindowState(
+  executable: string,
+  {
+    now = () => Date.now(),
+    retryBaseMs = WINDOW_PROBE_RETRY_BASE_MS,
+    retryMaxMs = WINDOW_PROBE_RETRY_MAX_MS,
+  }: {
+    now?: () => number;
+    retryBaseMs?: number;
+    retryMaxMs?: number;
+  } = {}
+) {
   const target = executableName(executable);
   let probePath: Promise<string> | undefined;
-  let probeUnavailable = false;
+  let probeFailures = 0;
+  let probeRetryAt = 0;
   let previousSnapshot: string | undefined;
   const applicationWindowTracker = createApplicationWindowTracker();
 
@@ -177,7 +211,9 @@ export function createNativeGameWindowState(executable: string) {
     );
   }
 
-  return async (): Promise<boolean | undefined> => {
+  return async ({ forceProbe = false }: WindowStateQuery = {}): Promise<
+    boolean | undefined
+  > => {
     let nativePids: string[];
     try {
       const processTable = await exec2(
@@ -195,7 +231,7 @@ export function createNativeGameWindowState(executable: string) {
       return undefined;
     }
 
-    if (probeUnavailable) return undefined;
+    if (!forceProbe && now() < probeRetryAt) return undefined;
     try {
       probePath ??= resolveSidecarPath("window-probe/window-probe");
       const result = await exec2(
@@ -208,6 +244,8 @@ export function createNativeGameWindowState(executable: string) {
       const windows = parseWindowProbeOutput(result.stdOut);
       const { hasApplicationWindow, trackedWindowIds } =
         applicationWindowTracker.update(windows);
+      probeFailures = 0;
+      probeRetryAt = 0;
       await writeSnapshot(
         nativePids,
         windows,
@@ -217,9 +255,19 @@ export function createNativeGameWindowState(executable: string) {
       return hasApplicationWindow;
     } catch (error) {
       // The probe is an optional enhancement. Process-only monitoring remains
-      // authoritative when the helper is unavailable or window lookup fails.
-      probeUnavailable = true;
-      await log(`Native game window probe unavailable: ${String(error)}`);
+      // authoritative when the helper is unavailable or window lookup fails,
+      // but a transient timeout must not end window tracking for this session.
+      probeFailures++;
+      const retryDelay = probeRetryDelayMs(
+        probeFailures,
+        retryBaseMs,
+        retryMaxMs
+      );
+      probeRetryAt = now() + retryDelay;
+      await log(
+        `Native game window probe failed (attempt ${probeFailures}), ` +
+          `retrying in ${Math.round(retryDelay / 1_000)}s: ${String(error)}`
+      );
       return undefined;
     }
   };
