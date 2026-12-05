@@ -310,7 +310,9 @@ export function checkAndDownloadJadeite(
 ): TaskProgram {
   const architecture = getJadeiteArchitecture(wine);
   const directory = jadeiteDirectory(wine);
-  const archive = `${directory}/archive.zip`;
+  // aria2 is spawned with `-d /`, so a relative destination makes it create
+  // the directory at the filesystem root and fail with code 18.
+  const archive = resolve(`${directory}/archive.zip`);
   const build = jadeiteBuild(architecture);
   return installRuntimeArchive(
     archive,
