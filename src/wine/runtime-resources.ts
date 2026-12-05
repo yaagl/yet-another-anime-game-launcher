@@ -43,10 +43,18 @@ const JADEITE_X86_64_BUILD: JadeiteBuild = {
   version: CURRENT_JADEITE_VERSION,
   url: `https://codeberg.org/mkrsym1/jadeite/releases/download/v${CURRENT_JADEITE_VERSION}/v${CURRENT_JADEITE_VERSION}.zip`,
 };
-const CURRENT_DXMT_VERSION = "654f547";
-const DXMT_BUILD = "654f547ffab4e0c395ee368aad52bb4586b04576";
+const CURRENT_DXMT_VERSION = "0060b56";
+const DXMT_BUILD = "0060b56d03e841f345dd6c261342b43a8cf8ad4a";
 const DXMT_CHECKSUM =
-  "sha-256=fbc0721fb72ebafd2bad0dbdd3d13a52056fd10c4a9a699cee2689363823255b";
+  "sha-256=40eaeb0c2e0f26aadd51cde0724e0bb7b590c05a6835509859464bc79438a5c0";
+/**
+ * The ARM64 pair in this archive is rebuilt from DXMT 0060b56, which contains
+ * the #265 fix (initialize ArgumentEncodingContext members in declaration
+ * order). The x86_64/i386 pair is kept at 654f547 so only Apple silicon Wine
+ * picks up the new runtime. The asset is mirrored on efwfds/yaagl-dxmt until
+ * the same tag is published to yaagl/anime-game-wine.
+ */
+const DXMT_RELEASE_REPOSITORY = "efwfds/yaagl-dxmt";
 const CURRENT_RESHADE_VERSION = "5.8.0";
 
 export type DXMTArchitecture = "aarch64" | "x86_64";
@@ -454,7 +462,7 @@ async function* installDXMT(
     await mkdirp(payload);
     yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
     for await (const progress of aria2.doStreamingDownload({
-      uri: `https://github.com/yaagl/anime-game-wine/releases/download/dxmt-${CURRENT_DXMT_VERSION}/${archiveName}`,
+      uri: `https://github.com/${DXMT_RELEASE_REPOSITORY}/releases/download/dxmt-${CURRENT_DXMT_VERSION}/${archiveName}`,
       absDst: archive,
       checksum: DXMT_CHECKSUM,
       runtimeName: archiveName,
