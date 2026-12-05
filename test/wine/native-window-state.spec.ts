@@ -3,6 +3,7 @@ import {
   createApplicationWindowTracker,
   parseNativeWineProcesses,
   parseWindowProbeOutput,
+  probeRetryDelayMs,
   type NativeWineWindow,
 } from "@wine/native-window-state";
 
@@ -110,5 +111,14 @@ describe("native Wine window state", () => {
       tracker.update([window({ layer: 26, onScreen: true })])
         .hasApplicationWindow
     ).toBe(true);
+  });
+
+  it("backs off probe retries instead of disabling window tracking", () => {
+    expect(probeRetryDelayMs(1)).toBe(5_000);
+    expect(probeRetryDelayMs(2)).toBe(10_000);
+    expect(probeRetryDelayMs(3)).toBe(20_000);
+    expect(probeRetryDelayMs(4)).toBe(30_000);
+    expect(probeRetryDelayMs(12)).toBe(30_000);
+    expect(probeRetryDelayMs(2, 1_000, 8_000)).toBe(2_000);
   });
 });
