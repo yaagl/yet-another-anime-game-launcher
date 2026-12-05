@@ -18,7 +18,9 @@ vi.mock("@platform/neutralino", () => ({
   writeFile: vi.fn(),
 }));
 vi.mock("@logging/logger", () => ({ warn: vi.fn() }));
-vi.mock("@platform/neutralino/path", () => ({ resolve: (p: string) => p }));
+vi.mock("@platform/neutralino/path", () => ({
+  resolve: vi.fn((p: string) => p),
+}));
 import { exec, forceMove, rmrf_dangerously } from "@runtime";
 import { warn } from "@logging/logger";
 import {
@@ -28,6 +30,7 @@ import {
   writeFile,
 } from "@platform/neutralino";
 import { getKeyOrDefault, setKey } from "@runtime/storage";
+import { resolve } from "@platform/neutralino/path";
 import {
   checkAndDownloadDXMT,
   checkAndDownloadDXVK,
@@ -165,6 +168,21 @@ describe("Wine runtime resource installation", () => {
     expect(vi.mocked(setKey).mock.invocationCallOrder[0]).toBeLessThan(
       Math.max(...removalOrders)
     );
+  });
+  it("resolves the Jadeite installer under the launcher data directory", async () => {
+    vi.mocked(resolve).mockImplementation((p: string) =>
+      p.startsWith("./") ? `/data/${p.slice(2)}` : p
+    );
+    try {
+      await collect(checkAndDownloadJadeite(aria2));
+      expect(download).toHaveBeenCalledWith(
+        expect.objectContaining({
+          absDst: "/data/jadeite/x86_64/archive.zip",
+        })
+      );
+    } finally {
+      vi.mocked(resolve).mockImplementation((p: string) => p);
+    }
   });
   it("discards a Jadeite ZIP that cannot be extracted without saving the version", async () => {
     vi.mocked(exec).mockRejectedValueOnce(new Error("cannot unpack"));
