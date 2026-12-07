@@ -61,6 +61,22 @@ describe("recommended Wine by host architecture and macOS version", () => {
     expect(distro.id).toBe(RECOMMENDED_WINE_DISTRO_ID);
   });
 
+  it("keeps the Crossover build when the macOS version cannot be parsed", async () => {
+    const distro = await initRecommendedWineDistro(async () => ({
+      architecture: "arm64",
+      macOSVersion: "not-a-version",
+    }));
+    expect(distro.id).toBe(RECOMMENDED_WINE_DISTRO_ID);
+  });
+
+  it("uses the arm64 build at the exact minimum macOS version", async () => {
+    const distro = await initRecommendedWineDistro(async () => ({
+      architecture: "arm64",
+      macOSVersion: "26.4.0",
+    }));
+    expect(distro.id).toBe(ARM64_RECOMMENDED_WINE_DISTRO_ID);
+  });
+
   it("keeps the Crossover build on Intel Macs", async () => {
     const distro = await initRecommendedWineDistro(async () => ({
       architecture: "x64",
@@ -72,6 +88,11 @@ describe("recommended Wine by host architecture and macOS version", () => {
 
   it("falls back to Crossover when nothing can be detected", async () => {
     const distro = await initRecommendedWineDistro(async () => ({}));
+    expect(distro.id).toBe(RECOMMENDED_WINE_DISTRO_ID);
+  });
+
+  it("falls back to Crossover when the default detection is unavailable", async () => {
+    const distro = await initRecommendedWineDistro();
     expect(distro.id).toBe(RECOMMENDED_WINE_DISTRO_ID);
   });
 

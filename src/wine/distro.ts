@@ -125,8 +125,7 @@ function meetsMinimumMacOS(
   host: WineHostCriteria,
   distribution: WineDistribution
 ): boolean {
-  const minimum = distribution.attributes.minimumMacOSVersion;
-  if (!minimum) return true;
+  const minimum = distribution.attributes.minimumMacOSVersion ?? "0.0.0";
   if (!host.macOSVersion) return false;
   const version = coerce(host.macOSVersion);
   if (!version) return false;
