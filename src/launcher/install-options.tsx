@@ -22,7 +22,7 @@ import {
 } from "solid-js";
 import type { SophonGame } from "../sophon/game";
 import type { InstallSelection } from "../sophon/install-options";
-import { humanFileSize } from "../utils/helper";
+import { errorMessage, humanFileSize } from "../utils/helper";
 
 export function InstallOptions(props: {
   game: SophonGame;
@@ -46,7 +46,7 @@ export function InstallOptions(props: {
   const catalog = () => (options.error ? undefined : options());
   const error = () =>
     directoryError() ||
-    (options.error ? String(options.error) : props.game.error());
+    (options.error ? errorMessage(options.error) : props.game.error());
   const busy = () =>
     options.loading ||
     props.game.loading() ||
@@ -90,7 +90,7 @@ export function InstallOptions(props: {
         setSelectedVoices([]);
       }
     } catch (error) {
-      setDirectoryError(String(error));
+      setDirectoryError(errorMessage(error));
     } finally {
       setChoosingDirectory(false);
     }

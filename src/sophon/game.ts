@@ -12,6 +12,7 @@ import { CommonUpdateProgram } from "@common-update-ui";
 import { Server } from "@constants";
 import { Locale } from "@locale";
 import {
+  errorMessage,
   fileOrDirExists,
   getKeyOrDefault,
   mkdirp,
@@ -96,7 +97,7 @@ export async function createSophonGame(server: Server, locale: Locale) {
       const client = await getSophonClient(downloader.settings().debugLogging);
       setAction(await client.nextAction(parameters()));
     } catch (error) {
-      setError(String(error));
+      setError(errorMessage(error));
     } finally {
       setLoading(false);
     }

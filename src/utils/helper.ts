@@ -1,3 +1,14 @@
+export function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object") {
+    if ("message" in error && typeof error.message === "string")
+      return error.message;
+    // Neutralino and JSON-RPC can reject with plain objects instead of Errors.
+    return JSON.stringify(error);
+  }
+  return String(error);
+}
+
 export async function waitImageReady(url: string) {
   return new Promise((res, rej) => {
     const image = new Image();
