@@ -165,6 +165,7 @@ describe("Wine distribution discovery and activation", () => {
       /\/winemetal\.(dll|so)$/.test(path)
     );
     vi.mocked(exec).mockImplementation(async command => ({
+      pid: 0,
       stdOut: command[0] === "/usr/bin/lipo" ? "x86_64\n" : "",
       stdErr: "",
       exitCode: 0,

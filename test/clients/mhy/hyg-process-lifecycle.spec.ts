@@ -6,7 +6,10 @@ import type { Locale } from "@locale";
 import type { Storage } from "@runtime/storage";
 import type { TaskProgram } from "@tasks/task-program";
 import type { Wine } from "@wine";
-import type { GameProcessMonitor } from "@wine/game-process-monitor";
+import type {
+  GameProcessMonitor,
+  GameProcessMonitorState,
+} from "@wine/game-process-monitor";
 import { createLogFileTail } from "@logging/game-log-tail";
 import { removeFileIfExists, writeFile } from "@platform/neutralino";
 import { patchRevertProgram } from "@src/clients/mhy/patch";
@@ -140,7 +143,7 @@ describe("HYG launch lifecycle", () => {
 
   it("reports a graphics failure without waiting for the startup deadline", async () => {
     const { program, monitor, rawWine } = launch("d3dmetal");
-    monitor.waitForStart.mockImplementation(() => pending());
+    monitor.waitForStart.mockImplementation(pending<GameProcessMonitorState>);
     vi.mocked(createLogFileTail).mockImplementationOnce(({ onLine }) => {
       queueMicrotask(() => onLine("Failed to initialize graphics.\r"));
       return vi.fn();
@@ -162,7 +165,10 @@ describe("HYG launch lifecycle", () => {
       stdErr: "",
     });
     monitor.waitForStart.mockImplementation(
-      () => new Promise(resolve => setTimeout(() => resolve("started"), 0))
+      () =>
+        new Promise<GameProcessMonitorState>(resolve =>
+          setTimeout(() => resolve("started"), 0)
+        )
     );
 
     await expect(states(program)).resolves.toEqual([
@@ -173,7 +179,7 @@ describe("HYG launch lifecycle", () => {
 
   it("reports a Wine wrapper error before the startup monitor completes", async () => {
     const { program, monitor, rawWine } = launch("d3dmetal");
-    monitor.waitForStart.mockImplementation(() => pending());
+    monitor.waitForStart.mockImplementation(pending<GameProcessMonitorState>);
     rawWine.exec2.mockRejectedValue(new Error("Wine exited with status 1"));
 
     await expect(states(program)).rejects.toThrow(
