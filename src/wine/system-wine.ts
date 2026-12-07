@@ -66,8 +66,17 @@ export async function findConfiguredWine(
   try {
     const executable = await resolveWineExecutable(binary);
     const root = dirname(dirname(executable));
-    await stats(join(root, "bin", "wineserver"));
-    return { binary: executable, root };
+    try {
+      await stats(join(root, "bin", "wineserver"));
+      return { binary: executable, root };
+    } catch {
+      // Some distributions symlink bin/wine into a nested Wine app bundle
+      // but keep wineserver at the original distribution root.
+      const selectedRoot = dirname(dirname(binary));
+      if (selectedRoot === root) return undefined;
+      await stats(join(selectedRoot, "bin", "wineserver"));
+      return { binary: executable, root: selectedRoot };
+    }
   } catch {
     return undefined;
   }

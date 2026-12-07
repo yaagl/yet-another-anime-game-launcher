@@ -43,7 +43,7 @@ import {
 import { recordSophonActivity, type SophonActivity } from "./sophon-activity";
 
 export type SophonRegion = "os" | "cn" | "bb";
-export type SophonGameType = "hk4e" | "hkrpg" | "nap";
+export type SophonGameType = "hk4e" | "hkrpg" | "nap" | "hyg";
 
 const gameID = (game: string, region: SophonRegion) =>
   region === "bb" && game === "hk4e"
@@ -507,6 +507,16 @@ export class SophonClient {
       return { ...options, resume };
     }
     return options;
+  }
+
+  async detectInstalledVersion(game: SophonGameType, directory: string) {
+    const region = this.region;
+    const result = await this.remoteRPC<{ version?: string }>("game.version", {
+      game: gameID(game, region),
+      region,
+      directory,
+    });
+    return result.version;
   }
 
   async getLatestOnlineGameInfo(

@@ -102,11 +102,15 @@ export default async function ({
   config,
   gameInstallDir,
   storage = globalStorage,
+  migrateLegacy = true,
+  allowImmediateRestore = true,
 }: {
   locale: Locale;
   config: Partial<Config>;
   gameInstallDir?: () => string;
   storage?: Storage;
+  migrateLegacy?: boolean;
+  allowImmediateRestore?: boolean;
 }) {
   const { getKey, setKey } = storage;
   let stored: StoredRuntimeReplacements = { enabled: false, entries: [] };
@@ -121,36 +125,29 @@ export default async function ({
       };
     }
   } catch {
-    let legacyPath = "";
-    let legacyToggle = false;
-    try {
-      legacyPath = await getKey(LEGACY_PATH_KEY);
-    } catch {
-      legacyPath = "";
-    }
-    try {
-      legacyToggle = (await getKey(LEGACY_TOGGLE_KEY)) == "true";
-    } catch {
-      legacyToggle = false;
-    }
-    if (legacyPath) {
+    if (migrateLegacy) {
+      const legacyPath = await getKey(LEGACY_PATH_KEY).catch(() => "");
+      const legacyToggle =
+        (await getKey(LEGACY_TOGGLE_KEY).catch(() => "")) === "true";
       stored = {
         enabled: legacyToggle,
-        entries: [
-          {
-            enabled: legacyToggle,
-            targetRelativePath: "mhypbase.dll",
-            replacementPath: legacyPath,
-          },
-        ],
+        entries: legacyPath
+          ? [
+              {
+                enabled: legacyToggle,
+                targetRelativePath: "mhypbase.dll",
+                replacementPath: legacyPath,
+              },
+            ]
+          : [],
       };
-    } else {
-      stored = { enabled: legacyToggle, entries: [] };
     }
   }
 
-  config.mhypBaseReplacementPath = stored.entries[0]?.replacementPath ?? "";
-  config.workaround4 = stored.enabled;
+  if (migrateLegacy) {
+    config.mhypBaseReplacementPath = stored.entries[0]?.replacementPath ?? "";
+    config.workaround4 = stored.enabled;
+  }
   config.runtimeReplacementsEnabled = stored.enabled;
   config.runtimeReplacements = stored.entries.map(entry => ({ ...entry }));
 
@@ -163,8 +160,6 @@ export default async function ({
   async function onSave(apply: boolean) {
     assertValueDefined(config.runtimeReplacementsEnabled);
     assertValueDefined(config.runtimeReplacements);
-    assertValueDefined(config.mhypBaseReplacementPath);
-    assertValueDefined(config.workaround4);
     const nextEnabled = enabled();
     const nextEntries = entries();
     if (!apply) {
@@ -174,12 +169,14 @@ export default async function ({
     }
     config.runtimeReplacementsEnabled = nextEnabled;
     config.runtimeReplacements = nextEntries.map(entry => ({ ...entry }));
-    config.mhypBaseReplacementPath =
-      nextEntries.find(entry => entry.enabled)?.replacementPath ??
-      nextEntries[0]?.replacementPath ??
-      "";
-    config.workaround4 =
-      nextEnabled && nextEntries.some(entry => entry.enabled);
+    if (migrateLegacy) {
+      config.mhypBaseReplacementPath =
+        nextEntries.find(entry => entry.enabled)?.replacementPath ??
+        nextEntries[0]?.replacementPath ??
+        "";
+      config.workaround4 =
+        nextEnabled && nextEntries.some(entry => entry.enabled);
+    }
     saveQueue = saveQueue
       .then(async () => {
         await setKey(
@@ -487,9 +484,11 @@ export default async function ({
               >
                 {locale.get("SETTING_RUNTIME_REPLACEMENT_ADD_ROW")}
               </Button>
-              <Button size="sm" variant="ghost" onClick={restoreAll}>
-                {locale.get("SETTING_RUNTIME_REPLACEMENT_RESTORE_ALL")}
-              </Button>
+              <Show when={allowImmediateRestore}>
+                <Button size="sm" variant="ghost" onClick={restoreAll}>
+                  {locale.get("SETTING_RUNTIME_REPLACEMENT_RESTORE_ALL")}
+                </Button>
+              </Show>
             </HStack>
           </Show>
         </SettingSwitch>

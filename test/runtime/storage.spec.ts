@@ -157,4 +157,27 @@ describe("instance storage", () => {
       "hk4e"
     );
   });
+
+  it("isolates explicitly scoped settings while retaining the legacy scope", async () => {
+    const key = "config_reshade";
+    await createStorage("all-hyg-cn", [key]).setKey(key, "true");
+    await createStorage("all-hyg-os", [key]).setKey(key, "false");
+    await createStorage("other-game").setKey(key, "false");
+
+    expect(writeFile).toHaveBeenNthCalledWith(
+      1,
+      ".storage/all-hyg-cn_config_reshade.neustorage",
+      "true"
+    );
+    expect(writeFile).toHaveBeenNthCalledWith(
+      2,
+      ".storage/all-hyg-os_config_reshade.neustorage",
+      "false"
+    );
+    expect(writeFile).toHaveBeenNthCalledWith(
+      3,
+      ".storage/config_reshade.neustorage",
+      "false"
+    );
+  });
 });

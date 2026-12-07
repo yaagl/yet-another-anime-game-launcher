@@ -2,12 +2,21 @@ import AponiaIcon from "../../assets/Aponia.cr.webp";
 import NahidaIcon from "../../assets/Nahida.cr.png";
 import { GAME_ICON_URLS, GAME_ICON_URLS_CN } from "./game-assets";
 import type { LocaleTextKey } from "@locale";
+import { HYG_NAMESPACED_STORAGE_KEYS } from "../../clients/mhy/hyg";
+import {
+  HYG_CN_ICON,
+  HYG_CN_LIBRARY_TITLE,
+  HYG_OS_ICON,
+  HYG_OS_LIBRARY_TITLE,
+} from "../../clients/secret";
 
 export type SingleGameChannelMeta = {
   id: string;
   title: string;
   serverLabel: LocaleTextKey;
   fallbackIcon: string;
+  namespace?: string;
+  additionalNamespacedKeys?: readonly string[];
 };
 
 export const SINGLE_GAME_CHANNEL_META: Record<string, SingleGameChannelMeta> = {
@@ -52,6 +61,22 @@ export const SINGLE_GAME_CHANNEL_META: Record<string, SingleGameChannelMeta> = {
     title: atob("WmVubGVzcyBab25lIFplcm8="),
     serverLabel: "SERVER_LABEL_GLOBAL",
     fallbackIcon: GAME_ICON_URLS["zzz"],
+  },
+  hygcn: {
+    id: "hygcn",
+    title: HYG_CN_LIBRARY_TITLE,
+    serverLabel: "SERVER_LABEL_CN",
+    fallbackIcon: HYG_CN_ICON,
+    namespace: "hygcn",
+    additionalNamespacedKeys: HYG_NAMESPACED_STORAGE_KEYS,
+  },
+  hygos: {
+    id: "hygos",
+    title: HYG_OS_LIBRARY_TITLE,
+    serverLabel: "SERVER_LABEL_GLOBAL",
+    fallbackIcon: HYG_OS_ICON,
+    namespace: "hygos",
+    additionalNamespacedKeys: HYG_NAMESPACED_STORAGE_KEYS,
   },
   bh3glb: {
     id: "bh3glb",

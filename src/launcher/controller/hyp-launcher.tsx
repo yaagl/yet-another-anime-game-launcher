@@ -10,7 +10,11 @@ import {
 } from "../../modals/sophon-install-modal";
 import type { SophonInstallSelection } from "../../integrations/sophon-install-options";
 import { resolvePredownloadVisibility } from "../model/predownload-visibility";
-import { createGlobalSettings, GLOBAL_SETTINGS_TAB } from "@settings";
+import {
+  createGlobalSettings,
+  GAME_SETTINGS_WINE_TAB,
+  GLOBAL_SETTINGS_TAB,
+} from "@settings";
 import { createConfigStore } from "@config";
 import {
   applyRecommendedGameSettings,
@@ -132,6 +136,7 @@ import {
   formatGameTaskTitle,
   gameDownloadTaskMetadata,
   gameProgram,
+  gameRegionCode,
 } from "./hyp-controller";
 import {
   needsWinePrefixInitialization,
@@ -761,6 +766,8 @@ export async function createHypLauncher({
       );
     const [nativeSettingsGame, setNativeSettingsGame] = createSignal<HypGame>();
     const [nativeSettingsOpen, setNativeSettingsOpen] = createSignal(false);
+    const [nativeSettingsInitialTab, setNativeSettingsInitialTab] =
+      createSignal(0);
     let nativeSettingsCloseTimer: ReturnType<typeof setTimeout> | undefined;
     onCleanup(() => {
       if (nativeSettingsCloseTimer) clearTimeout(nativeSettingsCloseTimer);
@@ -801,19 +808,17 @@ export async function createHypLauncher({
       createSignal<GlobalModalRoute | null>(null);
     const [globalSettingsInitialTab, setGlobalSettingsInitialTab] =
       createSignal(0);
-    const [missingWineGame, setMissingWineGame] = createSignal<HypGame>();
+    const [wineLaunchIssue, setWineLaunchIssue] = createSignal<{
+      game: HypGame;
+      requiredBackends?: string;
+    }>();
     const [missingGameExecutableGame, setMissingGameExecutableGame] =
       createSignal<HypGame>();
     const [winePrefixNeedsInit, setWinePrefixNeedsInit] =
       createSignal<HypGame>();
     const aboutChannelCode = () => {
-      const game = selectedGame();
-      if (game.namespace?.startsWith("hpcn")) return "CN";
-      if (game.namespace) return "OS";
-      const id = game.id.toLowerCase();
-      if (id.endsWith("cn")) return "CN";
-      if (id.includes("universal")) return "Uni";
-      return "OS";
+      const region = gameRegionCode(selectedGame(), locale);
+      return region === "UNI" ? "Uni" : region || "OS";
     };
     const [updatePromptGame, setUpdatePromptGame] = createSignal<HypGame>();
     const [videoLoaded, setVideoLoaded] = createSignal(false);
@@ -1992,8 +1997,20 @@ export async function createHypLauncher({
         setMissingGameExecutableGame(game);
         return;
       }
-      if (!(await isSelectedWineAvailable(game))) {
-        setMissingWineGame(game);
+      const distro = await getSelectedInstalledWine(game);
+      if (!distro) {
+        setWineLaunchIssue({ game });
+        return;
+      }
+      const required = game.client.supportedWineRenderBackends;
+      const backend = distro.attributes.renderBackend;
+      if (required && (!backend || !required.includes(backend))) {
+        setWineLaunchIssue({
+          game,
+          requiredBackends: required
+            .map(value => (value === "dxmt" ? "DXMT" : "D3DMetal"))
+            .join(" / "),
+        });
         return;
       }
       // A separate prefix can disappear under us: the game's own reset
@@ -2043,22 +2060,15 @@ export async function createHypLauncher({
       }
     }
 
-    async function isSelectedWineAvailable(game: HypGame) {
-      const selectedTag = game.wineTag?.();
-      const distroId =
-        !selectedTag ||
-        selectedTag === SHARED_WINE_TAG ||
-        selectedTag === AUTO_WINE_TAG
-          ? activeWineDistroId()
-          : selectedTag;
+    async function getSelectedInstalledWine(game: HypGame) {
+      const distroId = effectiveWineDistroId(game);
       try {
         const distros = await getWineDistributions();
-        return (
-          distros.some(distro => distro.id === distroId) &&
-          (await isWineDistroInstalled(distroId))
-        );
+        const selected = distros.find(distro => distro.id === distroId);
+        if (selected && (await isWineDistroInstalled(distroId)))
+          return selected;
       } catch {
-        return false;
+        // The launch dialog also handles an unavailable distribution list.
       }
     }
 
@@ -2197,7 +2207,7 @@ export async function createHypLauncher({
       setPredownloadSizeByGame(previous => ({ ...previous, [game.id]: 0 }));
     }
 
-    async function openNativeSettings(game: HypGame) {
+    async function openNativeSettings(game: HypGame, initialTab = 0) {
       if (nativeSettingsCloseTimer) {
         clearTimeout(nativeSettingsCloseTimer);
         nativeSettingsCloseTimer = undefined;
@@ -2205,6 +2215,7 @@ export async function createHypLauncher({
       }
       batch(() => {
         restoreNativeSettingsNamespace = undefined;
+        setNativeSettingsInitialTab(initialTab);
         setNativeSettingsOpen(true);
         setNativeSettingsGame(game);
       });
@@ -2868,6 +2879,7 @@ export async function createHypLauncher({
             return (
               <UI
                 opened={nativeSettingsOpen()}
+                initialTab={nativeSettingsInitialTab()}
                 onOpenLogs={openLogs}
                 actionDisabled={actionDisabled}
                 onApplyRecommendedLaunchSettings={
@@ -3067,21 +3079,30 @@ export async function createHypLauncher({
         />
 
         <LaunchErrorModal
-          opened={missingWineGame() != undefined}
+          opened={wineLaunchIssue() !== undefined}
           title={
-            locale.currentLanguage.startsWith("zh")
+            wineLaunchIssue()?.requiredBackends
+              ? locale.currentLanguage.startsWith("zh")
+                ? "Wine 图形后端不兼容"
+                : "Incompatible Wine graphics backend"
+              : locale.currentLanguage.startsWith("zh")
               ? "Wine 不可用"
               : "Wine unavailable"
           }
-          message={
-            locale.currentLanguage.startsWith("zh")
-              ? `“${
-                  missingWineGame()?.title ?? "该游戏"
-                }”选择的 Wine 已不存在或无法使用。请在 Wine 设置中下载、添加或重新选择 Wine 版本后再启动。`
-              : `The Wine selected for ${
-                  missingWineGame()?.title ?? "this game"
-                } is missing or unavailable. Download, add, or select a Wine version in Wine Settings before launching again.`
-          }
+          message={(() => {
+            const issue = wineLaunchIssue();
+            if (!issue) return "";
+            const title = issue.game.title;
+            const zh = locale.currentLanguage.startsWith("zh");
+            if (issue.requiredBackends) {
+              return zh
+                ? `“${title}”需要支持 ${issue.requiredBackends} 的 Wine。请在 Wine 设置中选择兼容版本后再启动。`
+                : `${title} requires a Wine version with ${issue.requiredBackends} support. Select a compatible version in Wine Settings.`;
+            }
+            return zh
+              ? `“${title}”选择的 Wine 已不存在或无法使用。请在 Wine 设置中下载、添加或重新选择 Wine 版本后再启动。`
+              : `The Wine selected for ${title} is missing or unavailable. Download, add, or select a Wine version in Wine Settings before launching again.`;
+          })()}
           cancelLabel={locale.get("SETTING_CANCEL")}
           settingsLabel={
             locale.currentLanguage.startsWith("zh")
@@ -3093,14 +3114,14 @@ export async function createHypLauncher({
               ? "打开游戏 Wine 设置"
               : "Open Game Wine Settings"
           }
-          onCancel={() => setMissingWineGame()}
+          onCancel={() => setWineLaunchIssue()}
           onOpenAlternateSettings={() => {
-            const game = missingWineGame();
-            setMissingWineGame();
-            if (game) void openNativeSettings(game);
+            const game = wineLaunchIssue()?.game;
+            setWineLaunchIssue();
+            if (game) void openNativeSettings(game, GAME_SETTINGS_WINE_TAB);
           }}
           onOpenSettings={() => {
-            setMissingWineGame();
+            setWineLaunchIssue();
             closeNativeSettings();
             setGlobalSettingsInitialTab(GLOBAL_SETTINGS_TAB.wine);
             setGlobalModalRoute("settings");

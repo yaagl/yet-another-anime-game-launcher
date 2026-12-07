@@ -6,14 +6,33 @@ import {
   NAP_OS_LIBRARY_TITLE,
   NAP_OS_USER_DATA_PATH,
   BH3_OS_LIBRARY_TITLE,
+  HYG_OS_ICON,
+  HYG_OS_LIBRARY_TITLE,
+  HYG_OS_USER_DATA_PATH,
 } from "../../clients/secret";
 import { createClient as createHk4eOsClient } from "../../clients/hk4eos";
 import { createClient as createHsrOsClient } from "../../clients/hkrpgos";
 import { createClient as createZzzOsClient } from "../../clients/napos";
 import { createClient as createBh3GlbClient } from "../../clients/bh3glb";
+import { createClient as createHygOsClient } from "../../clients/hygos";
+import { HYG_NAMESPACED_STORAGE_KEYS } from "../../clients/mhy/hyg";
 import { GAME_BANNER_URLS, GAME_ICON_URLS } from "./game-assets";
 import { getWineUserData } from "../../clients/game-data-paths";
 import type { MultiGameGameSpec } from "./multi-game-spec";
+
+export const HYG_OS_GAME_SPEC: MultiGameGameSpec = {
+  id: "hyg",
+  clientId: "hygos",
+  namespace: "hphyg",
+  additionalNamespacedKeys: HYG_NAMESPACED_STORAGE_KEYS,
+  title: HYG_OS_LIBRARY_TITLE,
+  fallbackIcon: HYG_OS_ICON,
+  displayRegion: "OS",
+  displayBiz: "hyg_global",
+  serverLabel: "SERVER_LABEL_GLOBAL",
+  wineUserData: getWineUserData(HYG_OS_USER_DATA_PATH),
+  createClient: createHygOsClient,
+};
 
 export const MULTI_GAME_OS_GAME_SPECS: MultiGameGameSpec[] = [
   {
@@ -58,6 +77,7 @@ export const MULTI_GAME_OS_GAME_SPECS: MultiGameGameSpec[] = [
     serverLabel: "SERVER_LABEL_GLOBAL",
     createClient: createBh3GlbClient,
   },
+  HYG_OS_GAME_SPEC,
 ];
 
 export const DEFAULT_MULTI_GAME_OS_GAME_SPECS = MULTI_GAME_OS_GAME_SPECS;

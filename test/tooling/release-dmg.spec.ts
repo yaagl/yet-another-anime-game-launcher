@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -25,6 +26,8 @@ const apps = {
   bh3glb: `Yaaglm ${yaaglmConfig.bh3GlobalSuffix}`,
   napos: "Yaaglm ZZZ OS",
   napcn: "Yaaglm ZZZ",
+  hygos: "Yaaglm PP OS",
+  hygcn: "Yaaglm PP",
 };
 const config = '{"version":"previous"}\n';
 
@@ -95,12 +98,14 @@ esac
   }
 }
 
-function buildRelease(
+function releaseScript(
   directory: string,
   arch: string,
-  { rejectDmg = false, cnArm64AppOnly = false } = {}
+  { rejectDmg = false, cnArm64AppOnly = false, verifyAssets = false } = {}
 ) {
-  execFileSync("bash", ["scripts/build-release.sh"], {
+  const args = ["scripts/build-release.sh"];
+  if (verifyAssets) args.push("--verify-assets");
+  execFileSync("bash", args, {
     cwd: directory,
     env: {
       ...process.env,
@@ -117,7 +122,7 @@ it.each(["arm64", "x64", "universal"])(
   "packages %s installers alongside the existing updater archives",
   arch => {
     withReleaseFixture(directory => {
-      buildRelease(directory, arch);
+      releaseScript(directory, arch);
       const output = join(directory, "release-assets", arch);
       const expected = Object.values(apps).flatMap(app => {
         const name = app.replaceAll(" ", ".");
@@ -126,6 +131,7 @@ it.each(["arm64", "x64", "universal"])(
         return files;
       });
       expect(readdirSync(output).sort()).toEqual(expected.sort());
+      releaseScript(directory, arch, { verifyAssets: true });
       const workflow = readFileSync(
         new URL(".github/workflows/build-ontag.yaml", root),
         "utf8"
@@ -133,11 +139,16 @@ it.each(["arm64", "x64", "universal"])(
         "${{ steps.distribution.outputs.bh3_archive }}",
         apps.bh3glb.replaceAll(" ", ".")
       );
-      const linked = [...workflow.matchAll(/\/([\w.-]+\.dmg)\)/g)]
+      const linked = [...workflow.matchAll(/\/([\w.-]+\.(?:dmg|tar\.gz))\)/g)]
         .map(([, file]) => file)
-        .filter(file => file.endsWith(`-${arch}.dmg`));
+        .filter(
+          file =>
+            file.endsWith(`-${arch}.dmg`) ||
+            file.endsWith(`-${arch}.tar.gz`) ||
+            (arch === "universal" && file.endsWith(".app.tar.gz"))
+        );
       expect(linked.sort()).toEqual(
-        expected.filter(file => file.endsWith(".dmg"))
+        expected.filter(file => !file.endsWith("-universal.tar.gz"))
       );
       expect(readFileSync(join(output, `Yaaglm.CN-${arch}.dmg`), "utf8")).toBe(
         "1.2.3"
@@ -149,10 +160,25 @@ it.each(["arm64", "x64", "universal"])(
   }
 );
 
+it("rejects a misnamed HYG installer even when the asset count is correct", () => {
+  withReleaseFixture(directory => {
+    releaseScript(directory, "arm64");
+    const output = join(directory, "release-assets", "arm64");
+    renameSync(
+      join(output, "Yaaglm.PP.OS-arm64.dmg"),
+      join(output, "Yaaglm.PP.Global-arm64.dmg")
+    );
+    expect(() =>
+      releaseScript(directory, "arm64", { verifyAssets: true })
+    ).toThrow(/Missing or empty asset for hygos/);
+    expect(readdirSync(output)).toContain("Yaaglm.PP.Global-arm64.dmg");
+  });
+});
+
 it("withholds the installer and cleans staging when image verification fails", () => {
   withReleaseFixture(directory => {
     expect(() =>
-      buildRelease(directory, "arm64", { rejectDmg: true })
+      releaseScript(directory, "arm64", { rejectDmg: true })
     ).toThrow();
     expect(readdirSync(join(directory, "release-assets", "arm64"))).toEqual([]);
     expect(
@@ -163,7 +189,11 @@ it("withholds the installer and cleans staging when image verification fails", (
 
 it("packages the standard CN arm64 app as the only download", () => {
   withReleaseFixture(directory => {
-    buildRelease(directory, "arm64", { cnArm64AppOnly: true });
+    releaseScript(directory, "arm64", { cnArm64AppOnly: true });
+    releaseScript(directory, "arm64", {
+      cnArm64AppOnly: true,
+      verifyAssets: true,
+    });
     const output = join(directory, "release-assets", "arm64");
     const archive = "Yaaglm.CN.app-arm64.tar.gz";
     expect(readdirSync(output)).toEqual([archive]);

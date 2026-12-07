@@ -6,6 +6,7 @@ import { JSXElement } from "solid-js";
 import type { TaskProgram } from "@tasks/task-program";
 import { Config } from "./config";
 import { Locale } from "./locale";
+import type { WineDistributionAttributes } from "./wine/distro";
 import type {
   HoyoConnectGameBanner,
   HoyoConnectGamePost,
@@ -60,6 +61,8 @@ export interface ChannelClient {
 
   /** True when all launcher-managed runtime components (e.g. DXMT) are ready. */
   runtimeReady: () => boolean;
+  /** Required graphics backends when the client cannot use plain Wine. */
+  supportedWineRenderBackends?: readonly WineDistributionAttributes["renderBackend"][];
   /** Re-reads persisted runtime state and refreshes `runtimeReady`. */
   refreshRuntimeReady: () => Promise<void>;
   /** Installs any missing launcher-managed runtime components (e.g. DXMT). */
