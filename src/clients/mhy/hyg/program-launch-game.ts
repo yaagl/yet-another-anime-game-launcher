@@ -9,6 +9,10 @@ import { log } from "@logging/logger";
 import { removeFileIfExists, resolve, writeFile } from "@platform/neutralino";
 import { mkdirp } from "@runtime/macos-filesystem";
 import type { Storage } from "@runtime/storage";
+import {
+  blockPrivilegedHosts,
+  legacyBlockHosts,
+} from "@system/privileged-hosts";
 import { TaskFailedError, type TaskProgram } from "@tasks/task-program";
 import type { Wine } from "@wine";
 import { checkAndDownloadReshade } from "@wine/runtime-resources";
@@ -19,7 +23,14 @@ import {
   WEBVIEW_RENDER_METHOD_ABTEST_PREFIX,
   WEBVIEW_RENDER_METHOD_VALUE,
 } from "../../secret";
-import { patchProgram, patchRevertProgram } from "../patch";
+import { buildBlockHosts } from "../block-hosts";
+import {
+  applyRuntimeReplacements,
+  hasRuntimeReplacementJournal,
+  patchProgram,
+  patchRevertProgram,
+  revertRuntimeReplacements,
+} from "../patch";
 
 async function resetWebviewRenderer(wine: Wine, server: Server) {
   const key = getGameRegistryKey(server.id);
@@ -64,6 +75,22 @@ function resolutionArguments(config: Config) {
   ];
 }
 
+export async function restoreHygRuntimeFiles(
+  directory: string,
+  wine: Wine,
+  locale: Locale
+) {
+  if (!directory || !(await hasRuntimeReplacementJournal(directory))) return;
+  if (!(await wine.waitForWineServerExit({ timeoutMs: 5_000 }))) {
+    throw new TaskFailedError(
+      locale.currentLanguage.startsWith("zh")
+        ? "请关闭游戏后再试，启动器需要先还原运行时替换的文件。"
+        : "Close the game before retrying so the launcher can restore its original files."
+    );
+  }
+  await revertRuntimeReplacements(directory);
+}
+
 export async function* launchHygProgram({
   aria2,
   gameDir,
@@ -96,10 +123,13 @@ export async function* launchHygProgram({
   });
   if (await monitor.isRunning()) throw new GameAlreadyRunningError(executable);
   const args = resolutionArguments(config);
+  const blockHosts = config.blockNet ? buildBlockHosts(config, []) : [];
   const dxmt = backend === "dxmt";
+  const reshade = dxmt && config.reshade;
   yield ["setUndeterminedProgress"];
   yield ["setStateText", "GAME_STARTING"];
-  if (dxmt && config.reshade) {
+  await restoreHygRuntimeFiles(gameDir, wine, locale);
+  if (reshade) {
     yield* checkAndDownloadReshade(aria2, wine, gameDir);
   }
   await resetWebviewRenderer(wine, server);
@@ -115,7 +145,8 @@ export async function* launchHygProgram({
   const controller = new AbortController();
   let stopLogTail: (() => void) | undefined;
   let preparedDxmt = false;
-  let deferDxmtRecovery = false;
+  let replacedFiles = false;
+  let deferRuntimeRecovery = false;
 
   function launchError(reason: string) {
     return new TaskFailedError(
@@ -129,7 +160,7 @@ export async function* launchHygProgram({
     try {
       await wine.waitUntilServerOff(5_000);
     } catch (error) {
-      deferDxmtRecovery = true;
+      deferRuntimeRecovery = true;
       throw error;
     }
   }
@@ -162,10 +193,23 @@ export async function* launchHygProgram({
         "",
       ].join("\r\n")
     );
+    if (
+      config.runtimeReplacementsEnabled &&
+      config.runtimeReplacements?.some(entry => entry.enabled)
+    ) {
+      replacedFiles = await applyRuntimeReplacements(gameDir, config, {
+        reservedTargets: reshade ? ["dxgi.dll", "d3dcompiler_47.dll"] : [],
+      });
+    }
     if (dxmt) {
       preparedDxmt = true;
       await wine.setNVExtension();
       yield* patchProgram(gameDir, wine, server, config, undefined, storage);
+    }
+    if (blockHosts.length > 0) {
+      await blockPrivilegedHosts(blockHosts, config.blockNetDuration, () =>
+        legacyBlockHosts(blockHosts, config.blockNetDuration)
+      );
     }
     const graphicsFailed = new Promise<"graphics-failed">(signal => {
       stopLogTail = createLogFileTail({
@@ -249,7 +293,7 @@ export async function* launchHygProgram({
       );
     }
     if (start === "unknown") {
-      deferDxmtRecovery = !(await wine.waitForWineServerExit({
+      deferRuntimeRecovery = !(await wine.waitForWineServerExit({
         timeoutMs: 5_000,
       }));
       throw launchError(
@@ -274,10 +318,10 @@ export async function* launchHygProgram({
       await failLaunch(graphicsFailure);
     }
     if (exit === "unknown") {
-      deferDxmtRecovery = !(await wine.waitForWineServerExit({
+      deferRuntimeRecovery = !(await wine.waitForWineServerExit({
         timeoutMs: 5_000,
       }));
-      if (deferDxmtRecovery) {
+      if (deferRuntimeRecovery) {
         throw launchError(
           chinese
             ? "无法确认游戏是否已退出。请关闭游戏后重试。"
@@ -294,12 +338,18 @@ export async function* launchHygProgram({
     try {
       await removeFileIfExists(launchScript);
     } finally {
-      if (preparedDxmt && !deferDxmtRecovery) {
+      if (!deferRuntimeRecovery && (replacedFiles || preparedDxmt)) {
         yield ["setStateText", "REVERT_PATCHING"];
         try {
-          yield* patchRevertProgram(gameDir, wine, server, config, storage);
+          if (replacedFiles) await revertRuntimeReplacements(gameDir);
         } finally {
-          await wine.clearNVExtension();
+          if (preparedDxmt) {
+            try {
+              yield* patchRevertProgram(gameDir, wine, server, config, storage);
+            } finally {
+              await wine.clearNVExtension();
+            }
+          }
         }
       }
     }

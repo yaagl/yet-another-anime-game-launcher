@@ -1,7 +1,11 @@
+import { Divider } from "@hope-ui/solid";
 import { batch, createSignal } from "solid-js";
 import { createStore } from "solid-js/store";
 import { join, normalize } from "path-browserify";
-import type { ChannelClient } from "../../../channel-client";
+import type {
+  ChannelClient,
+  ChannelClientConfigUI,
+} from "../../../channel-client";
 import { fileOrDirExists, readFile } from "@platform/neutralino";
 import { createStorage } from "@runtime/storage";
 import type { Server } from "@constants";
@@ -33,14 +37,26 @@ import {
   getLatestLauncherContent,
   mapBackgroundsToUiContent,
 } from "../hyp-connect";
-import { patchRevertProgram } from "../patch";
+import {
+  hasRuntimeReplacementJournal,
+  patchRevertProgram,
+  revertRuntimeReplacements,
+} from "../patch";
 import { createSophonGame, sophonPredownloadVersion } from "../sophon-game";
+import createBlockNet from "../hk4e/config/block-net";
+import createRuntimeReplacement from "../hk4e/config/runtime-replacement";
 import createResolution from "../nap/config/resolution";
-import { launchHygProgram } from "./program-launch-game";
+import {
+  launchHygProgram,
+  restoreHygRuntimeFiles,
+} from "./program-launch-game";
 import { readHygInstallConfig } from "./install-config";
 import { TaskFailedError } from "@tasks/task-program";
 
-export const HYG_NAMESPACED_STORAGE_KEYS = ["config_reshade"];
+export const HYG_NAMESPACED_STORAGE_KEYS = [
+  "config_reshade",
+  "config_block_net_rules",
+];
 const activeInstallTargets = new Set<string>();
 
 function installTargetKey(directory: string) {
@@ -285,6 +301,7 @@ export async function createHygChannelClient(
       const release = reserveInstallTarget(directory);
       try {
         await checkInstallRegion(directory);
+        await restoreHygRuntimeFiles(directory, wine, locale);
         const onlineInfo = await requestOnlineInfo(directory);
         yield* sophon.install(
           directory,
@@ -303,6 +320,7 @@ export async function createHygChannelClient(
     async *predownload() {
       const directory = installDir();
       await checkInstallRegion(directory);
+      await restoreHygRuntimeFiles(directory, wine, locale);
       await requestOnlineInfo(directory);
       const target = predownloadVersion();
       if (!target) return;
@@ -312,6 +330,7 @@ export async function createHygChannelClient(
     async *update() {
       const directory = installDir();
       await checkInstallRegion(directory);
+      await restoreHygRuntimeFiles(directory, wine, locale);
       const onlineInfo = await requestOnlineInfo(directory);
       yield* sophon.update(directory, installedVersion(), onlineInfo.version);
       await refreshInstalledState(directory);
@@ -321,6 +340,7 @@ export async function createHygChannelClient(
       const release = reserveInstallTarget(directory);
       try {
         await checkInstallRegion(directory);
+        await restoreHygRuntimeFiles(directory, wine, locale);
         yield* sophon.repair(
           directory,
           directory === installDir()
@@ -336,6 +356,11 @@ export async function createHygChannelClient(
     },
     async changeInstallDir(directory) {
       await checkInstallRegion(directory);
+      const currentDirectory = installDir();
+      await restoreHygRuntimeFiles(currentDirectory, wine, locale);
+      if (directory && directory !== currentDirectory) {
+        await restoreHygRuntimeFiles(directory, wine, locale);
+      }
       setInfo(undefined);
       await updateInstallDirectory(directory);
       if (installed()) {
@@ -357,18 +382,17 @@ export async function createHygChannelClient(
     },
     async *init(config) {
       if (!installed()) return;
-      if (await storage.getKeyOrDefault("patched", "")) {
-        // A prior launcher may have left the game running. Keep its runtime
-        // files available until Wine has released the prefix.
-        if (!(await wine.waitForWineServerExit({ timeoutMs: 5_000 }))) return;
+      const directory = installDir();
+      const pendingReplacements = await hasRuntimeReplacementJournal(directory);
+      const patched = await storage.getKeyOrDefault("patched", "");
+      if (!pendingReplacements && !patched) return;
+      // A prior launcher may have left the game running. Keep its runtime
+      // files available until Wine has released the prefix.
+      if (!(await wine.waitForWineServerExit({ timeoutMs: 5_000 }))) return;
+      if (pendingReplacements) await revertRuntimeReplacements(directory);
+      if (patched) {
         try {
-          yield* patchRevertProgram(
-            installDir(),
-            wine,
-            server,
-            config,
-            storage
-          );
+          yield* patchRevertProgram(directory, wine, server, config, storage);
         } finally {
           if (wine.attributes.renderBackend === "dxmt") {
             await wine.clearNVExtension();
@@ -376,10 +400,32 @@ export async function createHygChannelClient(
         }
       }
     },
-    async createConfig(locale, config) {
+    async createConfig(locale, config): Promise<ChannelClientConfigUI> {
       const [Resolution] = await createResolution({ locale, config, storage });
+      const [TemporaryHosts] = await createBlockNet({
+        locale,
+        config,
+        defaultHostsText: "",
+        storage,
+      });
+      const [RuntimeReplacement] = await createRuntimeReplacement({
+        locale,
+        config,
+        gameInstallDir: installDir,
+        storage,
+        migrateLegacy: false,
+        allowImmediateRestore: false,
+      });
       return {
-        launch: () => null,
+        launch: props => (
+          <>
+            <TemporaryHosts
+              onOpenGlobalSettings={props?.onOpenGlobalSettings}
+            />
+            <Divider />
+            <RuntimeReplacement />
+          </>
+        ),
         video: () => <Resolution />,
       };
     },

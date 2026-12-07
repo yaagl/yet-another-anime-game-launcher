@@ -28,6 +28,7 @@ import { cp, forceMove } from "@runtime/macos-filesystem";
 import type { Storage } from "@runtime/storage";
 import {
   applyMhypBaseReplacement,
+  applyRuntimeReplacements,
   patchProgram,
   patchRevertProgram,
   RuntimeReplacementConfigInvalidError,
@@ -144,6 +145,58 @@ describe("runtime replacement failures", () => {
         ])
       )
     ).rejects.toBeInstanceOf(RuntimeReplacementImpossibleError);
+  });
+
+  it("keeps a replacement under a symlinked directory out of the plan", async () => {
+    await expect(
+      applyRuntimeReplacements(
+        gameDir,
+        configWith([
+          {
+            enabled: true,
+            targetRelativePath: "linked/runtime.dll",
+            replacementPath: source,
+          },
+        ])
+      )
+    ).rejects.toBeInstanceOf(RuntimeReplacementImpossibleError);
+    expect(execMock).toHaveBeenCalledWith(
+      ["test", "-L", `${gameDir}/linked`],
+      {},
+      false
+    );
+    expect(cp).not.toHaveBeenCalled();
+    expect(forceMove).not.toHaveBeenCalled();
+  });
+
+  it("reserves the renderer files when another launcher setting manages them", async () => {
+    await expect(
+      applyRuntimeReplacements(
+        gameDir,
+        configWith([
+          {
+            enabled: true,
+            targetRelativePath: "./DXGI.dll",
+            replacementPath: source,
+          },
+        ]),
+        { reservedTargets: ["dxgi.dll"] }
+      )
+    ).rejects.toBeInstanceOf(RuntimeReplacementImpossibleError);
+    expect(cp).not.toHaveBeenCalled();
+    expect(forceMove).not.toHaveBeenCalled();
+  });
+
+  it("does not apply legacy file overrides in the generic control", async () => {
+    const legacyOnly = {
+      workaround4: true,
+      mhypBaseReplacementPath: source,
+    } as Config;
+    await expect(applyRuntimeReplacements(gameDir, legacyOnly)).resolves.toBe(
+      false
+    );
+    expect(cp).not.toHaveBeenCalled();
+    expect(forceMove).not.toHaveBeenCalled();
   });
 
   it("asks when the temporary copy fails verification", async () => {

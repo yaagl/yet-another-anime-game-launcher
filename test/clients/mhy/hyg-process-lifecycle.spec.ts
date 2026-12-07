@@ -12,7 +12,18 @@ import type {
 } from "@wine/game-process-monitor";
 import { createLogFileTail } from "@logging/game-log-tail";
 import { removeFileIfExists, writeFile } from "@platform/neutralino";
-import { patchRevertProgram } from "@src/clients/mhy/patch";
+import {
+  blockPrivilegedHosts,
+  legacyBlockHosts,
+} from "@system/privileged-hosts";
+import {
+  applyRuntimeReplacements,
+  hasRuntimeReplacementJournal,
+  patchRevertProgram,
+  revertRuntimeReplacements,
+  RuntimeReplacementConfigInvalidError,
+  withoutRuntimeReplacements,
+} from "@src/clients/mhy/patch";
 import { launchHygProgram } from "@src/clients/mhy/hyg/program-launch-game";
 
 vi.mock("@logging/logger", () => ({ log: vi.fn(async () => undefined) }));
@@ -25,9 +36,19 @@ vi.mock("@platform/neutralino", () => ({
 vi.mock("@runtime/macos-filesystem", () => ({
   mkdirp: vi.fn(async () => undefined),
 }));
-vi.mock("@src/clients/mhy/patch", () => ({
+vi.mock("@system/privileged-hosts", () => ({
+  blockPrivilegedHosts: vi.fn(async () => undefined),
+  legacyBlockHosts: vi.fn(async () => undefined),
+}));
+vi.mock("@src/clients/mhy/patch", async () => ({
+  ...(await vi.importActual<typeof import("@src/clients/mhy/patch")>(
+    "@src/clients/mhy/patch"
+  )),
+  applyRuntimeReplacements: vi.fn(async () => false),
+  hasRuntimeReplacementJournal: vi.fn(async () => false),
   patchProgram: vi.fn(async function* () {}),
   patchRevertProgram: vi.fn(async function* () {}),
+  revertRuntimeReplacements: vi.fn(async () => undefined),
 }));
 vi.mock("@wine/runtime-resources", () => ({
   checkAndDownloadReshade: vi.fn(async function* () {}),
@@ -36,6 +57,25 @@ vi.mock("@wine/runtime-resources", () => ({
 const config = {
   dxmtRefreshRate: { enabled: false, rate: 60, displayRate: 60 },
 } as Config;
+const replacementSettings: Partial<Config> = {
+  runtimeReplacementsEnabled: true,
+  runtimeReplacements: [
+    {
+      enabled: true,
+      targetRelativePath: "runtime-data.bin",
+      replacementPath: "/fixtures/runtime-data.bin",
+    },
+  ],
+};
+const hostsSettings: Partial<Config> = {
+  blockNet: true,
+  blockNetDuration: 15,
+  blockNetHostsText: "example.test 0.0.0.0\nexample.test ::1",
+};
+const hosts = [
+  ["example.test", "0.0.0.0"],
+  ["example.test", "::1"],
+];
 const server: Server = {
   id: "hyg_cn",
   cps: "",
@@ -57,7 +97,10 @@ function pending<T>() {
   return new Promise<T>(() => undefined);
 }
 
-function launch(backend: Wine["attributes"]["renderBackend"]) {
+function launch(
+  backend: Wine["attributes"]["renderBackend"],
+  overrides: Partial<Config> = {}
+) {
   const monitor = {
     isRunning: vi.fn(async () => false),
     waitForStart: vi.fn<
@@ -88,7 +131,7 @@ function launch(backend: Wine["attributes"]["renderBackend"]) {
   };
   const program = launchHygProgram({
     aria2: {} as Aria2,
-    config,
+    config: { ...config, ...overrides },
     gameDir: "/games/Target Game",
     locale: { currentLanguage: "en" } as Locale,
     server,
@@ -203,7 +246,8 @@ describe("HYG launch lifecycle", () => {
   });
 
   it("defers DXMT recovery when Wine may still be using the runtime", async () => {
-    const { program, monitor, rawWine } = launch("dxmt");
+    const { program, monitor, rawWine } = launch("dxmt", replacementSettings);
+    vi.mocked(applyRuntimeReplacements).mockResolvedValueOnce(true);
     monitor.waitForExit.mockResolvedValue("unknown");
     rawWine.waitForWineServerExit.mockResolvedValue(false);
 
@@ -215,6 +259,128 @@ describe("HYG launch lifecycle", () => {
     });
     expect(patchRevertProgram).not.toHaveBeenCalled();
     expect(rawWine.clearNVExtension).not.toHaveBeenCalled();
+    expect(applyRuntimeReplacements).toHaveBeenCalledOnce();
+    expect(revertRuntimeReplacements).not.toHaveBeenCalled();
+  });
+
+  it("never requests Hosts permissions for an empty enabled rules list", async () => {
+    const { program } = launch("d3dmetal", {
+      ...hostsSettings,
+      blockNetHostsText: "",
+    });
+
+    await expect(states(program)).resolves.toContain("GAME_RUNNING");
+    expect(blockPrivilegedHosts).not.toHaveBeenCalled();
+    expect(legacyBlockHosts).not.toHaveBeenCalled();
+  });
+
+  it("applies only the configured Hosts rules after replacement and before spawn", async () => {
+    const { program, rawWine } = launch("dxmt", {
+      ...hostsSettings,
+      ...replacementSettings,
+    });
+    vi.mocked(applyRuntimeReplacements).mockResolvedValueOnce(true);
+    vi.mocked(blockPrivilegedHosts).mockImplementationOnce(
+      async (_entries, _ttl, fallback) => fallback()
+    );
+
+    await expect(states(program)).resolves.toContain("GAME_RUNNING");
+    expect(blockPrivilegedHosts).toHaveBeenCalledOnce();
+    expect(blockPrivilegedHosts).toHaveBeenCalledWith(
+      hosts,
+      15,
+      expect.any(Function)
+    );
+    expect(legacyBlockHosts).toHaveBeenCalledOnce();
+    expect(legacyBlockHosts).toHaveBeenCalledWith(hosts, 15);
+
+    const [applyOrder] = vi.mocked(applyRuntimeReplacements).mock
+      .invocationCallOrder;
+    const [hostsOrder] =
+      vi.mocked(blockPrivilegedHosts).mock.invocationCallOrder;
+    const launchIndex = rawWine.exec2.mock.calls.findIndex(
+      ([command]) => command === "cmd"
+    );
+    expect(launchIndex).toBeGreaterThanOrEqual(0);
+    expect(applyOrder).toBeLessThan(hostsOrder);
+    expect(hostsOrder).toBeLessThan(
+      rawWine.exec2.mock.invocationCallOrder[launchIndex]
+    );
+    const [revertOrder] = vi.mocked(revertRuntimeReplacements).mock
+      .invocationCallOrder;
+    const [wineRevertOrder] =
+      vi.mocked(patchRevertProgram).mock.invocationCallOrder;
+    expect(revertOrder).toBeLessThan(wineRevertOrder);
+  });
+
+  it("restores replacements without spawning the game when Hosts setup fails", async () => {
+    const { program, rawWine } = launch("d3dmetal", {
+      ...hostsSettings,
+      ...replacementSettings,
+    });
+    const error = new Error("Hosts helper unavailable");
+    vi.mocked(applyRuntimeReplacements).mockResolvedValueOnce(true);
+    vi.mocked(blockPrivilegedHosts).mockRejectedValueOnce(error);
+
+    await expect(states(program)).rejects.toBe(error);
+    expect(applyRuntimeReplacements).toHaveBeenCalledOnce();
+    expect(revertRuntimeReplacements).toHaveBeenCalledOnce();
+    expect(revertRuntimeReplacements).toHaveBeenCalledWith(
+      "/games/Target Game"
+    );
+    expect(
+      rawWine.exec2.mock.calls.some(([command]) => command === "cmd")
+    ).toBe(false);
+  });
+
+  it("preserves replacement validation errors and skips apply on the retry", async () => {
+    const { program, rawWine } = launch("d3dmetal", replacementSettings);
+    const error = new RuntimeReplacementConfigInvalidError(
+      "Missing source selection"
+    );
+    vi.mocked(applyRuntimeReplacements).mockRejectedValueOnce(error);
+
+    await expect(states(program)).rejects.toBe(error);
+    expect(
+      rawWine.exec2.mock.calls.some(([command]) => command === "cmd")
+    ).toBe(false);
+
+    const retry = launch(
+      "d3dmetal",
+      withoutRuntimeReplacements(replacementSettings)
+    );
+    await expect(states(retry.program)).resolves.toContain("GAME_RUNNING");
+    expect(applyRuntimeReplacements).toHaveBeenCalledOnce();
+  });
+
+  it("recovers a prior session journal before applying new replacements", async () => {
+    const { program, rawWine } = launch("d3dmetal", replacementSettings);
+    vi.mocked(hasRuntimeReplacementJournal).mockResolvedValueOnce(true);
+    vi.mocked(applyRuntimeReplacements).mockResolvedValueOnce(true);
+
+    await expect(states(program)).resolves.toContain("GAME_RUNNING");
+    expect(rawWine.waitForWineServerExit).toHaveBeenCalledOnce();
+    expect(revertRuntimeReplacements).toHaveBeenCalledTimes(2);
+    const [recoverOrder, cleanupOrder] = vi.mocked(revertRuntimeReplacements)
+      .mock.invocationCallOrder;
+    const [applyOrder] = vi.mocked(applyRuntimeReplacements).mock
+      .invocationCallOrder;
+    expect(recoverOrder).toBeLessThan(applyOrder);
+    expect(applyOrder).toBeLessThan(cleanupOrder);
+  });
+
+  it("keeps a prior session journal while Wine may still be using it", async () => {
+    const { program, monitor, rawWine } = launch(
+      "d3dmetal",
+      replacementSettings
+    );
+    vi.mocked(hasRuntimeReplacementJournal).mockResolvedValueOnce(true);
+    rawWine.waitForWineServerExit.mockResolvedValueOnce(false);
+
+    await expect(states(program)).rejects.toBeInstanceOf(Error);
+    expect(monitor.waitForStart).not.toHaveBeenCalled();
+    expect(applyRuntimeReplacements).not.toHaveBeenCalled();
+    expect(revertRuntimeReplacements).not.toHaveBeenCalled();
   });
 
   it("fails before launching if the runtime has no supported backend", async () => {

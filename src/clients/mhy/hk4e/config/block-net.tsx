@@ -51,9 +51,9 @@ export default async function ({
     config.blockNet = false;
   }
   try {
-    storedDuration = Number(await getKey(DURATION_KEY));
-    if (isNaN(storedDuration) || storedDuration < 5 || storedDuration > 60) {
-      storedDuration = 10;
+    const duration = Number(await getKey(DURATION_KEY));
+    if (Number.isFinite(duration) && duration >= 5 && duration <= 60) {
+      storedDuration = Math.round(duration);
     }
   } catch {
     storedDuration = 10;
@@ -152,8 +152,8 @@ export default async function ({
   return [
     function UI(props?: { onOpenGlobalSettings?: () => void }) {
       const description = locale.currentLanguage.startsWith("zh")
-        ? "临时写入 hosts 屏蔽指定域名，游戏结束后自动还原。"
-        : "Temporarily block domains via hosts and restore after the game exits.";
+        ? "临时写入 hosts 屏蔽指定域名，到达设定时长后自动还原。"
+        : "Temporarily block domains via hosts and restore them after the specified duration.";
       return (
         <SettingSwitch
           id="blockNet"
@@ -214,11 +214,16 @@ export default async function ({
                   value={String(duration())}
                   min={5}
                   max={60}
+                  step={1}
                   width="60px"
                   size="sm"
                   onChange={e => {
-                    const v = Number(e.currentTarget.value);
-                    if (!isNaN(v)) setDuration(Math.max(5, Math.min(60, v)));
+                    const seconds = Number(e.currentTarget.value);
+                    const next = Number.isFinite(seconds)
+                      ? Math.max(5, Math.min(60, Math.round(seconds)))
+                      : duration();
+                    e.currentTarget.value = String(next);
+                    setDuration(next);
                   }}
                 />
                 <span style="font-size:12px;color:#aaa">s</span>

@@ -544,7 +544,10 @@ function isRuntimeReplacementEntry(
   );
 }
 
-function getRuntimeReplacementConfig(config: Config): {
+function getRuntimeReplacementConfig(
+  config: Config,
+  includeLegacy: boolean
+): {
   enabled: boolean;
   entries: RuntimeReplacementEntry[];
 } {
@@ -559,7 +562,7 @@ function getRuntimeReplacementConfig(config: Config): {
   }
 
   const legacyPath = runtimeConfig.mhypBaseReplacementPath?.trim() ?? "";
-  if (runtimeConfig.workaround4 && legacyPath) {
+  if (includeLegacy && runtimeConfig.workaround4 && legacyPath) {
     return {
       enabled: true,
       entries: [
@@ -692,6 +695,10 @@ function runtimeManifestPath(gameDir: string): string {
   return join(gameDir, RUNTIME_MANIFEST_FILE);
 }
 
+export function hasRuntimeReplacementJournal(gameDir: string) {
+  return fileOrDirExists(runtimeManifestPath(gameDir));
+}
+
 async function readRuntimeManifest(
   gameDir: string
 ): Promise<RuntimeReplacementManifest | null> {
@@ -768,10 +775,13 @@ async function findRuntimeFiles(
   );
 }
 
-async function restoreRuntimeBackupsFromScan(gameDir: string) {
+async function restoreRuntimeBackupsFromScan(
+  gameDir: string,
+  includeLegacy: boolean
+) {
   const backupFiles = await findRuntimeFiles(gameDir, [
     RUNTIME_BAK_SUFFIX,
-    LEGACY_BAK_SUFFIX,
+    ...(includeLegacy ? [LEGACY_BAK_SUFFIX] : []),
   ]);
   for (const backup of backupFiles) {
     const suffix = backup.endsWith(LEGACY_BAK_SUFFIX)
@@ -786,7 +796,7 @@ async function restoreRuntimeBackupsFromScan(gameDir: string) {
   }
   const tmpFiles = await findRuntimeFiles(gameDir, [
     RUNTIME_TMP_SUFFIX,
-    LEGACY_TMP_SUFFIX,
+    ...(includeLegacy ? [LEGACY_TMP_SUFFIX] : []),
   ]);
   for (const tmp of tmpFiles) {
     await removeFileIfExists(tmp);
@@ -804,7 +814,8 @@ async function restoreLegacyMhypBaseBackups(gameDir: string) {
 
 async function buildRuntimeReplacementPlans(
   gameDir: string,
-  entries: RuntimeReplacementEntry[]
+  entries: RuntimeReplacementEntry[],
+  reservedTargets: readonly string[]
 ): Promise<RuntimeReplacementPlan[]> {
   const failures: string[] = [];
   const configFailures: string[] = [];
@@ -824,6 +835,26 @@ async function buildRuntimeReplacementPlans(
 
     if (!isSafeTargetRelativePath(targetRelativePath, gameDir)) {
       failures.push(`目标路径无效：${label}`);
+      continue;
+    }
+    const targetKey = resolvePath("/", targetRelativePath)
+      .slice(1)
+      .toLowerCase();
+    if (
+      targetKey === RUNTIME_MANIFEST_FILE ||
+      reservedTargets.includes(targetKey) ||
+      [
+        RUNTIME_BAK_SUFFIX,
+        RUNTIME_TMP_SUFFIX,
+        LEGACY_BAK_SUFFIX,
+        LEGACY_TMP_SUFFIX,
+      ].some(suffix => targetKey.endsWith(suffix))
+    ) {
+      failures.push(`目标路径由启动器保留：${label}`);
+      continue;
+    }
+    if (await hasSymlinkedTargetParent(gameDir, targetRelativePath)) {
+      failures.push(`目标路径包含符号链接目录：${label}`);
       continue;
     }
     if (!replacementPath) {
@@ -893,23 +924,24 @@ async function buildRuntimeReplacementPlans(
   return plans;
 }
 
-export async function applyMhypBaseReplacement(
+export async function applyRuntimeReplacements(
   gameDir: string,
-  config: Config
+  config: Config,
+  {
+    includeLegacy = false,
+    reservedTargets = [],
+  }: { includeLegacy?: boolean; reservedTargets?: readonly string[] } = {}
 ): Promise<boolean> {
-  const runtime = getRuntimeReplacementConfig(config);
-  if (!runtime.enabled || runtime.entries.length == 0) {
-    await revertMhypBaseReplacement(gameDir);
-    return false;
-  }
-
   // Restore any leftovers from a previous launch before applying the new set.
-  await revertMhypBaseReplacement(gameDir);
-  const plans = await buildRuntimeReplacementPlans(gameDir, runtime.entries);
-  if (plans.length == 0) {
-    await revertMhypBaseReplacement(gameDir);
-    return false;
-  }
+  await revertRuntimeReplacements(gameDir, includeLegacy);
+  const runtime = getRuntimeReplacementConfig(config, includeLegacy);
+  if (!runtime.enabled || runtime.entries.length === 0) return false;
+  const plans = await buildRuntimeReplacementPlans(
+    gameDir,
+    runtime.entries,
+    reservedTargets
+  );
+  if (plans.length === 0) return false;
 
   const appliedBackups: RuntimeReplacementManifest["backups"] = [];
   let applied = false;
@@ -925,7 +957,12 @@ export async function applyMhypBaseReplacement(
     );
     for (const plan of plans) {
       await restoreRuntimeBackup(plan.target, plan.backup);
-      await restoreRuntimeBackup(plan.target, plan.target + LEGACY_BAK_SUFFIX);
+      if (includeLegacy) {
+        await restoreRuntimeBackup(
+          plan.target,
+          plan.target + LEGACY_BAK_SUFFIX
+        );
+      }
       await removeFileIfExists(plan.tmp);
 
       if (!(await filesDiffer(plan.source, plan.target))) {
@@ -953,14 +990,15 @@ export async function applyMhypBaseReplacement(
       );
     }
 
-    await writeRuntimeManifest(gameDir, appliedBackups);
+    if (applied) await writeRuntimeManifest(gameDir, appliedBackups);
+    else await removeFileIfExists(runtimeManifestPath(gameDir));
     return applied;
   } catch (e) {
     for (const plan of plans) {
       await removeFileIfExists(plan.tmp);
       await restoreRuntimeBackup(plan.target, plan.backup);
     }
-    await writeRuntimeManifest(gameDir, []);
+    await removeFileIfExists(runtimeManifestPath(gameDir));
     await log(
       `applyRuntimeReplacements: failed and restored applied entries: ${String(
         e
@@ -970,14 +1008,23 @@ export async function applyMhypBaseReplacement(
   }
 }
 
-export async function revertMhypBaseReplacement(
-  gameDir: string
+export async function revertRuntimeReplacements(
+  gameDir: string,
+  includeLegacy = false
 ): Promise<void> {
   if (!(await restoreRuntimeManifest(gameDir))) {
-    if (await fileOrDirExists(runtimeManifestPath(gameDir))) {
-      await restoreRuntimeBackupsFromScan(gameDir);
-    } else {
+    if (await hasRuntimeReplacementJournal(gameDir)) {
+      await restoreRuntimeBackupsFromScan(gameDir, includeLegacy);
+    } else if (includeLegacy) {
       await restoreLegacyMhypBaseBackups(gameDir);
     }
   }
+}
+
+export function applyMhypBaseReplacement(gameDir: string, config: Config) {
+  return applyRuntimeReplacements(gameDir, config, { includeLegacy: true });
+}
+
+export function revertMhypBaseReplacement(gameDir: string) {
+  return revertRuntimeReplacements(gameDir, true);
 }
