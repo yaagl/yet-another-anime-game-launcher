@@ -66,8 +66,6 @@ export interface ChannelClient {
   continueInstall: () => TaskProgram;
 
   uiContent: {
-    /** Dedicated launcher home layout, when a channel provides one. */
-    page?: "hyg";
     background?: string;
     background_video?: string;
     background_theme?: string;

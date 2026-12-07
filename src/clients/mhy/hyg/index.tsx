@@ -47,6 +47,16 @@ function installTargetKey(directory: string) {
   return normalize(directory).replace(/\/$/, "").normalize("NFC");
 }
 
+function launcherWebLink(link: string) {
+  try {
+    const url = new URL(link);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch {
+    // The official feed can omit an external destination.
+  }
+  return "";
+}
+
 export async function createHygChannelClient(
   region: "cn" | "os",
   {
@@ -96,15 +106,19 @@ export async function createHygChannelClient(
     launcherData?.backgrounds ?? []
   );
   const [uiContent, setUiContent] = createStore<ChannelClient["uiContent"]>({
-    page: "hyg",
     url: cn ? HYG_CN_HOMEPAGE : HYG_OS_HOMEPAGE,
     iconImage: cn ? HYG_CN_ICON : HYG_OS_ICON,
-    channelName: cn ? HYG_CN_LIBRARY_TITLE : HYG_OS_LIBRARY_TITLE,
-    fallbackBackground:
-      "linear-gradient(142deg, #17263b, #463b64 62%, #855e7c)",
+    channelName: launcherData
+      ? undefined
+      : cn
+      ? HYG_CN_LIBRARY_TITLE
+      : HYG_OS_LIBRARY_TITLE,
     ...backgrounds[0],
     backgrounds,
-    launcherIconButtons: launcherData?.launcherIconButtons,
+    launcherIconButtons: launcherData?.launcherIconButtons.map(icon => ({
+      ...icon,
+      link: launcherWebLink(icon.link),
+    })),
     launcherContentLoaded: !launcherData?.loadContent,
   });
 
@@ -204,7 +218,27 @@ export async function createHygChannelClient(
       try {
         const { banners, posts, social_media_list } =
           await launcherData.loadContent();
-        setUiContent({ banners, posts, social_media_list });
+        setUiContent({
+          banners: banners.map(banner => ({
+            ...banner,
+            image: {
+              ...banner.image,
+              link: launcherWebLink(banner.image.link),
+            },
+          })),
+          posts: posts.map(post => ({
+            ...post,
+            link: launcherWebLink(post.link),
+          })),
+          social_media_list: social_media_list.map(social => ({
+            ...social,
+            icon: { ...social.icon, link: launcherWebLink(social.icon.link) },
+            links: (social.links ?? []).map(link => ({
+              ...link,
+              link: launcherWebLink(link.link),
+            })),
+          })),
+        });
       } finally {
         setUiContent("launcherContentLoaded", true);
       }

@@ -81,7 +81,6 @@ import {
 import { GameIcon } from "../components/game-icon";
 import { GameLibraryView, GameLibraryItem } from "../views/game-library";
 import { MhyClientView } from "../views/clients/mhy";
-import { HygClientView } from "../views/clients/hyg";
 import settingsIcon from "../../assets/icons/settings.svg";
 import userIcon from "../../assets/icons/user.svg";
 import { AppModal } from "../../components/app-modal";
@@ -2233,10 +2232,6 @@ export async function createHypLauncher({
         style={{
           "--hyp-accent": themeHex(),
           "--hyp-accent-text": themeText(),
-          "background-image":
-            selectedGame().client.uiContent.page === "hyg"
-              ? selectedGame().client.uiContent.fallbackBackground
-              : undefined,
         }}
       >
         <Show when={currentBgImage() || currentBgVideo()}>
@@ -2477,30 +2472,13 @@ export async function createHypLauncher({
           }}
           aria-label={selectedGame().title}
         >
-          <Show
-            when={selectedGame().client.uiContent.page === "hyg"}
-            fallback={
-              <MhyClientView
-                client={selectedGame().client}
-                channelName={
-                  selectedGame().client.uiContent.channelName ||
-                  selectedGame().id.toUpperCase()
-                }
-              />
+          <MhyClientView
+            client={selectedGame().client}
+            channelName={
+              selectedGame().client.uiContent.channelName ||
+              selectedGame().id.toUpperCase()
             }
-          >
-            <Show when={!libraryMounted() && selectedGame()} keyed>
-              {game => (
-                <HygClientView
-                  client={game.client}
-                  language={locale.currentLanguage}
-                  title={game.title}
-                  region={game.serverLabel}
-                  onOpenSettings={() => void openNativeSettings(game)}
-                />
-              )}
-            </Show>
-          </Show>
+          />
           <Show when={libraryMounted()}>
             <GameLibraryView
               games={libraryItems()}

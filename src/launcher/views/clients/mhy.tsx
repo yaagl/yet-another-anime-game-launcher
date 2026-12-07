@@ -5,7 +5,6 @@ import {
   createMemo,
   createSignal,
   onCleanup,
-  type JSXElement,
 } from "solid-js";
 import { Skeleton } from "@hope-ui/solid";
 import type { ChannelClient } from "../../../channel-client";
@@ -16,18 +15,6 @@ import "./mhy.css";
 
 const BANNER_INTERVAL_MS = 10000;
 const HIDDEN_SOCIAL_MEDIA_TITLE = "启动器常见问题答疑";
-
-export const launcherFeedLabels = {
-  feed: "公告和社交媒体",
-  social: "社交媒体",
-  qr: "二维码",
-  activity: "活动入口",
-  board: "公告板",
-  previous: "上一张 Banner",
-  next: "下一张 Banner",
-  select: "Banner 切换",
-  banner: (index: number) => `第 ${index + 1} 张 Banner`,
-};
 
 function openLink(link: string | undefined) {
   if (!link) return;
@@ -44,23 +31,15 @@ function getSocialTitle(social: HoyoConnectSocialMedia) {
   return (
     social.links.find(link => link.link)?.title ||
     social.qr_desc ||
-    social.red_dot_content
+    social.red_dot_content ||
+    "社交媒体"
   );
 }
 
 export function MhyClientView(props: {
   client: ChannelClient;
   channelName?: string;
-  detailedFeed?: {
-    toolbar: JSXElement;
-    empty: JSXElement;
-    labels: typeof launcherFeedLabels;
-    openLink: (link: string | undefined) => void;
-  };
 }) {
-  const labels = () => props.detailedFeed?.labels ?? launcherFeedLabels;
-  const openPageLink = (link: string | undefined) =>
-    (props.detailedFeed?.openLink ?? openLink)(link);
   const launcherIconButtons = createMemo(
     () => props.client.uiContent.launcherIconButtons ?? []
   );
@@ -79,7 +58,6 @@ export function MhyClientView(props: {
   );
   const [bannerIndex, setBannerIndex] = createSignal(0);
   const [launcherIconHovered, setLauncherIconHovered] = createSignal(false);
-  const [activeQr, setActiveQr] = createSignal<string>();
 
   createEffect(() => {
     const count = banners().length;
@@ -101,9 +79,7 @@ export function MhyClientView(props: {
   const currentBanner = createMemo(() => banners()[bannerIndex()]);
   const bannerFallbackLabel = () =>
     props.client.uiContent.channelName ?? props.channelName ?? "";
-  const recentPosts = createMemo(() =>
-    props.detailedFeed ? posts() : posts().slice(0, 3)
-  );
+  const recentPosts = createMemo(() => posts().slice(0, 3));
   const contentPending = createMemo(
     () => props.client.uiContent.launcherContentLoaded === false
   );
@@ -124,53 +100,28 @@ export function MhyClientView(props: {
   return (
     <Show
       when={
-        props.detailedFeed ||
-        ((hasContent() || contentPending()) &&
-          !props.client.uiContent.channelName)
+        (hasContent() || contentPending()) &&
+        !props.client.uiContent.channelName
       }
     >
-      <div
-        classList={{
-          "hyp-mhy-content": true,
-          "hyp-mhy-detailed-feed": Boolean(props.detailedFeed),
-        }}
-        aria-label={labels().feed}
-      >
+      <div class="hyp-mhy-content" aria-label="公告和社交媒体">
         <Show when={socialMedia().length > 0}>
-          <aside class="hyp-mhy-social" aria-label={labels().social}>
+          <aside class="hyp-mhy-social" aria-label="社交媒体">
             <For each={socialMedia()}>
               {social => {
                 const socialLink = () => getSocialLink(social);
-                const socialTitle = () => {
-                  const title = getSocialTitle(social);
-                  if (title || !props.detailedFeed) {
-                    return title || labels().social;
-                  }
-                  return (
-                    socialLink()?.match(/^https?:\/\/(?:www\.)?([^/]+)/)?.[1] ??
-                    labels().social
-                  );
-                };
-                const togglesQr = () =>
-                  Boolean(
-                    props.detailedFeed && !socialLink() && social.qr_image?.url
-                  );
-                const qrOpen = () => activeQr() === social.id;
+                const socialTitle = () => getSocialTitle(social);
                 return (
-                  <div
-                    class="hyp-mhy-social-item-wrap"
-                    data-qr-open={togglesQr() ? qrOpen() : undefined}
-                  >
+                  <div class="hyp-mhy-social-item-wrap">
                     <Show when={social.qr_image?.url}>
                       <div
                         class="hyp-mhy-qr-popover"
                         role="tooltip"
-                        aria-label={social.qr_desc || labels().qr}
-                        aria-hidden={togglesQr() ? !qrOpen() : undefined}
+                        aria-label={social.qr_desc || "二维码"}
                       >
                         <img
                           src={social.qr_image!.url}
-                          alt={social.qr_desc || labels().qr}
+                          alt={social.qr_desc || "二维码"}
                           loading="lazy"
                           decoding="async"
                         />
@@ -184,14 +135,7 @@ export function MhyClientView(props: {
                       class="hyp-mhy-social-item"
                       aria-label={socialTitle()}
                       title={socialTitle()}
-                      aria-expanded={togglesQr() ? qrOpen() : undefined}
-                      onClick={() => {
-                        if (togglesQr()) {
-                          setActiveQr(qrOpen() ? undefined : social.id);
-                        } else {
-                          openPageLink(socialLink());
-                        }
-                      }}
+                      onClick={() => openLink(socialLink())}
                     >
                       <img
                         src={social.icon.url}
@@ -221,9 +165,9 @@ export function MhyClientView(props: {
                 <button
                   type="button"
                   class="hyp-mhy-icon-button"
-                  aria-label={labels().activity}
-                  title={labels().activity}
-                  onClick={() => openPageLink(iconButton().link)}
+                  aria-label="活动入口"
+                  title="活动入口"
+                  onClick={() => openLink(iconButton().link)}
                   onMouseEnter={() => setLauncherIconHovered(true)}
                   onMouseLeave={() => setLauncherIconHovered(false)}
                   onFocus={() => setLauncherIconHovered(true)}
@@ -236,8 +180,7 @@ export function MhyClientView(props: {
             }}
           </Show>
 
-          {props.detailedFeed?.toolbar}
-          <section class="hyp-mhy-board" aria-label={labels().board}>
+          <section class="hyp-mhy-board" aria-label="公告板">
             <Show
               when={currentBanner()}
               fallback={
@@ -253,7 +196,7 @@ export function MhyClientView(props: {
                   <button
                     type="button"
                     class="hyp-mhy-banner"
-                    onClick={() => openPageLink(banner().image.link)}
+                    onClick={() => openLink(banner().image.link)}
                     disabled={!banner().image.link}
                   >
                     <GameBanner
@@ -266,23 +209,20 @@ export function MhyClientView(props: {
                     <div class="hyp-mhy-banner-arrows" aria-hidden="false">
                       <button
                         type="button"
-                        aria-label={labels().previous}
+                        aria-label="上一张 Banner"
                         onClick={() => moveBanner(-1)}
                       >
                         ‹
                       </button>
                       <button
                         type="button"
-                        aria-label={labels().next}
+                        aria-label="下一张 Banner"
                         onClick={() => moveBanner(1)}
                       >
                         ›
                       </button>
                     </div>
-                    <div
-                      class="hyp-mhy-banner-dots"
-                      aria-label={labels().select}
-                    >
+                    <div class="hyp-mhy-banner-dots" aria-label="Banner 切换">
                       <For each={banners()}>
                         {(_, index) => (
                           <button
@@ -291,7 +231,7 @@ export function MhyClientView(props: {
                               "hyp-mhy-banner-dot": true,
                               active: bannerIndex() === index(),
                             }}
-                            aria-label={labels().banner(index())}
+                            aria-label={`第 ${index() + 1} 张 Banner`}
                             aria-pressed={bannerIndex() === index()}
                             onClick={() => setBannerIndex(index())}
                           />
@@ -323,7 +263,7 @@ export function MhyClientView(props: {
                       <button
                         type="button"
                         class="hyp-mhy-post"
-                        onClick={() => openPageLink(post.link)}
+                        onClick={() => openLink(post.link)}
                         disabled={!post.link}
                       >
                         <span>{post.title}</span>
@@ -333,13 +273,6 @@ export function MhyClientView(props: {
                   </For>
                 </Show>
               </div>
-            </Show>
-            <Show
-              when={
-                !currentBanner() && !recentPosts().length && !contentPending()
-              }
-            >
-              {props.detailedFeed?.empty}
             </Show>
           </section>
         </div>
