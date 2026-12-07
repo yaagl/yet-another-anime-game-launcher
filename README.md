@@ -10,17 +10,19 @@
 
 ![Sample Yaaglm launcher home screen](docs/launcher-preview.webp)
 
-## Supported games and channels
+## Currently supported game versions
 
-Release packages cover these clients and regions:
+### GI: 5.3.0+ OS/CN
 
-- GI: CN and Global
-- HSR: CN and Global
-- ZZZ: CN and Global
-- BH3: Global
-- PP 1.0.0+: CN and Global (alpha), included in standalone and multi-game packages
+### HSR: 4.3.0+ OS/CN
 
-Some releases also provide combined launcher packages for multiple clients. Package availability, game-version compatibility, and macOS requirements can change; check the [latest release](https://github.com/MXJinjing/yet-another-anime-game-launcher/releases/latest) and its notes before installing or updating.
+### ZZZ: 3.0.0+ OS/CN
+
+### PP: 1.0.0+ OS/CN (alpha)
+
+### BH3: OS (patch support through 7.5.0)
+
+OS and CN denote the Global and China clients. PP is included in standalone and multi-game packages. For package availability, game-version compatibility, and macOS requirements, see the [latest release notes](https://github.com/MXJinjing/yet-another-anime-game-launcher/releases/latest).
 
 ## Features
 

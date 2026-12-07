@@ -10,17 +10,19 @@
 
 ![Yaaglm 样例启动页](launcher-preview.webp)
 
-## 支持的游戏与渠道
+## 当前支持的游戏版本
 
-发行包覆盖以下客户端和区域：
+### GI：5.3.0+ OS/CN
 
-- GI：中国服和国际服
-- HSR：中国服和国际服
-- ZZZ：中国服和国际服
-- BH3：国际服
-- PP 1.0.0+：中国服和国际服（alpha），提供独立版和合并版
+### HSR：4.3.0+ OS/CN
 
-部分发行版还提供整合多个客户端的启动器。发行包可用性、游戏版本兼容性和 macOS 要求可能随版本变化；安装或更新前请查看[最新发行版](https://github.com/MXJinjing/yet-another-anime-game-launcher/releases/latest)及其说明。
+### ZZZ：3.0.0+ OS/CN
+
+### PP：1.0.0+ OS/CN（alpha）
+
+### BH3：OS（补丁支持至 7.5.0）
+
+OS 为国际服，CN 为中国服。PP 提供独立版和合并版。发行包可用性、游戏版本兼容性及 macOS 要求请查看[最新发行说明](https://github.com/MXJinjing/yet-another-anime-game-launcher/releases/latest)。
 
 ## 功能
 
