@@ -98,10 +98,11 @@ export async function* patchProgram(
   const dxmtArchitecture = getDXMTArchitecture(wine);
   const dxmtSteps = usesDxmt ? DXMT_FILES.length * 2 + 3 : 0;
   const usesReshade = config.reshade && usesDxmt;
-  // NGX is only required by the HSR DX12 path.  ZZZ with DX12/MetalFX
+  // NGX is required by the HSR and HYG rendering paths. ZZZ with DX12/MetalFX
   // disabled must stay on the plain DXMT D3D11 path; installing nvngx.dll
   // changes device detection and can break scene/resource initialization.
-  const needsNvngx = usesDxmt && server.id.startsWith("hkrpg");
+  const needsNvngx = usesDxmt && /^(hkrpg|hyg)_/.test(server.id);
+  const needsSteamRuntime = !/^(hkrpg|hyg)_/.test(server.id);
   const totalSteps = Math.max(
     1,
     patchFileSteps +
@@ -110,7 +111,7 @@ export async function* patchProgram(
       dxmtSteps +
       6 +
       (needsNvngx ? 2 : 0) +
-      (server.id.startsWith("hkrpg") ? 0 : 4) +
+      (needsSteamRuntime ? 4 : 0) +
       (usesReshade ? 2 : 0)
   );
   let step = 0;
@@ -247,7 +248,7 @@ export async function* patchProgram(
     );
   }
 
-  if (!server.id.startsWith("hkrpg")) {
+  if (needsSteamRuntime) {
     yield* report(++step, totalSteps, "补丁阶段：安装 steam64.exe");
     await cp(
       resolveResource("./sidecar/protonextras/steam64.exe"),

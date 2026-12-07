@@ -5,13 +5,32 @@ import {
   HKRPG_CN_USER_DATA_PATH,
   NAP_CN_LIBRARY_TITLE,
   NAP_CN_USER_DATA_PATH,
+  HYG_CN_ICON,
+  HYG_CN_LIBRARY_TITLE,
+  HYG_CN_USER_DATA_PATH,
 } from "../../clients/secret";
 import { createClient as createHk4eCnClient } from "../../clients/hk4ecn";
 import { createClient as createHsrCnClient } from "../../clients/hkrpgcn";
 import { createClient as createZzzCnClient } from "../../clients/napcn";
+import { createClient as createHygCnClient } from "../../clients/hygcn";
+import { HYG_NAMESPACED_STORAGE_KEYS } from "../../clients/mhy/hyg";
 import { GAME_BANNER_URLS_CN, GAME_ICON_URLS_CN } from "./game-assets";
 import { getWineUserData } from "../../clients/game-data-paths";
 import type { MultiGameGameSpec } from "./multi-game-spec";
+
+export const HYG_CN_GAME_SPEC: MultiGameGameSpec = {
+  id: "hyg",
+  clientId: "hygcn",
+  namespace: "hpcnhyg",
+  additionalNamespacedKeys: HYG_NAMESPACED_STORAGE_KEYS,
+  title: HYG_CN_LIBRARY_TITLE,
+  fallbackIcon: HYG_CN_ICON,
+  displayRegion: "CN",
+  displayBiz: "hyg_cn",
+  serverLabel: "SERVER_LABEL_CN",
+  wineUserData: getWineUserData(HYG_CN_USER_DATA_PATH),
+  createClient: createHygCnClient,
+};
 
 export const MULTI_GAME_CN_GAME_SPECS: MultiGameGameSpec[] = [
   {
@@ -48,4 +67,5 @@ export const MULTI_GAME_CN_GAME_SPECS: MultiGameGameSpec[] = [
     wineUserData: getWineUserData(NAP_CN_USER_DATA_PATH),
     createClient: createZzzCnClient,
   },
+  HYG_CN_GAME_SPEC,
 ];

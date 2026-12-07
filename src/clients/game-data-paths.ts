@@ -3,6 +3,8 @@ import {
   HK4E_OS_USER_DATA_PATH,
   HKRPG_CN_USER_DATA_PATH,
   HKRPG_OS_USER_DATA_PATH,
+  HYG_CN_USER_DATA_PATH,
+  HYG_OS_USER_DATA_PATH,
   NAP_CN_USER_DATA_PATH,
   NAP_OS_USER_DATA_PATH,
   SDK_REGISTRY_KEY,
@@ -15,6 +17,8 @@ const userDataPathsByServer = new Map([
   ["hkrpg_global", HKRPG_OS_USER_DATA_PATH],
   ["nap_cn", NAP_CN_USER_DATA_PATH],
   ["nap_global", NAP_OS_USER_DATA_PATH],
+  ["hyg_cn", HYG_CN_USER_DATA_PATH],
+  ["hyg_global", HYG_OS_USER_DATA_PATH],
 ]);
 
 function getRegistryPath(folder: string): string {

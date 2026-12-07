@@ -54,22 +54,22 @@ function shouldNamespaceStorageKey(key: string) {
   );
 }
 
-function getNeutralinoStorageKey(key: string, namespace?: string) {
+function getNeutralinoStorageKey(
+  key: string,
+  namespace?: string,
+  additionalNamespacedKeys: readonly string[] = []
+) {
   const namespacedKey =
-    namespace && shouldNamespaceStorageKey(key) ? `${namespace}_${key}` : key;
+    namespace &&
+    (shouldNamespaceStorageKey(key) || additionalNamespacedKeys.includes(key))
+      ? `${namespace}_${key}`
+      : key;
   const validKey = namespacedKey.replace(/[^a-zA-Z0-9_-]/g, "_");
   if (validKey.length <= 50) return validKey;
   const validNamespace = namespace
     ? namespace.replace(/[^a-zA-Z0-9_-]/g, "_")
     : "k";
   return `${validNamespace}_${storageKeyHash(validKey)}`.slice(0, 50);
-}
-
-function getCurrentStorageFile(key: string, namespace?: string) {
-  return join(
-    ".storage",
-    `${getNeutralinoStorageKey(key, namespace)}.neustorage`
-  );
 }
 
 export type Storage = {
@@ -80,9 +80,21 @@ export type Storage = {
 };
 
 /** Creates an immutable storage view for one launcher scope. */
-export function createStorage(namespace?: string): Storage {
+export function createStorage(
+  namespace?: string,
+  additionalNamespacedKeys?: readonly string[]
+): Storage {
+  const getCurrentStorageFile = (key: string) =>
+    join(
+      ".storage",
+      `${getNeutralinoStorageKey(
+        key,
+        namespace,
+        additionalNamespacedKeys
+      )}.neustorage`
+    );
   const writeValue = async (key: string, value: string) => {
-    const path = getCurrentStorageFile(key, namespace);
+    const path = getCurrentStorageFile(key);
     // neu run keeps its cwd at the repo root while NL_PATH points at the
     // staging directory. A relative mkdir would miss the directory writeFile
     // actually uses, and Neutralino does not create missing parents.
@@ -93,7 +105,7 @@ export function createStorage(namespace?: string): Storage {
   return {
     namespace,
     async getKey(key: string) {
-      return readFile(getCurrentStorageFile(key, namespace));
+      return readFile(getCurrentStorageFile(key));
     },
     async getKeyOrDefault(key: string, defaultValue: string) {
       try {
@@ -103,7 +115,7 @@ export function createStorage(namespace?: string): Storage {
       }
     },
     async setKey(key: string, value: string | null) {
-      const path = getCurrentStorageFile(key, namespace);
+      const path = getCurrentStorageFile(key);
       if (value === null) {
         try {
           await removeFile(path);

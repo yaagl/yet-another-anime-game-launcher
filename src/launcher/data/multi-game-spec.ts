@@ -12,6 +12,7 @@ export type MultiGameGameSpec = {
   /** Channel client code name, e.g. `napcn`; used for per-game Wine paths. */
   clientId: string;
   namespace: string;
+  additionalNamespacedKeys?: readonly string[];
   title: string;
   fallbackIcon: string;
   iconImage?: string;

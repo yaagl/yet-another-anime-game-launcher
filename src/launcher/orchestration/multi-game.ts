@@ -143,7 +143,10 @@ export async function createMultiGameLauncher({
   let failure: unknown;
 
   async function initializeGame(spec: MultiGameGameSpec) {
-    const storage = createStorage(spec.namespace);
+    const storage = createStorage(
+      spec.namespace,
+      spec.additionalNamespacedKeys
+    );
     const index = completed;
     reportBootProgress(
       "BOOT_INITIALIZING_GAME_CLIENT",

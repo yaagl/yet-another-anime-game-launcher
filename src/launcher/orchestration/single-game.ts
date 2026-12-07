@@ -10,7 +10,7 @@ import type { HypGame } from "../controller/launcher-types";
 import { SINGLE_GAME_CHANNEL_META } from "../data/single-game-specs";
 import { reportBootProgress } from "../../boot-progress";
 import type { BootPerformance } from "../../boot-performance";
-import { globalStorage } from "@runtime/storage";
+import { createStorage, globalStorage } from "@runtime/storage";
 
 export async function createLauncher({
   wine,
@@ -57,6 +57,9 @@ export async function createLauncher({
   if (!meta) {
     throw new Error(`Unknown single-game channel: ${channel}`);
   }
+  const storage = meta.namespace
+    ? createStorage(meta.namespace, meta.additionalNamespacedKeys)
+    : globalStorage;
   const actionDisabledRef = { current: () => false };
   reportBootProgress("BOOT_INITIALIZING_GAME_CLIENT", 80);
   const { UI: ConfigurationUI, config } = await (bootPerformance?.measure(
@@ -64,9 +67,9 @@ export async function createLauncher({
     () =>
       createGameSettings({
         locale,
-        storage: globalStorage,
+        storage,
         sophonPredownloadStorage: channelClient.installOptions
-          ? globalStorage
+          ? storage
           : undefined,
         gameInstallDir: channelClient.installDir,
         gameVersion: channelClient.gameVersion,
@@ -83,9 +86,9 @@ export async function createLauncher({
   ) ??
     createGameSettings({
       locale,
-      storage: globalStorage,
+      storage,
       sophonPredownloadStorage: channelClient.installOptions
-        ? globalStorage
+        ? storage
         : undefined,
       gameInstallDir: channelClient.installDir,
       gameVersion: channelClient.gameVersion,
@@ -102,7 +105,8 @@ export async function createLauncher({
     serverLabel: locale.get(meta.serverLabel),
     fallbackIcon: meta.fallbackIcon,
     client: channelClient,
-    storage: globalStorage,
+    namespace: meta.namespace,
+    storage,
     config: config as Config,
     ConfigurationUI,
   };

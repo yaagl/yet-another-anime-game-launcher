@@ -133,6 +133,27 @@ describe("Swift Sophon RPC", () => {
   });
 
   it.each([
+    ["cn", "hyg_cn"],
+    ["os", "hyg_global"],
+  ] as const)(
+    "detects the installed HYG version for %s",
+    async (region, game) => {
+      const version = vi.fn(() => ({ version: "1.0.0" }));
+      mockRPC({ "game.version": version });
+      const client = new SophonClient("127.0.0.1", 6969, region);
+
+      await expect(
+        client.detectInstalledVersion("hyg", "/games/hyg")
+      ).resolves.toBe("1.0.0");
+      expect(version).toHaveBeenCalledWith({
+        game,
+        region,
+        directory: "/games/hyg",
+      });
+    }
+  );
+
+  it.each([
     ["hk4e", "cn", "hk4e_cn"],
     ["hk4e", "os", "hk4e_global"],
     ["hkrpg", "cn", "hkrpg_cn"],

@@ -24,6 +24,8 @@ import { createClient as createZzzOsClient } from "../../clients/napos";
 import { GAME_ICON_URLS, GAME_ICON_URLS_CN } from "./game-assets";
 import { getWineUserData } from "../../clients/game-data-paths";
 import type { MultiGameGameSpec } from "./multi-game-spec";
+import { HYG_CN_GAME_SPEC } from "./multi-game-cn";
+import { HYG_OS_GAME_SPEC } from "./multi-game-os";
 
 export const MULTI_GAME_ALL_GAME_SPECS: MultiGameGameSpec[] = [
   {
@@ -108,5 +110,15 @@ export const MULTI_GAME_ALL_GAME_SPECS: MultiGameGameSpec[] = [
     displayRegion: "OS",
     displayBiz: "bh3_global",
     createClient: createBh3Client,
+  },
+  {
+    ...HYG_CN_GAME_SPEC,
+    id: "all-hyg-cn",
+    namespace: "all-hyg-cn",
+  },
+  {
+    ...HYG_OS_GAME_SPEC,
+    id: "all-hyg-os",
+    namespace: "all-hyg-os",
   },
 ];
