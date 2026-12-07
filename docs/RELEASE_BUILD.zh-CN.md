@@ -9,7 +9,7 @@
 - macOS。
 - Xcode Command Line Tools：提供 `clang`、`codesign`、`shasum` 等工具。
 - Node.js 和 pnpm。
-- Xcode 和 Swift 6.3 或更新版本。包含 HK4E、HKRPG 或 NAP 的应用需要 macOS 13 或更新版本。
+- Xcode 和 Swift 6.3 或更新版本。包含 HK4E、HKRPG、NAP 或 HYG 的应用需要 macOS 13 或更新版本。
 - 构建所需的磁盘空间。
 
 检查基本工具：
@@ -70,6 +70,8 @@ file sidecar/yaaglm-hosts-helper/yaaglm-hosts-helper
 | `hkrpgos`       | `Yaaglm HSR OS.app` | `.hkrpg.os`    |
 | `napcn`         | `Yaaglm ZZZ.app`    | `.nap.cn`      |
 | `napos`         | `Yaaglm ZZZ OS.app` | `.nap.os`      |
+| `hygcn`         | `Yaaglm PP.app`     | `.hyg.cn`      |
+| `hygos`         | `Yaaglm PP OS.app`  | `.hyg.os`      |
 
 `hk4eos` 使用独立的 `com.3shain.yaaglm.hk4e.os` bundle ID 和 `Yaaglm GI OS.app` 应用名称，以避免与 `mhyos` 的 `com.3shain.yaaglm.os` / `Yaaglm OS.app` 冲突。已经安装旧版 `hk4eos` 的用户需要重新下载并安装新的 app；旧 bundle ID 的 Hosts Helper 注册项不会自动迁移。
 

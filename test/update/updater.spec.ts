@@ -42,6 +42,8 @@ describe("createUpdater", () => {
     ["mhycn", "Yaaglm.CN.app.tar.gz", "Yaaglm CN.app"],
     ["mhyos", "Yaaglm.OS.app.tar.gz", "Yaaglm OS.app"],
     ["all", "Yaagl.app.tar.gz", "Yaagl.app"],
+    ["hygcn", "Yaaglm.PP.app.tar.gz", "Yaaglm PP.app"],
+    ["hygos", "Yaaglm.PP.OS.app.tar.gz", "Yaaglm PP OS.app"],
     ["cbjq", "Yaaglm.SCZ.OS.app.tar.gz", "Yaaglm SCZ OS.app"],
     ["cbjqcn", "Yaaglm.SCZ.app.tar.gz", "Yaaglm SCZ.app"],
   ])(

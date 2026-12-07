@@ -25,6 +25,8 @@ const apps = {
   bh3glb: `Yaaglm ${yaaglmConfig.bh3GlobalSuffix}`,
   napos: "Yaaglm ZZZ OS",
   napcn: "Yaaglm ZZZ",
+  hygos: "Yaaglm PP OS",
+  hygcn: "Yaaglm PP",
 };
 const config = '{"version":"previous"}\n';
 
@@ -133,11 +135,16 @@ it.each(["arm64", "x64", "universal"])(
         "${{ steps.distribution.outputs.bh3_archive }}",
         apps.bh3glb.replaceAll(" ", ".")
       );
-      const linked = [...workflow.matchAll(/\/([\w.-]+\.dmg)\)/g)]
+      const linked = [...workflow.matchAll(/\/([\w.-]+\.(?:dmg|tar\.gz))\)/g)]
         .map(([, file]) => file)
-        .filter(file => file.endsWith(`-${arch}.dmg`));
+        .filter(
+          file =>
+            file.endsWith(`-${arch}.dmg`) ||
+            file.endsWith(`-${arch}.tar.gz`) ||
+            (arch === "universal" && file.endsWith(".app.tar.gz"))
+        );
       expect(linked.sort()).toEqual(
-        expected.filter(file => file.endsWith(".dmg"))
+        expected.filter(file => !file.endsWith("-universal.tar.gz"))
       );
       expect(readFileSync(join(output, `Yaaglm.CN-${arch}.dmg`), "utf8")).toBe(
         "1.2.3"

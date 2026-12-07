@@ -97,6 +97,18 @@ const { IconIcns } = require("@shockpkg/icon-encoder");
       config.modes.window.icon = "/src/assets/ZZZ_Bang.cr.png";
       includeSophon = true;
       break;
+    case "hygos":
+      bundleId = config.applicationId + ".hyg.os";
+      appDistributionName = config.cli.binaryName + " PP OS";
+      config.modes.window.title = appDistributionName;
+      includeSophon = true;
+      break;
+    case "hygcn":
+      bundleId = config.applicationId + ".hyg.cn";
+      appDistributionName = config.cli.binaryName + " PP";
+      config.modes.window.title = appDistributionName;
+      includeSophon = true;
+      break;
     default:
       throw new Error(`Unknown YAAGL_CHANNEL_CLIENT: ${channel}`);
   }
