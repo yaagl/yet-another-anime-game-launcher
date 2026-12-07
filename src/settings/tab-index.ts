@@ -9,3 +9,6 @@ export const GLOBAL_SETTINGS_TAB = {
   download: 2,
   wine: 3,
 } as const;
+
+/** The Wine tab follows Game, Video, and Launch in game settings. */
+export const GAME_SETTINGS_WINE_TAB = 3;

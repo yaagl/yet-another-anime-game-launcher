@@ -207,9 +207,22 @@ export async function createHygChannelClient(
     installState: () => (installed() ? "INSTALLED" : "NOT_INSTALLED"),
     installDir,
     gameExecutable: () => server.executable,
-    gameLogLocations: userData
-      ? [{ root: "wine-user", path: `AppData/LocalLow/${userData}/Player.log` }]
-      : [],
+    gameLogLocations: [
+      {
+        root: "wine-prefix",
+        path: `yaaglm-logs/${server.id}`,
+        recursive: true,
+        extensions: [".log"],
+      },
+      ...(userData
+        ? [
+            {
+              root: "wine-user" as const,
+              path: `AppData/LocalLow/${userData}/Player.log`,
+            },
+          ]
+        : []),
+    ],
     gameVersion: installedVersion,
     latestVersion,
     uiContent,
@@ -255,6 +268,7 @@ export async function createHygChannelClient(
       Boolean(info()?.needs_resume) ||
       isNewerGameVersion(latestVersion(), installedVersion()),
     runtimeReady: () => isWineRuntimeReady(wine.attributes, dxmtReady()),
+    supportedWineRenderBackends: ["dxmt", "d3dmetal"],
     async refreshRuntimeReady() {
       setDxmtReady(await isDXMTInstalled());
     },
@@ -335,6 +349,7 @@ export async function createHygChannelClient(
         aria2,
         gameDir: installDir(),
         config,
+        locale,
         server,
         storage,
         wine,
@@ -343,6 +358,9 @@ export async function createHygChannelClient(
     async *init(config) {
       if (!installed()) return;
       if (await storage.getKeyOrDefault("patched", "")) {
+        // A prior launcher may have left the game running. Keep its runtime
+        // files available until Wine has released the prefix.
+        if (!(await wine.waitForWineServerExit({ timeoutMs: 5_000 }))) return;
         try {
           yield* patchRevertProgram(
             installDir(),

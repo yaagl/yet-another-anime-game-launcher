@@ -3,6 +3,8 @@ import { getCustomEnvironmentVariables, type Config } from "@config";
 import { dxmtFrameRateOverride } from "@config/dxmt-refresh-rate";
 import { normalizeHttpProxy } from "@config/proxy";
 import type { Server } from "@constants";
+import type { Locale } from "@locale";
+import { createLogFileTail } from "@logging/game-log-tail";
 import { log } from "@logging/logger";
 import { removeFileIfExists, resolve, writeFile } from "@platform/neutralino";
 import { mkdirp } from "@runtime/macos-filesystem";
@@ -23,7 +25,7 @@ async function resetWebviewRenderer(wine: Wine, server: Server) {
   const key = getGameRegistryKey(server.id);
   if (!key) return;
   const registry = await wine
-    .exec("reg", ["query", key])
+    .exec2("reg", ["query", key], undefined, undefined, { timeoutMs: 20_000 })
     .catch(() => undefined);
   if (!registry) return;
   const values = new Set([WEBVIEW_RENDER_METHOD_VALUE]);
@@ -33,7 +35,9 @@ async function resetWebviewRenderer(wine: Wine, server: Server) {
   }
   for (const name of values) {
     await wine
-      .exec("reg", ["delete", key, "/v", name, "/f"])
+      .exec2("reg", ["delete", key, "/v", name, "/f"], undefined, undefined, {
+        timeoutMs: 5_000,
+      })
       .catch(() => undefined);
   }
 }
@@ -64,6 +68,7 @@ export async function* launchHygProgram({
   aria2,
   gameDir,
   config,
+  locale,
   server,
   storage,
   wine,
@@ -71,17 +76,27 @@ export async function* launchHygProgram({
   aria2: Aria2;
   gameDir: string;
   config: Config;
+  locale: Locale;
   server: Server;
   storage: Storage;
   wine: Wine;
 }): TaskProgram {
+  const chinese = locale.currentLanguage.startsWith("zh");
+  const backend = wine.attributes.renderBackend;
+  if (backend !== "dxmt" && backend !== "d3dmetal") {
+    throw new TaskFailedError(
+      chinese
+        ? "请为此游戏选择支持 DXMT 或 D3DMetal 的 Wine。"
+        : "Choose a Wine runtime with DXMT or D3DMetal for this game."
+    );
+  }
   const executable = join(gameDir, server.executable);
   const monitor = wine.createGameProcessMonitor(executable, {
     exitOnWindowClose: config.exitOnWindowClose === true,
   });
   if (await monitor.isRunning()) throw new GameAlreadyRunningError(executable);
   const args = resolutionArguments(config);
-  const dxmt = wine.attributes.renderBackend === "dxmt";
+  const dxmt = backend === "dxmt";
   yield ["setUndeterminedProgress"];
   yield ["setStateText", "GAME_STARTING"];
   if (dxmt && config.reshade) {
@@ -90,10 +105,50 @@ export async function* launchHygProgram({
   await resetWebviewRenderer(wine, server);
   await wine.setProps(config);
   const logDir = resolve("logs");
-  await mkdirp(logDir);
   const runId = `${server.id}-${Date.now()}`;
+  const diagnosticsDir = join(wine.prefix, "yaaglm-logs", server.id, runId);
+  await mkdirp(logDir);
+  await mkdirp(diagnosticsDir);
+  const unityLog = join(diagnosticsDir, "Player.log");
   const launchScript = join(logDir, `${runId}.bat`);
   const logfile = join(logDir, `game_${runId}.log`);
+  const controller = new AbortController();
+  let stopLogTail: (() => void) | undefined;
+  let preparedDxmt = false;
+  let deferDxmtRecovery = false;
+
+  function launchError(reason: string) {
+    return new TaskFailedError(
+      chinese
+        ? `${reason}\n游戏日志：${unityLog}\nWine 日志：${logfile}`
+        : `${reason}\nGame log: ${unityLog}\nWine log: ${logfile}`
+    );
+  }
+
+  async function finishWineSession() {
+    try {
+      await wine.waitUntilServerOff(5_000);
+    } catch (error) {
+      deferDxmtRecovery = true;
+      throw error;
+    }
+  }
+
+  async function failLaunch(reason: string): Promise<never> {
+    controller.abort();
+    try {
+      await finishWineSession();
+    } catch (error) {
+      await log(
+        `[hyg] Wine cleanup ended after startup failure: ${String(error)}`
+      );
+    }
+    throw launchError(reason);
+  }
+
+  const graphicsFailure = chinese
+    ? "Direct3D 11 初始化失败。请检查此游戏使用的 Wine 和渲染后端。"
+    : "Direct3D 11 initialization failed. Check this game's Wine runtime and graphics backend.";
   try {
     await writeFile(
       launchScript,
@@ -101,82 +156,151 @@ export async function* launchHygProgram({
         "@echo off",
         "setlocal DisableDelayedExpansion",
         'cd /d "%YAAGLM_GAME_DIR%" || exit /b 1',
-        `".\\${server.executable}" ${args.join(" ")}`,
+        `"%YAAGLM_GAME_EXE%" -force-d3d11 -logFile "%YAAGLM_GAME_LOG%" ${args.join(
+          " "
+        )}`,
         "",
       ].join("\r\n")
     );
     if (dxmt) {
+      preparedDxmt = true;
       await wine.setNVExtension();
       yield* patchProgram(gameDir, wine, server, config, undefined, storage);
     }
-    let launchError: unknown;
+    const graphicsFailed = new Promise<"graphics-failed">(signal => {
+      stopLogTail = createLogFileTail({
+        getGameTarget: () => undefined,
+        getManualPaths: () => [unityLog, logfile],
+        onLine(line) {
+          const message = line.trim();
+          if (/^Version:\s+Direct3D 11\.0\b/i.test(message)) {
+            stopLogTail?.();
+          } else if (
+            /^(?:Failed to initialize graphics\.?|(?:PlayerInitEngineGraphics: )?InitializeEngineGraphics failed)$/i.test(
+              message
+            )
+          ) {
+            signal("graphics-failed");
+            stopLogTail?.();
+          }
+        },
+      });
+    });
     const proxy = config.proxyEnabled
       ? normalizeHttpProxy(config.proxyHost)
       : "";
-    const process = wine
-      .exec2(
-        "cmd",
-        ["/c", wine.toWinePath(launchScript)],
-        {
-          MTL_HUD_ENABLED: config.metalHud ? "1" : "0",
-          ...(dxmt
-            ? {
-                WINEMSYNC: "1",
-                DXMT_LOG_PATH: resolve("."),
-                DXMT_CONFIG: [
-                  dxmtFrameRateOverride(config.dxmtRefreshRate),
-                  config.vsyncDisable ? "dxgi.syncInterval=0;" : "",
-                  config.metalFxEnable
-                    ? `d3d11.metalSpatialUpscaleFactor=${config.metalFxFactor};`
-                    : "",
-                  "dxgi.customVendorId=10de;dxgi.customDeviceId=2684",
-                ].join(""),
-                DXMT_CONFIG_FILE: resolve("dxmt.conf"),
-                DXMT_ENABLE_NVEXT: "1",
-                DXMT_METALFX_SPATIAL_SWAPCHAIN: config.metalFxEnable
-                  ? "1"
-                  : "0",
-                GST_PLUGIN_FEATURE_RANK: "atdec:MAX,avdec_h264:MAX",
-              }
-            : { WINEESYNC: "1" }),
-          HTTP_PROXY: proxy,
-          HTTPS_PROXY: proxy,
-          ...getCustomEnvironmentVariables(config),
-          YAAGLM_GAME_DIR: wine.toWinePath(gameDir),
-        },
-        logfile
-      )
-      .catch(error => {
-        launchError = error;
-      });
-
-    const start = await monitor.waitForStart(
-      dxmt ? undefined : { timeoutMs: 180_000 }
-    );
+    const processFailed = new Promise<"process-failed">(signal => {
+      void wine
+        .exec2(
+          "cmd",
+          ["/c", wine.toWinePath(launchScript)],
+          {
+            MTL_HUD_ENABLED: config.metalHud ? "1" : "0",
+            ...(dxmt
+              ? {
+                  WINEMSYNC: "1",
+                  DXMT_LOG_PATH: diagnosticsDir,
+                  DXMT_CONFIG: [
+                    dxmtFrameRateOverride(config.dxmtRefreshRate),
+                    config.vsyncDisable ? "dxgi.syncInterval=0;" : "",
+                    config.metalFxEnable
+                      ? `d3d11.metalSpatialUpscaleFactor=${config.metalFxFactor};`
+                      : "",
+                    "dxgi.customVendorId=10de;dxgi.customDeviceId=2684",
+                  ].join(""),
+                  DXMT_CONFIG_FILE: resolve("dxmt.conf"),
+                  DXMT_ENABLE_NVEXT: "1",
+                  DXMT_METALFX_SPATIAL_SWAPCHAIN: config.metalFxEnable
+                    ? "1"
+                    : "0",
+                  GST_PLUGIN_FEATURE_RANK: "atdec:MAX,avdec_h264:MAX",
+                  WINEDLLOVERRIDES: config.reshade
+                    ? "d3d10core,d3d11,winemetal=b;dxgi=n,b"
+                    : "d3d10core,d3d11,dxgi,winemetal=b",
+                }
+              : { WINEESYNC: "1" }),
+            HTTP_PROXY: proxy,
+            HTTPS_PROXY: proxy,
+            ...getCustomEnvironmentVariables(config),
+            YAAGLM_GAME_DIR: wine.toWinePath(gameDir),
+            YAAGLM_GAME_EXE: wine.toWinePath(executable),
+            YAAGLM_GAME_LOG: wine.toWinePath(unityLog),
+          },
+          logfile
+        )
+        .catch(() => signal("process-failed"));
+    });
+    const waitForStartup = (timeoutMs: number) =>
+      Promise.race([
+        monitor.waitForStart({ timeoutMs, signal: controller.signal }),
+        processFailed,
+        graphicsFailed,
+      ]);
+    let start = await waitForStartup(dxmt ? 45_000 : 180_000);
+    if (start === "unknown") start = await waitForStartup(8_000);
+    if (start === "graphics-failed") {
+      await failLaunch(graphicsFailure);
+    }
+    if (start === "process-failed") {
+      await failLaunch(
+        chinese
+          ? "游戏进程在启动完成前结束。"
+          : "The game process ended before startup completed."
+      );
+    }
+    if (start === "unknown") {
+      deferDxmtRecovery = !(await wine.waitForWineServerExit({
+        timeoutMs: 5_000,
+      }));
+      throw launchError(
+        chinese
+          ? "无法确认游戏是否已启动。请检查游戏窗口或日志。"
+          : "Could not confirm that the game started. Check the game window or logs."
+      );
+    }
     if (start === "timed-out") {
-      await wine.killAll();
-      if (launchError) throw launchError;
-      throw new TaskFailedError(
-        "The game did not start within the startup timeout."
+      await failLaunch(
+        chinese
+          ? "游戏进程启动超时。"
+          : "The game process did not start before the timeout."
       );
     }
     yield ["setStateText", "GAME_RUNNING"];
-    const exit = await monitor.waitForExit();
+    const exit = await Promise.race([
+      monitor.waitForExit({ signal: controller.signal }),
+      graphicsFailed,
+    ]);
+    if (exit === "graphics-failed") {
+      await failLaunch(graphicsFailure);
+    }
     if (exit === "unknown") {
-      await wine.waitForWineServerExit({ timeoutMs: 0 });
+      deferDxmtRecovery = !(await wine.waitForWineServerExit({
+        timeoutMs: 5_000,
+      }));
+      if (deferDxmtRecovery) {
+        throw launchError(
+          chinese
+            ? "无法确认游戏是否已退出。请关闭游戏后重试。"
+            : "Could not confirm that the game exited. Close the game before trying again."
+        );
+      }
     } else {
-      await wine.waitForWineServerExit({ timeoutMs: 5_000 });
+      await finishWineSession();
     }
     if (exit === "crashed") yield ["setStateText", "GAME_CRASHED"];
-    await process;
-    if (launchError) await log(String(launchError));
   } finally {
-    await removeFileIfExists(launchScript);
-    if (dxmt) {
-      try {
-        yield* patchRevertProgram(gameDir, wine, server, config, storage);
-      } finally {
-        await wine.clearNVExtension();
+    controller.abort();
+    stopLogTail?.();
+    try {
+      await removeFileIfExists(launchScript);
+    } finally {
+      if (preparedDxmt && !deferDxmtRecovery) {
+        yield ["setStateText", "REVERT_PATCHING"];
+        try {
+          yield* patchRevertProgram(gameDir, wine, server, config, storage);
+        } finally {
+          await wine.clearNVExtension();
+        }
       }
     }
   }

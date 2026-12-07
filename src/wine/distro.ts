@@ -307,21 +307,65 @@ async function getCustomWineDistributions(): Promise<WineDistribution[]> {
     }
     roots.add(wine.root);
     const id = getCustomWineId(wine.root);
-    const hasD3DMetal = await fileOrDirExists(
-      join(wine.root, "lib/external/D3DMetal.framework/D3DMetal")
-    );
     distributions.push({
       id,
       displayName: entry.name,
       remoteUrl: "",
-      attributes: hasD3DMetal
-        ? { renderBackend: "d3dmetal", supportsD3d12: true }
-        : {},
+      attributes: await detectCustomWineGraphics(wine.root, wine.binary),
       systemWineRoot: registerSystemWineRoot(id, wine.root),
       customWine: entry,
     });
   }
   return distributions;
+}
+
+async function detectCustomWineGraphics(
+  root: string,
+  binary: string
+): Promise<Partial<WineDistributionAttributes>> {
+  if (
+    await fileOrDirExists(
+      join(root, "lib/external/D3DMetal.framework/D3DMetal")
+    )
+  ) {
+    return { renderBackend: "d3dmetal", supportsD3d12: true };
+  }
+
+  const dxmtArchitectures = [
+    { host: "arm64", wine: "aarch64" },
+    { host: "x86_64", wine: "x86_64" },
+  ] as const;
+  const installed = (
+    await Promise.all(
+      dxmtArchitectures.map(async architecture => {
+        const windows = join(
+          root,
+          `lib/wine/${architecture.wine}-windows/winemetal.dll`
+        );
+        const unix = join(
+          root,
+          `lib/wine/${architecture.wine}-unix/winemetal.so`
+        );
+        if ((await fileOrDirExists(windows)) && (await fileOrDirExists(unix))) {
+          return architecture.host;
+        }
+        return undefined;
+      })
+    )
+  ).filter(architecture => architecture !== undefined);
+  if (installed.length === 1) {
+    return { renderBackend: "dxmt", architecture: installed[0] };
+  }
+  if (installed.length > 1) {
+    // A custom root may contain DLLs for both Wine builds. Follow the loader
+    // so the launcher does not replace libraries for the inactive architecture.
+    const loader = await exec(["/usr/bin/lipo", "-archs", binary]).catch(
+      () => undefined
+    );
+    const architecture = installed.find(arch => loader?.stdOut.trim() === arch);
+    if (architecture) return { renderBackend: "dxmt", architecture };
+  }
+  return {};
 }
 
 export type WineStatus =

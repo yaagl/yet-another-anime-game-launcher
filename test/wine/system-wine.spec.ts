@@ -77,6 +77,20 @@ describe("custom Wine discovery", () => {
     ]);
   });
 
+  it("keeps the distribution root when the loader links to a nested app", async () => {
+    const loader = "/Wine/lib/wine/aarch64-unix/wine.app/Contents/MacOS/wine";
+    vi.mocked(exec).mockResolvedValue({ stdOut: loader + "\n" } as never);
+    vi.mocked(stats).mockImplementation(async path => {
+      if (path === loader || path === "/Wine/bin/wineserver")
+        return {} as never;
+      throw new Error("missing");
+    });
+    await expect(findConfiguredWine("/Wine/bin/wine")).resolves.toEqual({
+      binary: loader,
+      root: "/Wine",
+    });
+  });
+
   it.each(["", "  "])("ignores an empty path", async path => {
     await expect(findConfiguredWine(path)).resolves.toBeUndefined();
     expect(exec).not.toHaveBeenCalled();
@@ -87,6 +101,19 @@ describe("custom Wine discovery", () => {
     await expect(findConfiguredWine("/alias/wine64")).resolves.toBeUndefined();
     vi.mocked(exec).mockRejectedValueOnce(new Error("permission denied"));
     await expect(findConfiguredWine("/alias/wine64")).resolves.toBeUndefined();
+  });
+
+  it("rejects a loader in a distribution without wineserver", async () => {
+    vi.mocked(stats).mockRejectedValue(new Error("missing wineserver"));
+    vi.mocked(stats).mockResolvedValueOnce({} as never);
+
+    await expect(
+      findConfiguredWine("/Wine/bin/wine64")
+    ).resolves.toBeUndefined();
+    expect(vi.mocked(stats).mock.calls).toEqual([
+      ["/Wine/bin/wine64"],
+      ["/Wine/bin/wineserver"],
+    ]);
   });
 
   it("generates stable identifiers per installation root", () => {

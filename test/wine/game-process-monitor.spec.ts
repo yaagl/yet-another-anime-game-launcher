@@ -182,6 +182,30 @@ describe("Wine game process monitor", () => {
     ).resolves.toBe("started");
   });
 
+  it("stops startup and exit polling when the launch task aborts", async () => {
+    const controller = new AbortController();
+    const listProcesses = vi.fn(async () => {
+      controller.abort();
+      return [{ pid: "10", name: "Target.exe" }];
+    });
+    const sleep = vi.fn(async () => undefined);
+    const monitor = createGameProcessMonitor({
+      executable: "Target.exe",
+      listProcesses,
+      sleep,
+      log: async () => undefined,
+    });
+
+    await expect(
+      monitor.waitForStart({ signal: controller.signal, initialDelayMs: 0 })
+    ).resolves.toBe("unknown");
+    await expect(
+      monitor.waitForExit({ signal: controller.signal })
+    ).resolves.toBe("unknown");
+    expect(listProcesses).toHaveBeenCalledOnce();
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
   it("waits for stable disappearance and ignores a one-sample gap", async () => {
     const samples = [
       [

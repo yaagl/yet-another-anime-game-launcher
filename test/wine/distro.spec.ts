@@ -120,6 +120,62 @@ describe("Wine distribution discovery and activation", () => {
     );
   });
 
+  it.each([
+    ["x86_64", "x86_64"],
+    ["arm64", "aarch64"],
+  ] as const)(
+    "recognizes an imported %s DXMT build with both runtime files",
+    async (architecture, wineArchitecture) => {
+      vi.mocked(readCustomWineEntries).mockResolvedValue([
+        { name: "Imported Wine", binary: "/imported/bin/wine" },
+        { name: "Incomplete Wine", binary: "/incomplete/bin/wine" },
+      ]);
+      vi.mocked(findConfiguredWine).mockImplementation(async binary => ({
+        root: binary.startsWith("/imported") ? "/imported" : "/incomplete",
+        binary,
+      }));
+      vi.mocked(fileOrDirExists).mockImplementation(
+        async path =>
+          path.endsWith(`/${wineArchitecture}-windows/winemetal.dll`) ||
+          path === `/imported/lib/wine/${wineArchitecture}-unix/winemetal.so`
+      );
+
+      const distributions = await getWineDistributions();
+      expect(distributions.find(d => d.id === "/imported")?.attributes).toEqual(
+        {
+          renderBackend: "dxmt",
+          architecture,
+        }
+      );
+      expect(
+        distributions.find(d => d.id === "/incomplete")?.attributes
+      ).toEqual({});
+    }
+  );
+
+  it("uses the loader architecture if both DXMT pairs are present", async () => {
+    vi.mocked(readCustomWineEntries).mockResolvedValue([
+      { name: "Imported Wine", binary: "/imported/bin/wine" },
+    ]);
+    vi.mocked(findConfiguredWine).mockResolvedValue({
+      root: "/imported",
+      binary: "/imported/bin/wine",
+    });
+    vi.mocked(fileOrDirExists).mockImplementation(async path =>
+      /\/winemetal\.(dll|so)$/.test(path)
+    );
+    vi.mocked(exec).mockImplementation(async command => ({
+      stdOut: command[0] === "/usr/bin/lipo" ? "x86_64\n" : "",
+      stdErr: "",
+      exitCode: 0,
+    }));
+    const distributions = await getWineDistributions();
+    expect(distributions.find(d => d.id === "/imported")?.attributes).toEqual({
+      renderBackend: "dxmt",
+      architecture: "x86_64",
+    });
+  });
+
   it("keeps a legacy Wine directory out of the new managed D3DMetal root", async () => {
     values = {
       wine_state: "ready",
