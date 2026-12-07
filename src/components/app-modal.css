@@ -201,6 +201,70 @@
   background: rgba(var(--app-ink), 0.14) !important;
 }
 
+.sophon-install-modal {
+  --sophon-option-accent: var(
+    --hyp-accent,
+    var(--hope-colors-primary9, #ffb224)
+  );
+  --sophon-option-edge: #e4b758;
+}
+
+:root[data-launcher-appearance="light"] .sophon-install-modal {
+  --sophon-option-edge: #8a5700;
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+  .sophon-install-modal,
+  :root[data-launcher-appearance="light"] .sophon-install-modal {
+    --sophon-option-edge: color-mix(
+      in srgb,
+      var(--sophon-option-accent) 45%,
+      rgb(var(--app-ink))
+    );
+  }
+}
+
+.sophon-install-modal .sophon-install-option {
+  border: 1px solid rgba(var(--app-ink), 0.15);
+  background: rgba(var(--app-ink), 0.045);
+  color: rgb(var(--app-ink));
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sophon-install-modal
+  .sophon-install-option:hover:not([data-disabled="true"]):not(
+    [data-selected="true"]
+  ) {
+  border-color: rgba(var(--app-ink), 0.3);
+}
+
+.sophon-install-modal .sophon-install-option[data-selected="true"] {
+  border-color: var(--sophon-option-edge);
+  background: rgba(255, 178, 36, 0.14);
+  background: color-mix(in srgb, var(--sophon-option-accent) 14%, transparent);
+}
+
+.sophon-install-modal .sophon-install-option:focus-within {
+  outline: 2px solid var(--sophon-option-edge);
+  outline-offset: 2px;
+}
+
+.sophon-install-modal .sophon-install-option[data-disabled="true"],
+.sophon-install-modal .sophon-install-option input:disabled {
+  cursor: default;
+}
+
+.sophon-install-modal .sophon-install-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--sophon-option-edge);
+  color-scheme: var(--app-color-scheme, dark);
+  cursor: inherit;
+}
+
 .app-modal-content .display-mode-toggle {
   display: inline-flex;
   align-items: center;

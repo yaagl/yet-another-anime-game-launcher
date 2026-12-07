@@ -171,37 +171,14 @@ export function SophonInstallModal(props: {
   const voiceLocked = (pack: string) =>
     busy() || resuming() || installedVoicePacks().includes(pack);
 
+  const optionDetailColor = "var(--app-muted-ink, rgba(var(--app-ink), 0.72))";
   const optionStyle = {
+    class: "sophon-install-option",
     display: "flex",
     minW: 0,
     gap: "$2",
     p: "$3",
-    borderWidth: "1px",
-    borderColor: "$neutral5",
     borderRadius: "$lg",
-    bg: "$neutral2",
-    color: "$neutral12",
-    cursor: "pointer",
-    transition: "background-color 0.15s, border-color 0.15s",
-    _hover: { borderColor: "$neutral7" },
-    _focusWithin: { outline: "2px solid $primary8", outlineOffset: "2px" },
-    css: {
-      "&[data-selected=true]": {
-        bg: "$primary2",
-        borderColor: "$primary7",
-      },
-      "&[data-disabled=true]": { cursor: "default" },
-      "& input": {
-        width: "16px",
-        height: "16px",
-        margin: 0,
-        flexShrink: 0,
-        accentColor: "var(--hope-colors-primary9)",
-        cursor: "inherit",
-        colorScheme: "light",
-        _dark: { colorScheme: "dark" },
-      },
-    },
   };
   const choiceGrid = {
     display: "grid",
@@ -404,7 +381,7 @@ export function SophonInstallModal(props: {
                       <Text
                         as="span"
                         size="sm"
-                        color="$neutral11"
+                        color={optionDetailColor}
                         ml="auto"
                         flexShrink={0}
                       >
@@ -416,7 +393,7 @@ export function SophonInstallModal(props: {
                         id={`${id}-${option.mode}-description`}
                         fontSize="13px"
                         lineHeight="1.5"
-                        color="$neutral11"
+                        color={optionDetailColor}
                         css={{
                           whiteSpace: "pre-line",
                           overflowWrap: "anywhere",
@@ -462,7 +439,12 @@ export function SophonInstallModal(props: {
                       <Text as="span" size="sm" fontWeight={500}>
                         {voiceLabels[pack.id]?.[zh ? 1 : 0] ?? pack.id}
                         <Show when={installedVoicePacks().includes(pack.id)}>
-                          <Text as="span" size="xs" color="$neutral11" ml="$1">
+                          <Text
+                            as="span"
+                            size="xs"
+                            color={optionDetailColor}
+                            ml="$1"
+                          >
                             {zh ? "已安装" : "Installed"}
                           </Text>
                         </Show>
@@ -470,7 +452,7 @@ export function SophonInstallModal(props: {
                       <Text
                         as="span"
                         size="sm"
-                        color="$neutral11"
+                        color={optionDetailColor}
                         ml="auto"
                         flexShrink={0}
                       >
@@ -517,18 +499,18 @@ export function SophonInstallModal(props: {
                       <Text as="span" size="sm">
                         {props.locale.get("SETTING_USE_RECOMMENDED_WINE")}
                       </Text>
-                      <Text as="span" size="xs" color="$neutral11">
+                      <Text as="span" size="xs" color={optionDetailColor}>
                         {wine.versions()}
                       </Text>
                       <Show when={wine.switchesGlobal()}>
-                        <Text as="span" size="xs" color="$neutral11">
+                        <Text as="span" size="xs" color={optionDetailColor}>
                           {props.locale.get(
                             "SETTING_RECOMMENDED_WINE_SWITCHES_GLOBAL"
                           )}
                         </Text>
                       </Show>
                       <Show when={wine.disabled()}>
-                        <Text as="span" size="xs" color="$neutral11">
+                        <Text as="span" size="xs" color={optionDetailColor}>
                           {props.locale.get("SETTING_WINE_VERSION_UPDATE_BUSY")}
                         </Text>
                       </Show>
