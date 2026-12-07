@@ -174,11 +174,8 @@ jobs:
         if: ${{ !inputs.cn_arm64_app_only }}
         run: |
           for arch in arm64 x64 universal; do
-            test "$(find "release-assets/$arch" -maxdepth 1 -name '*.dmg' | wc -l | tr -d ' ')" -eq 12
+            YAAGL_BUILD_ARCH="$arch" bash scripts/build-release.sh --verify-assets
           done
-          test "$(find release-assets/arm64 -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')" -eq 12
-          test "$(find release-assets/x64 -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')" -eq 12
-          test "$(find release-assets/universal -maxdepth 1 -name '*.tar.gz' | wc -l | tr -d ' ')" -eq 24
 
       - name: Read channel distribution name
         if: ${{ !inputs.cn_arm64_app_only }}
@@ -203,6 +200,12 @@ jobs:
             # Yaaglm ${{ needs.resolve.outputs.tag }}
 
             ## 主要更新 / Major Changes
+
+            **PP 1.0.0+（Alpha）** 支持国服和国际服，包含专属启动页、游戏安装与导入、语音包选择，以及分区保存的启动设置。启动时请选择支持 DXMT 或 D3DMetal 的 Wine 运行时。\
+            **PP 1.0.0+ (alpha)** supports CN and Global with dedicated launcher pages, installation and import, voice pack selection, and per-region launch settings. Select a Wine runtime with DXMT or D3DMetal to launch the game.
+
+            国服可下载独立版 `hygcn` 或合并版 `mhycn`，国际服可下载独立版 `hygos` 或合并版 `mhyos`。`all` 同时包含两个区服。\
+            Use `hygcn` or `mhycn` for CN and `hygos` or `mhyos` for Global. The `all` edition includes both regions.
 
             请参阅本次版本的提交记录。\
             See the commits included in this release.
@@ -255,8 +258,6 @@ jobs:
               `arm64` is recommended for Apple Silicon Macs; `x64` for Intel Macs; use `universal` if you are unsure.
             - 多版本入口优先推荐。\
               The multi-game entry is recommended.
-            - PP 1.0.0+ 国服和国际服为 alpha 支持。\
-              PP 1.0.0+ support is alpha for both CN and global clients.
           files: |
             release-assets/arm64/*.dmg
             release-assets/x64/*.dmg
@@ -268,8 +269,8 @@ jobs:
       - name: Verify CN arm64 app archive
         if: ${{ inputs.cn_arm64_app_only }}
         run: |
+          YAAGL_BUILD_ARCH=arm64 YAAGL_CN_ARM64_APP_ONLY=1 bash scripts/build-release.sh --verify-assets
           archive=release-assets/arm64/Yaaglm.CN.app-arm64.tar.gz
-          test -s "$archive"
           test "$(find release-assets -type f | wc -l | tr -d ' ')" -eq 1
           tar -tf "$archive" 'Yaaglm CN.app/Contents/Info.plist'
 
@@ -286,8 +287,8 @@ jobs:
           target_commitish: ${{ needs.resolve.outputs.sha }}
           fail_on_unmatched_files: true
           body: |
-            国服合并版，适用于 Apple Silicon Mac。解压后将 `Yaaglm CN.app` 放入「应用程序」。应用继续使用原有的 CN 版数据目录。
-            CN multi-game release for Apple Silicon. Extract `Yaaglm CN.app` and move it to Applications. It uses the existing CN app data directory.
+            国服合并版，适用于 Apple Silicon Mac，包含 PP 1.0.0+ 国服（Alpha）。解压后将 `Yaaglm CN.app` 放入「应用程序」。应用继续使用原有的 CN 版数据目录。\
+            CN multi-game release for Apple Silicon, including PP 1.0.0+ CN (alpha). Extract `Yaaglm CN.app` and move it to Applications. It uses the existing CN app data directory.
           files: release-assets/arm64/Yaaglm.CN.app-arm64.tar.gz
 
       - name: Preserve release assets after an upload failure
