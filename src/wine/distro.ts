@@ -60,6 +60,15 @@ const GPTK_WINE_ROOT = `${GPTK_APP_PATH}/Contents/Resources/wine`;
 export const RECOMMENDED_WINE_DISTRO_ID =
   "11.0-1-crossover-signed-experimental";
 
+/**
+ * Apple Silicon build recommended instead of the x86_64 Crossover build.
+ * It is the same entry as the first `YAAGL_BUILTIN_WINE` item.
+ */
+export const ARM64_RECOMMENDED_WINE_DISTRO_ID = "wine-11-22-alpha-1-arm64";
+
+/** Host facts detected at boot; an empty object means "unknown host". */
+let recommendedWineHost: WineHostCriteria = {};
+
 const RECOMMENDED_WINE_DISTRO: WineDistribution = {
   id: RECOMMENDED_WINE_DISTRO_ID,
   displayName: "Wine 11.0-1 Crossover (signed, experimental)",
@@ -75,8 +84,57 @@ const RECOMMENDED_WINE_DISTRO: WineDistribution = {
   },
 };
 
+/**
+ * Picks the recommended Wine for the host detected at boot.
+ *
+ * Apple Silicon on a macOS release the arm64 build supports gets Wine 11.22;
+ * Intel Macs, older macOS releases and hosts whose facts cannot be detected
+ * keep the x86_64 Crossover build.
+ */
 export function resolveRecommendedWineDistro(): WineDistribution {
+  const arm64Distro = YAAGL_BUILTIN_WINE.find(
+    distro => distro.id === ARM64_RECOMMENDED_WINE_DISTRO_ID
+  );
+  if (
+    arm64Distro &&
+    recommendedWineHost.architecture === "arm64" &&
+    meetsMinimumMacOS(recommendedWineHost, arm64Distro)
+  ) {
+    return arm64Distro;
+  }
   return RECOMMENDED_WINE_DISTRO;
+}
+
+/**
+ * Detects the host architecture and macOS version once at boot so the
+ * synchronous `resolveRecommendedWineDistro()` used by UI and settings stays
+ * cheap.
+ */
+export async function initRecommendedWineDistro(
+  detectHost: () => Promise<WineHostCriteria> = detectWineHost
+): Promise<WineDistribution> {
+  recommendedWineHost = await detectHost().catch(() => ({}));
+  return resolveRecommendedWineDistro();
+}
+
+/**
+ * Requires both a known macOS version and one the build declares it supports.
+ * An unknown version stays on the x86_64 build instead of guessing.
+ */
+function meetsMinimumMacOS(
+  host: WineHostCriteria,
+  distribution: WineDistribution
+): boolean {
+  const minimum = distribution.attributes.minimumMacOSVersion;
+  if (!minimum) return true;
+  if (!host.macOSVersion) return false;
+  const version = coerce(host.macOSVersion);
+  if (!version) return false;
+  try {
+    return gte(version, minimum);
+  } catch {
+    return false;
+  }
 }
 
 export const YAAGL_BUILTIN_WINE: WineDistribution[] = [
