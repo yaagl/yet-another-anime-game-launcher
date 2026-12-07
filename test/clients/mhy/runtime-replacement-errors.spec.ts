@@ -182,7 +182,22 @@ it("restores the DXMT originals after the first runtime copy fails", async () =>
     wineRoot: "/wine",
     attributes: { renderBackend: "dxmt", architecture: "arm64" },
   } as unknown as Wine;
-  const server = { id: "hyg_cn", patched: [], added: [], removed: [] } as Server;
+  const server: Server = {
+    id: "hyg_cn",
+    update_url: "",
+    adv_url: "",
+    cps: "",
+    channel_id: 1,
+    subchannel_id: 1,
+    product_name: "HYG",
+    executable: "Game.exe",
+    dataDir: "Game_Data",
+    THE_REAL_COMPANY_NAME: "Company",
+    patched: [],
+    added: [],
+    removed: [],
+    hosts: "",
+  };
   const config = configWith([]);
   let patchState: string | null = null;
   const storage: Storage = {
