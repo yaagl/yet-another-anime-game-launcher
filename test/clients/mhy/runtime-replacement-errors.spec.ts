@@ -24,8 +24,12 @@ vi.mock("@runtime/patching", () => ({
 
 import { fileOrDirExists } from "@platform/neutralino";
 import { exec } from "@runtime/command-runner";
+import { cp, forceMove } from "@runtime/macos-filesystem";
+import type { Storage } from "@runtime/storage";
 import {
   applyMhypBaseReplacement,
+  patchProgram,
+  patchRevertProgram,
   RuntimeReplacementConfigInvalidError,
   RuntimeReplacementFileMissingError,
   RuntimeReplacementImpossibleError,
@@ -33,6 +37,9 @@ import {
   withoutRuntimeReplacements,
 } from "@src/clients/mhy/patch";
 import type { Config } from "@config";
+import type { Server } from "@constants";
+import type { Wine } from "@wine";
+import { DXMT_FILES } from "@wine/runtime-resources";
 
 const gameDir = "/Games/AnimeGame";
 const source = "/tmp/replacement.dll";
@@ -167,4 +174,45 @@ describe("runtime replacement failures", () => {
     expect(disabled.workaround4).toBe(false);
     expect(disabled.mhypBaseReplacementPath).toBe("");
   });
+});
+
+it("restores the DXMT originals after the first runtime copy fails", async () => {
+  const wine = {
+    prefix: "/prefix",
+    wineRoot: "/wine",
+    attributes: { renderBackend: "dxmt", architecture: "arm64" },
+  } as unknown as Wine;
+  const server = { id: "hyg_cn", patched: [], added: [], removed: [] } as Server;
+  const config = configWith([]);
+  let patchState: string | null = null;
+  const storage: Storage = {
+    async getKey() {
+      if (patchState === null) throw new Error("Missing patch marker");
+      return patchState;
+    },
+    async getKeyOrDefault(_key, fallback) {
+      return patchState ?? fallback;
+    },
+    async setKey(_key, value) {
+      patchState = value;
+    },
+  };
+  const firstLibrary = `/wine/lib/wine/aarch64-windows/${DXMT_FILES[0]}`;
+  const backup = firstLibrary + ".bak";
+  fileOrDirExistsMock.mockImplementation(async path => path === backup);
+  vi.mocked(cp).mockRejectedValueOnce(new Error("Copy interrupted"));
+
+  const apply = patchProgram(gameDir, wine, server, config, undefined, storage);
+  await expect(apply.next()).rejects.toThrow("Copy interrupted");
+  expect(patchState).toBe("pending:/prefix");
+  expect(forceMove).toHaveBeenCalledWith(firstLibrary, backup);
+  vi.mocked(forceMove).mockClear();
+
+  const revert = patchRevertProgram(gameDir, wine, server, config, storage);
+  for await (const _step of revert) {
+    // Drain the progress commands to perform the restore.
+  }
+  expect(forceMove).toHaveBeenCalledTimes(1);
+  expect(forceMove).toHaveBeenCalledWith(backup, firstLibrary);
+  expect(patchState).toBeNull();
 });

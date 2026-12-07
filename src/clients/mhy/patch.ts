@@ -79,12 +79,14 @@ export async function* patchProgram(
   // The patch installs files into both the game directory and the Wine
   // prefix, so the marker is bound to the prefix it was applied to. A game
   // that switches to its own prefix must be patched again.
-  if (
-    (await storage.getKeyOrDefault("patched", "NOTFOUND")) == wine.prefix &&
-    wine.prefix != ""
-  ) {
+  const patchState = await storage.getKeyOrDefault("patched", "");
+  if (patchState === wine.prefix && wine.prefix !== "") {
     yield* report(1, 1, "启动阶段：已检测到补丁状态，跳过重复应用");
     return;
+  }
+  const pendingPatch = `pending:${wine.prefix}`;
+  if (patchState === pendingPatch) {
+    yield* patchRevertProgram(gameDir, wine, server, config, storage);
   }
 
   const patchFileSteps = server.patched.length * 4;
@@ -164,6 +166,9 @@ export async function* patchProgram(
   // own d3d11/d3d12/dxgi and reads the prefix gpuinfo override) must keep
   // their shipped libraries, otherwise D3D12 and the NVIDIA spoof break.
   if (usesDxmt) {
+    // An interrupted DXMT install can leave only some of the backups in place.
+    // Record the attempt before moving the first Wine library.
+    await storage.setKey("patched", pendingPatch);
     for (const f of DXMT_FILES) {
       const wineLibPath = wineLibraryPath(
         wine,
@@ -348,7 +353,10 @@ export async function* patchRevertProgram(
         wine,
         `lib/wine/${dxmtArchitecture}-windows/${f}`
       );
-      await forceMove(wineLibPath + ".bak", wineLibPath);
+      const backup = wineLibPath + ".bak";
+      if (await fileOrDirExists(backup)) {
+        await forceMove(backup, wineLibPath);
+      }
     }
   }
   if (usesReshade) {
