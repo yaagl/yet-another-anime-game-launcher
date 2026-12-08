@@ -6,7 +6,14 @@ import type { Server } from "@constants";
 import type { Locale } from "@locale";
 import { createLogFileTail } from "@logging/game-log-tail";
 import { log } from "@logging/logger";
-import { removeFileIfExists, resolve, writeFile } from "@platform/neutralino";
+import {
+  readBinary,
+  removeFileIfExists,
+  resolve,
+  writeBinary,
+  writeFile,
+} from "@platform/neutralino";
+import { utf16le } from "@runtime/binary";
 import { mkdirp } from "@runtime/macos-filesystem";
 import type { Storage } from "@runtime/storage";
 import {
@@ -32,25 +39,42 @@ import {
   revertRuntimeReplacements,
 } from "../patch";
 
-async function resetWebviewRenderer(wine: Wine, server: Server) {
+async function fixWebview(wine: Wine, server: Server) {
   const key = getGameRegistryKey(server.id);
   if (!key) return;
-  const registry = await wine
-    .exec2("reg", ["query", key], undefined, undefined, { timeoutMs: 20_000 })
-    .catch(() => undefined);
-  if (!registry) return;
-  const values = new Set([WEBVIEW_RENDER_METHOD_VALUE]);
-  for (const line of registry.stdOut.split(/\r?\n/)) {
-    const [name] = line.trim().split(/\s+/, 1);
-    if (name.startsWith(WEBVIEW_RENDER_METHOD_ABTEST_PREFIX)) values.add(name);
+
+  const reg = [
+    `Windows Registry Editor Version 5.00`,
+    ``,
+    `[${key}]`,
+    `"${WEBVIEW_RENDER_METHOD_VALUE}"=-`,
+  ];
+
+  try {
+    await wine.exec("reg", ["query", key], {}, resolve("fix_webview.log"));
+
+    // the output contains malformed CJK characters
+    const decoder = new TextDecoder("utf-8", { fatal: false });
+    const output = decoder.decode(await readBinary(resolve("fix_webview.log")));
+
+    for (let line of output.split("\n")) {
+      line = line.trim();
+      if (line.startsWith(WEBVIEW_RENDER_METHOD_ABTEST_PREFIX)) {
+        const abtest = line.split(" ", 2)[0];
+        reg.push(`"${abtest}"=-`);
+      }
+    }
+  } catch (e: unknown) {
+    return;
   }
-  for (const name of values) {
-    await wine
-      .exec2("reg", ["delete", key, "/v", name, "/f"], undefined, undefined, {
-        timeoutMs: 5_000,
-      })
-      .catch(() => undefined);
-  }
+
+  await writeBinary(resolve("fix_webview.reg"), utf16le(reg.join("\r\n")));
+  await wine.exec(
+    "reg",
+    ["import", `${wine.toWinePath(resolve("./fix_webview.reg"))}`],
+    {},
+    "/dev/null"
+  );
 }
 
 function resolutionArguments(config: Config) {
@@ -132,7 +156,7 @@ export async function* launchHygProgram({
   if (reshade) {
     yield* checkAndDownloadReshade(aria2, wine, gameDir);
   }
-  await resetWebviewRenderer(wine, server);
+  await fixWebview(wine, server);
   await wine.setProps(config);
   const logDir = resolve("logs");
   const runId = `${server.id}-${Date.now()}`;

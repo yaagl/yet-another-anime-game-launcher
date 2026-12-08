@@ -11,7 +11,12 @@ import type {
   GameProcessMonitorState,
 } from "@wine/game-process-monitor";
 import { createLogFileTail } from "@logging/game-log-tail";
-import { removeFileIfExists, writeFile } from "@platform/neutralino";
+import {
+  readBinary,
+  removeFileIfExists,
+  writeBinary,
+  writeFile,
+} from "@platform/neutralino";
 import {
   blockPrivilegedHosts,
   legacyBlockHosts,
@@ -24,13 +29,20 @@ import {
   RuntimeReplacementConfigInvalidError,
   withoutRuntimeReplacements,
 } from "@src/clients/mhy/patch";
+import { getGameRegistryKey } from "@src/clients/game-data-paths";
 import { launchHygProgram } from "@src/clients/mhy/hyg/program-launch-game";
+import {
+  WEBVIEW_RENDER_METHOD_ABTEST_PREFIX,
+  WEBVIEW_RENDER_METHOD_VALUE,
+} from "@src/clients/secret";
 
 vi.mock("@logging/logger", () => ({ log: vi.fn(async () => undefined) }));
 vi.mock("@logging/game-log-tail", () => ({ createLogFileTail: vi.fn() }));
 vi.mock("@platform/neutralino", () => ({
+  readBinary: vi.fn(async () => new ArrayBuffer(0)),
   removeFileIfExists: vi.fn(async () => undefined),
   resolve: (path: string) => `/launcher/${path}`,
+  writeBinary: vi.fn(async () => undefined),
   writeFile: vi.fn(async () => undefined),
 }));
 vi.mock("@runtime/macos-filesystem", () => ({
@@ -121,11 +133,19 @@ function launch(
     clearNVExtension: vi.fn(async () => undefined),
     waitUntilServerOff: vi.fn(async () => undefined),
     waitForWineServerExit: vi.fn(async () => true),
+    exec: vi.fn<Parameters<Wine["exec"]>, ReturnType<Wine["exec"]>>(
+      async () => ({
+        exitCode: 0,
+        pid: 0,
+        stdErr: "",
+        stdOut: "",
+      })
+    ),
     exec2: vi.fn<Parameters<Wine["exec2"]>, ReturnType<Wine["exec2"]>>(
       program =>
-        program === "reg"
-          ? Promise.resolve({ exitCode: 0, stdOut: "", stdErr: "", pid: 0 })
-          : pending()
+        program === "cmd"
+          ? pending()
+          : Promise.resolve({ exitCode: 0, pid: 0, stdErr: "", stdOut: "" })
     ),
     toWinePath: (path: string) => `Z:${path.replaceAll("/", "\\")}`,
   };
@@ -381,6 +401,61 @@ describe("HYG launch lifecycle", () => {
     expect(monitor.waitForStart).not.toHaveBeenCalled();
     expect(applyRuntimeReplacements).not.toHaveBeenCalled();
     expect(revertRuntimeReplacements).not.toHaveBeenCalled();
+  });
+
+  it("imports webview deletes from a file when the registry log is not UTF-8", async () => {
+    const { program, rawWine } = launch("dxmt");
+    const key = getGameRegistryKey(server.id);
+    if (!key) throw new Error("Missing game registry key");
+    const abtest = `${WEBVIEW_RENDER_METHOD_ABTEST_PREFIX}sample`;
+    const encoded = new TextEncoder().encode(
+      `\nIGNORED_VALUE    REG_SZ    1\n${abtest}    REG_SZ    1\r\n`
+    );
+    const log = new Uint8Array(encoded.length + 1);
+    log[0] = 0xff;
+    log.set(encoded, 1);
+    const payload = log.buffer.slice(
+      log.byteOffset,
+      log.byteOffset + log.byteLength
+    );
+    vi.mocked(readBinary).mockResolvedValueOnce(payload);
+
+    await expect(states(program)).resolves.toContain("GAME_RUNNING");
+    expect(rawWine.exec).toHaveBeenNthCalledWith(
+      1,
+      "reg",
+      ["query", key],
+      {},
+      "/launcher/fix_webview.log"
+    );
+    expect(rawWine.exec).toHaveBeenNthCalledWith(
+      2,
+      "reg",
+      ["import", rawWine.toWinePath("/launcher/./fix_webview.reg")],
+      {},
+      "/dev/null"
+    );
+    expect(
+      rawWine.exec2.mock.calls.some(([command]) => command === "reg")
+    ).toBe(false);
+
+    expect(writeBinary).toHaveBeenCalledWith(
+      "/launcher/fix_webview.reg",
+      expect.any(ArrayBuffer)
+    );
+    const registry = new Uint8Array(
+      vi.mocked(writeBinary).mock.calls[0][1] as ArrayBuffer
+    );
+    expect([...registry.subarray(0, 2)]).toEqual([0xff, 0xfe]);
+    expect(new TextDecoder("utf-16le").decode(registry.subarray(2))).toBe(
+      [
+        "Windows Registry Editor Version 5.00",
+        "",
+        `[${key}]`,
+        `"${WEBVIEW_RENDER_METHOD_VALUE}"=-`,
+        `"${abtest}"=-`,
+      ].join("\r\n")
+    );
   });
 
   it("fails before launching if the runtime has no supported backend", async () => {
