@@ -76,7 +76,7 @@ export function InstallOptions(props: {
       gameSize +
         value.voicePacks
           .filter(pack => voicePacks().includes(pack.id))
-          .reduce((total, pack) => total + pack.size, 0)
+          .reduce((total, pack) => total + pack.size[mode()], 0)
     );
   };
 
@@ -328,7 +328,7 @@ export function InstallOptions(props: {
                           ml="auto"
                           flexShrink={0}
                         >
-                          {humanFileSize(pack.size)}
+                          {humanFileSize(pack.size[mode()])}
                         </Text>
                       </Box>
                     )}

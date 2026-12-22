@@ -5,6 +5,20 @@ export interface InstallSelection {
   voicePacks: string[];
 }
 
+// The languages the Sophon client accepts as voice packs.
+const VOICE_LANGUAGES = {
+  "en-us": "English",
+  "ja-jp": "Japanese",
+  "ko-kr": "Korean",
+  "zh-cn": "Chinese",
+};
+
+// A game may split a language by content: "en-us", "en-us-10103", ...
+// The client takes the language and selects the parts itself.
+function isVoicePackOf(language: string, field: string) {
+  return field === language || field.startsWith(`${language}-`);
+}
+
 interface BranchCategory {
   type: string;
   matching_field: string;
@@ -83,18 +97,22 @@ export async function getInstallOptions(
   });
   if (!modes.some(option => option.mode === "full"))
     throw new Error("No full installation is available for this game.");
-  const names: Record<string, string> = {
-    "en-us": "English",
-    "ja-jp": "Japanese",
-    "ko-kr": "Korean",
-    "zh-cn": "Chinese",
-  };
+  const voiceSize = (language: string, mode: InstallSelection["mode"]) =>
+    fields("CATEGORY_TYPE_AUDIO", `CATEGORY_SCENARIO_${mode.toUpperCase()}`)
+      .filter(field => isVoicePackOf(language, field))
+      .reduce((total, field) => total + size(field), 0);
   return {
     modes,
-    voicePacks: fields("CATEGORY_TYPE_AUDIO").map(id => ({
-      id,
-      label: names[id] ?? id,
-      size: size(id),
-    })),
+    voicePacks: Object.entries(VOICE_LANGUAGES)
+      .filter(([language]) =>
+        fields("CATEGORY_TYPE_AUDIO").some(field =>
+          isVoicePackOf(language, field)
+        )
+      )
+      .map(([id, label]) => ({
+        id,
+        label,
+        size: { full: voiceSize(id, "full"), base: voiceSize(id, "base") },
+      })),
   };
 }
