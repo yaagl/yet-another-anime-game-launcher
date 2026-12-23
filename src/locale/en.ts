@@ -120,6 +120,9 @@ export const en: typeof zh_CN = {
   SETTING_D3D12: "DirectX 12 (D3DMetal)",
   SETTING_D3D12_RUN:
     "Run with DX12 (macOS 27 recommended, not recommended for 16GB or less RAM users)",
+  SETTING_CROSSARCH: "Apple CrossArchitecture",
+  SETTING_CROSSARCH_RUN:
+    "Run x64 code with Apple CrossArchitecture instead of FEX (supported Wine versions only)",
   SETTING_LICENSES: "Licenses",
   SETTING_ENABLE_HDR: "Enable HDR",
 
@@ -133,7 +136,7 @@ export const en: typeof zh_CN = {
   UPDATE_PROMPT_IGNORE: "Ignore Update",
   SETTING_CHECK_UPDATE: "Check for YAAGL Updates",
   ALREADY_LATEST_VERSION: "You are already using the latest version.",
-  D3DMETAL_LICENSE_TITLE: "Game Porting Toolkit 4.0 beta 2 License agreement",
+  D3DMETAL_LICENSE_TITLE: "Game Porting Toolkit {0} License agreement",
   D3DMETAL_LICENSE_LOADING: "Downloading and verifying the license…",
   D3DMETAL_LICENSE_ERROR:
     "Could not load or verify the license. Installation has not started.",

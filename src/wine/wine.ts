@@ -14,6 +14,7 @@ import {
 } from "@utils";
 import { dirname, join } from "path-browserify";
 import { WineDistribution } from "./distro";
+import { getX64Emulator } from "./crossarch";
 
 export async function createWine(options: {
   prefix: string;
@@ -148,7 +149,13 @@ export async function createWine(options: {
     retina: boolean;
     leftCmd: boolean;
     gameControllerFix?: boolean;
+    useCrossarch: boolean;
   }) {
+    const x64Emulator = options.distro.attributes.supportsCrossarch
+      ? `reg add "HKLM\\Software\\Microsoft\\Wow64\\amd64" /ve /t REG_SZ /d ${getX64Emulator(
+          props.useCrossarch
+        )} /f\n`
+      : "";
     const cmd = `@echo off
 cd "%~dp0"
 reg add "HKEY_CURRENT_USER\\Software\\Wine\\Mac Driver" /v RetinaMode /t REG_SZ /d ${
@@ -161,7 +168,7 @@ reg add "HKLM\\System\\CurrentControlSet\\Services\\winebus" /v DisableHidraw /t
       props.gameControllerFix ? 1 : 0
     } /f
 reg add "HKLM\\System\\CurrentControlSet\\Services\\winebus" /v "Enable SDL" /t REG_DWORD /d 1 /f
-`;
+${x64Emulator}`;
     await writeFile(resolve("winedrv_config.bat"), cmd);
     await exec(
       "cmd",

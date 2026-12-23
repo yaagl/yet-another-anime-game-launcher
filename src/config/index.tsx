@@ -34,6 +34,7 @@ import {
   useColorMode,
 } from "@hope-ui/solid";
 import { CURRENT_YAAGL_VERSION, YAAGL_ADVANCED_ENABLE } from "../constants";
+import type { Aria2 } from "@aria2";
 import { Locale } from "../locale";
 import { getWineDistributions, Wine, WineDistribution } from "../wine";
 import { Config } from "./config-def";
@@ -44,6 +45,7 @@ import { createLeftCmdConfig } from "./left-cmd";
 import { createGameControllerFixConfig } from "./game-controller-fix";
 import { createWineDistroConfig } from "./wine-distribution";
 import { createD3D12 } from "./d3d12";
+import { createCrossarch } from "./crossarch";
 import { createMaxFrameRateConfig } from "./max-framerate";
 import createLocaleConfig from "./ui-locale";
 import createFPSUnlock from "./fps-unlock";
@@ -141,6 +143,7 @@ const IconMoon = createIcon({
 });
 
 export async function createConfiguration({
+  aria2,
   wine,
   locale,
   gameInstallDir,
@@ -149,6 +152,7 @@ export async function createConfiguration({
   sophon,
   onCheckUpdate,
 }: {
+  aria2: Aria2;
   wine: Wine;
   locale: Locale;
   gameInstallDir: () => string;
@@ -166,6 +170,12 @@ export async function createConfiguration({
     config,
   });
   const [D3D12] = await createD3D12({ locale, config, wine });
+  const [CA] = await createCrossarch({
+    aria2,
+    locale,
+    config,
+    supported: () => wine.attributes.supportsCrossarch === true,
+  });
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
   const [R] = await createRetinaConfig({ locale, config });
@@ -670,6 +680,8 @@ export async function createConfiguration({
                         <Box {...cardStyle} maxW="650px">
                           <VStack spacing="$4" alignItems="stretch">
                             <WD disabled={props.programBusy} />
+                            <Divider />
+                            <CA />
                           </VStack>
                         </Box>
                       </Box>
@@ -801,9 +813,11 @@ export async function createConfiguration({
 }
 
 export async function createInitialSetupConfiguration({
+  aria2,
   locale,
   defaultWineDistro,
 }: {
+  aria2: Aria2;
   locale: Locale;
   defaultWineDistro: WineDistribution;
 }) {
@@ -824,6 +838,12 @@ export async function createInitialSetupConfiguration({
     locale,
     config,
     supportsD3d12: () => selectedDistro().attributes.supportsD3d12 === true,
+  });
+  const [CA] = await createCrossarch({
+    aria2,
+    locale,
+    config,
+    supported: () => selectedDistro().attributes.supportsCrossarch === true,
   });
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
@@ -1063,6 +1083,8 @@ export async function createInitialSetupConfiguration({
                         </SelectContent>
                       </Select>
                     </FormControl>
+                    <Divider />
+                    <CA />
                   </VStack>
                 </Box>
               </TabPanel>

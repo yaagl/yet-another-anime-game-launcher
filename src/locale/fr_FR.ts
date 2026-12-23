@@ -125,6 +125,9 @@ export const fr_FR: typeof zh_CN = {
   SETTING_D3D12: "DirectX 12 (D3DMetal)",
   SETTING_D3D12_RUN:
     "Exécuter avec DX12 (macOS 27 recommandé, déconseillé aux utilisateurs ayant 16Go de RAM ou moins)",
+  SETTING_CROSSARCH: "Apple CrossArchitecture",
+  SETTING_CROSSARCH_RUN:
+    "Exécuter le code x64 avec Apple CrossArchitecture au lieu de FEX (versions de Wine compatibles uniquement)",
   SETTING_LICENSES: en.SETTING_LICENSES, // TODO: Translate
   SETTING_ENABLE_HDR: "Activer le HDR",
 
@@ -137,8 +140,7 @@ export const fr_FR: typeof zh_CN = {
   UPDATE_PROMPT_IGNORE: "Ignorer la mise à jour",
   SETTING_CHECK_UPDATE: "Rechercher des mises à jour YAAGL",
   ALREADY_LATEST_VERSION: "Vous utilisez déjà la dernière version.",
-  D3DMETAL_LICENSE_TITLE:
-    "Contrat de licence de Game Porting Toolkit 4.0 beta 2",
+  D3DMETAL_LICENSE_TITLE: "Contrat de licence de Game Porting Toolkit {0}",
   D3DMETAL_LICENSE_LOADING: en.D3DMETAL_LICENSE_LOADING,
   D3DMETAL_LICENSE_ERROR: en.D3DMETAL_LICENSE_ERROR,
   D3DMETAL_LICENSE_RETRY: en.D3DMETAL_LICENSE_RETRY,

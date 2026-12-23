@@ -147,6 +147,7 @@ export async function createApp() {
       distro: wineStatus.wineDistribution,
     });
     MainApp = await createLauncher({
+      aria2,
       wine,
       locale,
       github,

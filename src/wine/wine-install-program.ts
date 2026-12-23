@@ -29,6 +29,7 @@ import { createD3DMetalLicenseUI } from "./d3dmetal-license";
 import { createInitialSetupUI } from "./initial-setup";
 import {
   D3DMETAL_RUNTIME_ID,
+  D3DMETAL_TOOLKIT_VERSION,
   loadD3DMetalLicense,
   prepareD3DMetalWine,
   verifyD3DMetalArchive,
@@ -184,6 +185,7 @@ export async function createWineInstallProgram({
     if (targetDistro.id === D3DMETAL_RUNTIME_ID) {
       return createD3DMetalLicenseUI({
         locale,
+        toolkitVersion: D3DMETAL_TOOLKIT_VERSION,
         loadLicense: () => loadD3DMetalLicense(aria2),
         onAccept: () =>
           createCommonUpdateUI(locale, () => program(targetDistro, true)),
@@ -223,6 +225,7 @@ export async function createWineInstallProgram({
   }
 
   return await createInitialSetupUI({
+    aria2,
     locale,
     defaultWineDistro: wineDistro,
     onSelectRecommended: async onBack => {
