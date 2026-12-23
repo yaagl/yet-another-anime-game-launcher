@@ -19,6 +19,7 @@ import {
 } from "@hope-ui/solid";
 import { createIcon } from "@hope-ui/solid";
 import { Show, createEffect, createSignal, onCleanup } from "solid-js";
+import type { Aria2 } from "@aria2";
 import { Locale } from "@locale";
 import { createConfiguration } from "@config";
 import { Github } from "../github";
@@ -74,6 +75,7 @@ const IconSetting = createIcon({
 });
 
 export async function createLauncher({
+  aria2,
   wine,
   locale,
   github,
@@ -106,6 +108,7 @@ export async function createLauncher({
   onCheckUpdate,
   onBusyChange,
 }: {
+  aria2: Aria2;
   wine: Wine;
   locale: Locale;
   github: Github;
@@ -119,6 +122,7 @@ export async function createLauncher({
     else await fatal(error);
   }
   const { UI: ConfigurationUI, config } = await createConfiguration({
+    aria2,
     wine,
     locale,
     gameInstallDir: installDir,

@@ -4,6 +4,7 @@ import { Locale } from "@locale";
 import { Config } from "@config";
 import { Aria2 } from "@aria2";
 import { Wine } from "@wine";
+import { prepareCrossarch } from "../../../wine/crossarch";
 import { getKey } from "@utils";
 import { createSophonGame } from "../../../sophon/game";
 import { launchGameProgram } from "./program-launch-game";
@@ -46,6 +47,7 @@ export async function createHK4EChannelClient({
       if (wine.attributes.renderBackend == "dxmt") {
         yield* checkAndDownloadDXMT(aria2);
       }
+      yield* prepareCrossarch(aria2, wine, config);
       yield* launchGameProgram({
         gameDir: game.installDir(),
         wine,

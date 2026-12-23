@@ -115,6 +115,9 @@ export const zh_CN = {
   SETTING_D3D12: "DirectX 12 (D3DMetal)",
   SETTING_D3D12_RUN:
     "使用 DX12 运行（建议使用 macOS 27，不建议 RAM 为 16GB 或更少的用户使用）",
+  SETTING_CROSSARCH: "Apple CrossArchitecture",
+  SETTING_CROSSARCH_RUN:
+    "使用 Apple CrossArchitecture 代替 FEX 运行 x64 代码（仅限受支持的 Wine 版本）",
   SETTING_LICENSES: "Licenses", // TODO: Translate
   SETTING_ENABLE_HDR: "启用 HDR",
 
@@ -128,7 +131,7 @@ export const zh_CN = {
   UPDATE_PROMPT_IGNORE: "忽略此更新",
   SETTING_CHECK_UPDATE: "检查 YAAGL 更新",
   ALREADY_LATEST_VERSION: "您已在使用最新版本。",
-  D3DMETAL_LICENSE_TITLE: "Game Porting Toolkit 4.0 beta 2 许可协议",
+  D3DMETAL_LICENSE_TITLE: "Game Porting Toolkit {0} 许可协议",
   D3DMETAL_LICENSE_LOADING: "正在获取并验证许可协议…",
   D3DMETAL_LICENSE_ERROR: "无法获取或验证许可协议。安装尚未开始。",
   D3DMETAL_LICENSE_RETRY: "重试",

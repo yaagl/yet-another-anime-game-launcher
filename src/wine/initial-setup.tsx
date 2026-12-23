@@ -12,6 +12,7 @@ import {
 } from "@hope-ui/solid";
 import { createSignal, Show } from "solid-js";
 import type { Component } from "solid-js";
+import type { Aria2 } from "@aria2";
 import { UPDATE_UI_IMAGE } from "../clients";
 import { createInitialSetupConfiguration } from "../config";
 import type { Locale } from "../locale";
@@ -107,11 +108,13 @@ export function createWineUnavailableUI({
 }
 
 export async function createInitialSetupUI({
+  aria2,
   locale,
   defaultWineDistro,
   onSelectRecommended,
   onSelectCustom,
 }: {
+  aria2: Aria2;
   locale: Locale;
   defaultWineDistro: WineDistribution;
   onSelectRecommended: (onBack: () => void) => Promise<Component>;
@@ -121,6 +124,7 @@ export async function createInitialSetupUI({
   ) => Promise<Component>;
 }): Promise<Component> {
   const CustomConfigModalContent = await createInitialSetupConfiguration({
+    aria2,
     locale,
     defaultWineDistro,
   });

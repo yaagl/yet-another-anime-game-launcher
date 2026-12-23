@@ -119,6 +119,9 @@ export const th_TH: typeof zh_CN = {
   SETTING_D3D12: "DirectX 12 (D3DMetal)",
   SETTING_D3D12_RUN:
     "เรียกใช้ด้วย DX12 (แนะนำ macOS 27, ไม่แนะนำสำหรับผู้ใช้ที่มี RAM 16GB หรือน้อยกว่า)",
+  SETTING_CROSSARCH: "Apple CrossArchitecture",
+  SETTING_CROSSARCH_RUN:
+    "เรียกใช้โค้ด x64 ด้วย Apple CrossArchitecture แทน FEX (เฉพาะ Wine เวอร์ชันที่รองรับ)",
   SETTING_LICENSES: en.SETTING_LICENSES, // TODO: Translate
   SETTING_ENABLE_HDR: "เปิดใช้ HDR",
 
@@ -131,8 +134,7 @@ export const th_TH: typeof zh_CN = {
   UPDATE_PROMPT_IGNORE: "ละเว้นการอัปเดต",
   SETTING_CHECK_UPDATE: "ตรวจสอบการอัปเดต YAAGL",
   ALREADY_LATEST_VERSION: "คุณใช้เวอร์ชันล่าสุดอยู่แล้ว",
-  D3DMETAL_LICENSE_TITLE:
-    "ข้อตกลงสิทธิ์การใช้งาน Game Porting Toolkit 4.0 beta 2",
+  D3DMETAL_LICENSE_TITLE: "ข้อตกลงสิทธิ์การใช้งาน Game Porting Toolkit {0}",
   D3DMETAL_LICENSE_LOADING: en.D3DMETAL_LICENSE_LOADING,
   D3DMETAL_LICENSE_ERROR: en.D3DMETAL_LICENSE_ERROR,
   D3DMETAL_LICENSE_RETRY: en.D3DMETAL_LICENSE_RETRY,

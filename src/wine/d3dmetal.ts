@@ -9,6 +9,7 @@ import {
   resolve,
 } from "@utils";
 
+export const D3DMETAL_TOOLKIT_VERSION = "4.0 beta 2";
 export const D3DMETAL_RUNTIME_ID = "wine-11.17-d3dmetal-gptk4.0b2-10";
 const D3DMETAL_ARCHIVE_NAME = "wine-11.17-d3dmetal-gptk4.0b2-macos26.tar.xz";
 export const D3DMETAL_RUNTIME_URL = `https://github.com/dbc-hbin/wine-yaagl-d3dmetal/releases/download/wine-11.17-gptk4.0b2-10/${D3DMETAL_ARCHIVE_NAME}`;

@@ -31,6 +31,7 @@ import { launchGameProgram } from "./program-launch-game";
 import { patchRevertProgram } from "./program-patch-game";
 import { Aria2 } from "@aria2";
 import { Wine } from "@wine";
+import { prepareCrossarch } from "../../../wine/crossarch";
 import {
   checkAndDownloadDXMT,
   checkAndDownloadDXVK,
@@ -194,6 +195,7 @@ export async function createCBJQChannelClient({
         yield* checkAndDownloadDXMT(aria2);
       }
       yield* checkAndDownloadJadeite(aria2, wine);
+      yield* prepareCrossarch(aria2, wine, config);
       yield* launchGameProgram({
         gameDir: _gameInstallDir(),
         wine,

@@ -122,6 +122,9 @@ export const ja_JP: typeof zh_CN = {
   SETTING_D3D12: "DirectX 12 (D3DMetal)",
   SETTING_D3D12_RUN:
     "DX12で実行（macOS 27を推奨、RAMが16GB以下のユーザーには非推奨）",
+  SETTING_CROSSARCH: "Apple CrossArchitecture",
+  SETTING_CROSSARCH_RUN:
+    "x64コードをFEXの代わりにApple CrossArchitectureで実行（対応するWineバージョンのみ）",
   SETTING_LICENSES: "ライセンス",
   SETTING_ENABLE_HDR: "HDR有効",
 
@@ -135,7 +138,7 @@ export const ja_JP: typeof zh_CN = {
   UPDATE_PROMPT_IGNORE: "更新無視",
   SETTING_CHECK_UPDATE: "YAAGL更新を確認する",
   ALREADY_LATEST_VERSION: "既に最新バージョンを使用しています。",
-  D3DMETAL_LICENSE_TITLE: "Game Porting Toolkit 4.0 beta 2 使用許諾契約",
+  D3DMETAL_LICENSE_TITLE: "Game Porting Toolkit {0} 使用許諾契約",
   D3DMETAL_LICENSE_LOADING: en.D3DMETAL_LICENSE_LOADING,
   D3DMETAL_LICENSE_ERROR: en.D3DMETAL_LICENSE_ERROR,
   D3DMETAL_LICENSE_RETRY: en.D3DMETAL_LICENSE_RETRY,
