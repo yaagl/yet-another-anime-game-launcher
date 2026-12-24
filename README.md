@@ -1,12 +1,12 @@
 # Yet another anime game launcher (Yaagl)
 
 ## Current Supported Game Version:
-### GI: 5.3.0+ OS/CN **
+### GI: 5.3.0+ OS/CN
 ### HSR: 4.3.0+ OS/CN
 ### ZZZ: 3.0.0+ OS/CN
 ### Petit Planet: 1.0.0+ OS/CN(alpha)
 
-#### **: Starting from release 0.3.12 using DXMT 0.74, you need to update to Sequoia or later. Sonoma is getting old and is lacking technical features to improve the translation.
+#### Recommended macOS is 26.4+. Intel macs will no longer be supported in the future when macOS 28 drops.
 
 ## For Linux users
 [Anime Games Launcher](https://github.com/an-anime-team/anime-games-launcher) is a universal linux launcher for anime games
