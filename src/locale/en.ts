@@ -166,4 +166,18 @@ export const en: typeof zh_CN = {
     "Enable and enter your monitor's refresh rate (e.g. 144 for a 144Hz display) if your FPS is capped below 60.",
   SETTING_GAME_CONTROLLER_FIX:
     "Game Controller Fix (may not work for all controllers)",
+  SETTING_GAME_RUNNING_NOTICE:
+    "The game is currently running. Changes to settings will only take effect after the game is fully closed and started again. Some actions are unavailable while the game is running.",
+  CLOSE_LAUNCHER_CONFIRM_TITLE: "Close Launcher?",
+  CLOSE_LAUNCHER_GAME_RUNNING_DESC:
+    "The game is currently running. Closing the launcher now will prevent game patches from being reverted until the next time you open the launcher. Are you sure you want to close it?",
+  CLOSE_LAUNCHER_BUSY_DESC:
+    "An operation is currently in progress. Closing the launcher now may leave files in an incomplete state. Are you sure you want to close it?",
+  SETTING_COPY_LOGS: "Copy Logs",
+  SETTING_COPY_LOGS_LAUNCHER: "Launcher",
+  SETTING_COPY_LOGS_GAME: "Game",
+  SETTING_COPY_LOGS_SUCCESS: "Logs copied to clipboard",
+  SETTING_COPY_LOGS_SUCCESS_DESC: "Copied {0}. Paste with ⌘V to share.",
+  SETTING_COPY_LOGS_EMPTY: "No log files found.",
+  SETTING_COPY_LOGS_FAILED: "Failed to copy logs",
 };

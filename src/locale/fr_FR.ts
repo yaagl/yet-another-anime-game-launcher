@@ -170,4 +170,18 @@ export const fr_FR: typeof zh_CN = {
     "Activez et entrez le taux de rafraîchissement de votre moniteur (ex. 144 pour un écran 144Hz) si vos FPS sont bloqués sous 60.",
   SETTING_GAME_CONTROLLER_FIX:
     "Correctif de manette de jeu (peut ne pas fonctionner avec toutes les manettes)",
+  SETTING_GAME_RUNNING_NOTICE:
+    "Le jeu est actuellement en cours d'exécution. Les modifications des paramètres ne prendront effet qu'après avoir complètement fermé et relancé le jeu. Certaines actions ne sont pas disponibles pendant l'exécution du jeu.",
+  CLOSE_LAUNCHER_CONFIRM_TITLE: "Fermer le lanceur ?",
+  CLOSE_LAUNCHER_GAME_RUNNING_DESC:
+    "Le jeu est actuellement en cours d'exécution. Fermer le lanceur maintenant empêchera l'annulation des correctifs du jeu jusqu'à la prochaine ouverture du lanceur. Voulez-vous vraiment le fermer ?",
+  CLOSE_LAUNCHER_BUSY_DESC:
+    "Une opération est actuellement en cours. Fermer le lanceur maintenant peut laisser des fichiers dans un état incomplet. Voulez-vous vraiment le fermer ?",
+  SETTING_COPY_LOGS: "Copier les journaux",
+  SETTING_COPY_LOGS_LAUNCHER: "Lanceur",
+  SETTING_COPY_LOGS_GAME: "Jeu",
+  SETTING_COPY_LOGS_SUCCESS: "Journaux copiés dans le presse-papiers",
+  SETTING_COPY_LOGS_SUCCESS_DESC: "{0} copié. Collez avec ⌘V pour partager.",
+  SETTING_COPY_LOGS_EMPTY: "Aucun fichier journal trouvé.",
+  SETTING_COPY_LOGS_FAILED: "Échec de la copie des journaux",
 };

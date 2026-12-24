@@ -167,4 +167,19 @@ export const de_DE: typeof zh_CN = {
     "Aktivieren und geben Sie die Bildwiederholfrequenz Ihres Monitors ein (z. B. 144 für ein 144Hz-Display), falls Ihre FPS unter 60 begrenzt sind.",
   SETTING_GAME_CONTROLLER_FIX:
     "Gamecontroller-Fix (funktioniert möglicherweise nicht mit allen Controllern)",
+  SETTING_GAME_RUNNING_NOTICE:
+    "Das Spiel läuft derzeit. Änderungen an den Einstellungen werden erst wirksam, nachdem das Spiel vollständig geschlossen und neu gestartet wurde. Einige Aktionen sind während des laufenden Spiels nicht verfügbar.",
+  CLOSE_LAUNCHER_CONFIRM_TITLE: "Launcher schließen?",
+  CLOSE_LAUNCHER_GAME_RUNNING_DESC:
+    "Das Spiel läuft derzeit. Wenn Sie den Launcher jetzt schließen, werden Spiel-Patches erst beim nächsten Öffnen des Launchers zurückgesetzt. Möchten Sie ihn wirklich schließen?",
+  CLOSE_LAUNCHER_BUSY_DESC:
+    "Derzeit wird ein Vorgang ausgeführt. Wenn Sie den Launcher jetzt schließen, bleiben Dateien möglicherweise in einem unvollständigen Zustand zurück. Möchten Sie ihn wirklich schließen?",
+  SETTING_COPY_LOGS: "Logs kopieren",
+  SETTING_COPY_LOGS_LAUNCHER: "Launcher",
+  SETTING_COPY_LOGS_GAME: "Spiel",
+  SETTING_COPY_LOGS_SUCCESS: "Protokolle in die Zwischenablage kopiert",
+  SETTING_COPY_LOGS_SUCCESS_DESC:
+    "{0} kopiert. Mit ⌘V einfügen, um sie zu teilen.",
+  SETTING_COPY_LOGS_EMPTY: "Keine Protokolldateien gefunden.",
+  SETTING_COPY_LOGS_FAILED: "Protokolle konnten nicht kopiert werden",
 };
