@@ -1,32 +1,31 @@
 import { SophonRpcClient } from "@sophon-rpc";
 import { addTerminationHook, log, resolve } from "@utils";
 
-let client: Promise<SophonRpcClient> | undefined;
+let client: SophonRpcClient | undefined;
 let clientDebugLogging = false;
+let pending: Promise<unknown> = Promise.resolve();
 
 addTerminationHook(async () => {
-  await (await client)?.close();
+  await client?.close();
   return true;
 });
 
-export async function getSophonClient(
+// Serialized so concurrent callers never start or close the process twice.
+export function getSophonClient(
   debugLogging = false
 ): Promise<SophonRpcClient> {
-  if (client) {
-    try {
-      const connected = await client;
-      if (clientDebugLogging === debugLogging) {
-        await connected.call("rpc.discover", {}, { timeoutMs: 5000 });
-        return connected;
-      }
-      await connected.close();
-    } catch {
-      await client.then(value => value.close()).catch(() => undefined);
-    }
-    client = undefined;
-  }
-  clientDebugLogging = debugLogging;
-  client = SophonRpcClient.stdio(
+  const next = pending.then(() => acquire(debugLogging));
+  pending = next.catch(() => undefined);
+  return next;
+}
+
+// A slow reply is not a dead process: only the transport's exit closes a client.
+async function acquire(debugLogging: boolean) {
+  if (client && !client.isClosed && clientDebugLogging === debugLogging)
+    return client;
+  await client?.close();
+  client = undefined;
+  const started = await SophonRpcClient.stdio(
     resolve("./sidecar/sophon/SophonCLI"),
     [
       "--progress-snapshots-only",
@@ -43,12 +42,12 @@ export async function getSophonClient(
     }
   );
   try {
-    const connected = await client;
-    await connected.call("rpc.discover", {}, { timeoutMs: 5000 });
-    return connected;
+    await started.call("rpc.discover", {}, { timeoutMs: 5000 });
   } catch (error) {
-    await client.then(value => value.close()).catch(() => undefined);
-    client = undefined;
+    await started.close();
     throw error;
   }
+  client = started;
+  clientDebugLogging = debugLogging;
+  return started;
 }

@@ -1,4 +1,5 @@
 import { batch, createSignal } from "solid-js";
+import { errorMessage } from "@utils";
 import type {
   OperationParameters,
   OperationProgress,
@@ -161,7 +162,7 @@ export function createSophonActivity() {
     record,
     fail(error: unknown) {
       if (latest?.status === "starting" || latest?.status === "running") {
-        record({ status: "failed", error: String(error) });
+        record({ status: "failed", error: errorMessage(error) });
       }
     },
   };

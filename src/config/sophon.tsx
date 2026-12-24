@@ -21,7 +21,7 @@ import {
   VStack,
 } from "@hope-ui/solid";
 import { createEffect, createSignal, For, Show } from "solid-js";
-import { openDir } from "@utils";
+import { errorMessage, openDir } from "@utils";
 import type { SophonGame } from "../sophon/game";
 import {
   SophonSettings,
@@ -89,7 +89,7 @@ export function SophonSettingsPanel(props: { game: SophonGame }) {
       await props.game.saveSettings(value());
       setSaved(true);
     } catch (error) {
-      setError(String(error));
+      setError(errorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -185,7 +185,7 @@ export function SophonSettingsPanel(props: { game: SophonGame }) {
                     );
                     if (directory) update({ predownloadDirectory: directory });
                   } catch (error) {
-                    setError(String(error));
+                    setError(errorMessage(error));
                   }
                 }}
               >

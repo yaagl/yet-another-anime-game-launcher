@@ -1,4 +1,4 @@
-import { openDir, fatal, open, addTerminationHook } from "@utils";
+import { openDir, fatal, open, addTerminationHook, errorMessage } from "@utils";
 import {
   Box,
   Button,
@@ -115,7 +115,7 @@ export async function createLauncher({
 }) {
   async function reportError(error: unknown) {
     if (sophon)
-      await Neutralino.os.showMessageBox("Error", String(error), "OK");
+      await Neutralino.os.showMessageBox("Error", errorMessage(error), "OK");
     else await fatal(error);
   }
   const { UI: ConfigurationUI, config } = await createConfiguration({
