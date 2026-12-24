@@ -1,10 +1,4 @@
-import {
-  openDir,
-  fatal,
-  open,
-  addTerminationHook,
-  errorMessage,
-} from "@utils";
+import { openDir, fatal, open, addTerminationHook, errorMessage } from "@utils";
 import {
   Box,
   Button,
