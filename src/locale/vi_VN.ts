@@ -144,6 +144,7 @@ export const vi_VN: typeof zh_CN = {
   GAME_VERSION_INVALID: "Phiên bản trò chơi không hợp lệ",
   GAME_VERSION_UNREADABLE:
     "Không thể đọc phiên bản trò chơi đã cài đặt. Bạn có thể cần sửa chữa hoặc cập nhật tệp trò chơi của mình.",
+  GAME_VERSION: "Phiên bản trò chơi: ",
   SETTING_APPLY_RECOMMENDED_SETTINGS: "Áp dụng Cài đặt Đề xuất",
   SETTING_RECOMMENDED_SETTINGS_APPLIED: "Đã áp dụng cài đặt đề xuất!",
   SETTING_RECOMMENDED_SETTINGS_APPLIED_DESC:
@@ -163,4 +164,18 @@ export const vi_VN: typeof zh_CN = {
     "Bật và nhập tần số quét màn hình của bạn (ví dụ: 144 cho màn hình 144Hz) nếu FPS bị giới hạn dưới 60.",
   SETTING_GAME_CONTROLLER_FIX:
     "Sửa lỗi tay cầm chơi game (có thể không hoạt động với mọi tay cầm)",
+  SETTING_GAME_RUNNING_NOTICE:
+    "Trò chơi hiện đang chạy. Các thay đổi cài đặt sẽ chỉ có hiệu lực sau khi trò chơi được đóng hoàn toàn và khởi động lại. Một số thao tác không khả dụng khi trò chơi đang chạy.",
+  CLOSE_LAUNCHER_CONFIRM_TITLE: "Đóng trình khởi chạy?",
+  CLOSE_LAUNCHER_GAME_RUNNING_DESC:
+    "Trò chơi hiện đang chạy. Đóng trình khởi chạy ngay bây giờ sẽ ngăn việc hoàn tác bản vá trò chơi cho đến lần mở tiếp theo. Bạn có chắc chắn muốn đóng không?",
+  CLOSE_LAUNCHER_BUSY_DESC:
+    "Một thao tác hiện đang được tiến hành. Đóng trình khởi chạy ngay bây giờ có thể khiến các tệp ở trạng thái chưa hoàn chỉnh. Bạn có chắc chắn muốn đóng không?",
+  SETTING_COPY_LOGS: "Sao chép nhật ký",
+  SETTING_COPY_LOGS_LAUNCHER: "Launcher",
+  SETTING_COPY_LOGS_GAME: "Game",
+  SETTING_COPY_LOGS_SUCCESS: "Đã sao chép nhật ký vào bảng nhớ tạm",
+  SETTING_COPY_LOGS_SUCCESS_DESC: "Đã sao chép {0}. Nhấn ⌘V để dán và chia sẻ.",
+  SETTING_COPY_LOGS_EMPTY: "Không tìm thấy tệp nhật ký.",
+  SETTING_COPY_LOGS_FAILED: "Không thể sao chép nhật ký",
 };

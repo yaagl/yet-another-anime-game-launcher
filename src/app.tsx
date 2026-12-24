@@ -115,9 +115,12 @@ export async function createApp() {
 
   let showPromptSignal: (v: boolean) => void;
   let setPendingUpdateInfoSignal: (v: any) => void;
+  const [launcherBusy, setLauncherBusy] = createSignal(false);
 
   const onCheckUpdate = async () => {
+    if (launcherBusy()) return;
     const result = await createUpdater({ github, aria2 });
+    if (launcherBusy()) return;
     if (result.latest === undefined) {
       await Neutralino.os.showMessageBox(
         "Error",
@@ -153,6 +156,7 @@ export async function createApp() {
         locale,
       }),
       onCheckUpdate,
+      onBusyChange: setLauncherBusy,
     });
   } else {
     MainApp = await createWineInstallProgram({
@@ -220,7 +224,9 @@ export async function createApp() {
                   {locale.get("SETTING_CANCEL")}
                 </Button>
                 <Button
+                  disabled={launcherBusy()}
                   onClick={() => {
+                    if (launcherBusy()) return;
                     const info = pendingUpdateInfo();
                     setUpdaterComponent(() =>
                       createCommonUpdateUI(locale, () =>

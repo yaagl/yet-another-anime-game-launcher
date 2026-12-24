@@ -20,6 +20,7 @@ export async function createWine(options: {
   distro: WineDistribution;
 }) {
   const loaderBin = await getCorrectWineBinary();
+  let activeSyncEnv: Record<string, string> = {};
 
   async function cmd(command: string, args: string[]) {
     return await exec("cmd", [command, ...args]);
@@ -50,6 +51,12 @@ export async function createWine(options: {
     env?: { [key: string]: string },
     log_file: string | undefined = undefined
   ) {
+    if (env?.WINEMSYNC || env?.WINEESYNC) {
+      activeSyncEnv = {
+        ...(env.WINEESYNC ? { WINEESYNC: env.WINEESYNC } : {}),
+        ...(env.WINEMSYNC ? { WINEMSYNC: env.WINEMSYNC } : {}),
+      };
+    }
     return await unixExec2(
       program == "copy"
         ? [loaderBin, "cmd", "/c", program, ...args]
@@ -64,15 +71,23 @@ export async function createWine(options: {
   }
 
   async function waitUntilServerOff() {
-    return await unixExec2([join(dirname(loaderBin), "wineserver"), "-w"], {
-      ...getEnvironmentVariables(),
-    });
+    try {
+      return await unixExec2([join(dirname(loaderBin), "wineserver"), "-w"], {
+        ...getEnvironmentVariables(),
+      });
+    } finally {
+      activeSyncEnv = {};
+    }
   }
 
   async function killServer() {
-    return await unixExec2([join(dirname(loaderBin), "wineserver"), "-k"], {
-      ...getEnvironmentVariables(),
-    });
+    try {
+      return await unixExec2([join(dirname(loaderBin), "wineserver"), "-k"], {
+        ...getEnvironmentVariables(),
+      });
+    } finally {
+      activeSyncEnv = {};
+    }
   }
 
   function toWinePath(absPath: string) {
@@ -86,7 +101,13 @@ export async function createWine(options: {
     };
   }
 
-  async function openCmdWindow({ gameDir }: { gameDir: string }) {
+  async function openCmdWindow({
+    gameDir,
+    useActiveSyncEnv = false,
+  }: {
+    gameDir: string;
+    useActiveSyncEnv?: boolean;
+  }) {
     return await unixExec2(
       [
         `osascript`,
@@ -100,6 +121,7 @@ export async function createWine(options: {
           "script",
           `"${build([loaderBin, "cmd"], {
             ...getEnvironmentVariables(),
+            ...(useActiveSyncEnv ? activeSyncEnv : {}),
             WINEPATH: toWinePath(gameDir),
           })
             .replaceAll("\\", "\\\\")

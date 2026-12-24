@@ -139,6 +139,7 @@ export const zh_CN = {
   GAME_VERSION_INVALID: "游戏版本无效",
   GAME_VERSION_UNREADABLE:
     "无法读取已安装的游戏版本。您可能需要修复或更新游戏文件。",
+  GAME_VERSION: "游戏版本：",
   SETTING_APPLY_RECOMMENDED_SETTINGS: "应用推荐设置",
   SETTING_RECOMMENDED_SETTINGS_APPLIED: "推荐设置已应用！",
   SETTING_RECOMMENDED_SETTINGS_APPLIED_DESC: "请关闭并重启 Yaagl 以应用更改。",
@@ -155,4 +156,18 @@ export const zh_CN = {
   SETTING_DXMT_MAX_FRAMERATE_DESC:
     "如果高刷屏幕下帧率受限（如 144Hz 屏幕被锁 48 FPS），请启用并输入您的显示器刷新率（例如 144）。",
   SETTING_GAME_CONTROLLER_FIX: "游戏手柄修复（可能不适用于所有手柄）",
+  SETTING_GAME_RUNNING_NOTICE:
+    "游戏正在运行中。对设置的更改仅在游戏完全关闭并重新启动后生效。游戏运行期间部分操作不可用。",
+  CLOSE_LAUNCHER_CONFIRM_TITLE: "关闭启动器？",
+  CLOSE_LAUNCHER_GAME_RUNNING_DESC:
+    "游戏正在运行中。现在关闭启动器将导致游戏补丁无法还原，直到下次打开启动器为止。确定要关闭吗？",
+  CLOSE_LAUNCHER_BUSY_DESC:
+    "当前有操作正在进行中。现在关闭启动器可能导致文件处于不完整状态。确定要关闭吗？",
+  SETTING_COPY_LOGS: "复制日志",
+  SETTING_COPY_LOGS_LAUNCHER: "启动器",
+  SETTING_COPY_LOGS_GAME: "游戏",
+  SETTING_COPY_LOGS_SUCCESS: "已将日志文件复制到剪贴板",
+  SETTING_COPY_LOGS_SUCCESS_DESC: "已复制 {0}。按 ⌘V 粘贴分享。",
+  SETTING_COPY_LOGS_EMPTY: "未找到日志文件。",
+  SETTING_COPY_LOGS_FAILED: "复制日志文件失败",
 };

@@ -65,6 +65,12 @@ export async function createUpdater(deps: { github: Github; aria2: Aria2 }) {
       case "napos":
         appBundleName = "Yaagl.ZZZ.OS.app.tar.gz";
         break;
+      case "hygcn":
+        appBundleName = "Yaagl.PP.app.tar.gz";
+        break;
+      case "hygos":
+        appBundleName = "Yaagl.PP.OS.app.tar.gz";
+        break;
     }
     const sidecar = latest.assets.find(x => x.name == appBundleName);
 
@@ -119,6 +125,8 @@ export async function* downloadProgram(
     if (topLevelDir === "Yaagl.HSR.OS.app") topLevelDir = "Yaagl HSR OS.app";
     if (topLevelDir === "Yaagl.ZZZ.app") topLevelDir = "Yaagl ZZZ.app";
     if (topLevelDir === "Yaagl.ZZZ.OS.app") topLevelDir = "Yaagl ZZZ OS.app";
+    if (topLevelDir === "Yaagl.PP.app") topLevelDir = "Yaagl PP.app";
+    if (topLevelDir === "Yaagl.PP.OS.app") topLevelDir = "Yaagl PP OS.app";
 
     await tar_extract_directory(
       "./sidecar.tar.gz",

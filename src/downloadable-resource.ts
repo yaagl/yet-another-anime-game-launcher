@@ -136,28 +136,31 @@ export async function* checkAndDownloadJadeite(
 
 export const DXMT_FILES = ["d3d10core.dll", "d3d11.dll", "dxgi.dll"];
 
-const DXMT_COMMIT = "654f547ffab4e0c395ee368aad52bb4586b04576";
+const CURRENT_DXMT_VERSION = "0.81.0";
+const DXMT_TAG = "v0.81";
+const DXMT_SHA256 =
+  "476e59eccd974c3dc74510ea8a9d8d923684414ff1a67c3c76d919cc05eccbe3";
 
 export function getDXMTArchitecture(wine: Wine) {
   return wine.attributes.architecture === "arm64" ? "aarch64" : "x86_64";
 }
 
 export async function* checkAndDownloadDXMT(aria2: Aria2): CommonUpdateProgram {
-  if (DXMT_COMMIT === (await getKeyOrDefault("installed_dxmt_version", ""))) {
+  if (
+    CURRENT_DXMT_VERSION ===
+    (await getKeyOrDefault("installed_dxmt_version", ""))
+  ) {
     return;
   }
 
   const directory = resolve("./dxmt");
-  const tag = `dxmt-${DXMT_COMMIT.slice(0, 7)}`;
-  const archiveName = `dxmt-${DXMT_COMMIT}.zip`;
+  const archiveName = `dxmt-${DXMT_TAG}.tar.gz`;
   const archivePath = resolve(archiveName);
-  const tarPath = join(directory, `dxmt-${DXMT_COMMIT}.tar.gz`);
   yield ["setStateText", "DOWNLOADING_ENVIRONMENT"];
   for await (const progress of aria2.doStreamingDownload({
-    uri: `https://github.com/yaagl/anime-game-wine/releases/download/${tag}/${archiveName}`,
+    uri: `https://github.com/3Shain/dxmt/releases/download/${DXMT_TAG}/${archiveName}`,
     absDst: archivePath,
-    checksum:
-      "sha-256=fbc0721fb72ebafd2bad0dbdd3d13a52056fd10c4a9a699cee2689363823255b",
+    checksum: `sha-256=${DXMT_SHA256}`,
   })) {
     yield [
       "setProgress",
@@ -175,10 +178,15 @@ export async function* checkAndDownloadDXMT(aria2: Aria2): CommonUpdateProgram {
 
   await rmrf_dangerously(directory);
   await mkdirp(directory);
-  await exec(["unzip", "-oq", archivePath, "-d", directory]);
-  await exec(["tar", "-xzf", tarPath, "--strip-components=1", "-C", directory]);
-  await removeFile(tarPath);
-  await setKey("installed_dxmt_version", DXMT_COMMIT);
+  await exec([
+    "tar",
+    "-xzf",
+    archivePath,
+    "--strip-components=1",
+    "-C",
+    directory,
+  ]);
+  await setKey("installed_dxmt_version", CURRENT_DXMT_VERSION);
   await removeFile(archivePath);
 }
 

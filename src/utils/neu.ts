@@ -379,6 +379,26 @@ export function open(url: string) {
   return Neutralino.os.open(url);
 }
 
+export async function readDir(path: string) {
+  return await Neutralino.filesystem.readDirectory(resolve(path));
+}
+
+export async function copyFilesToClipboard(paths: string[]) {
+  if (paths.length === 0) {
+    throw new Error("No files to copy to clipboard");
+  }
+  const script =
+    'ObjC.import("AppKit"); function run(argv) { const pb = $.NSPasteboard.generalPasteboard; pb.clearContents; const urls = $.NSMutableArray.alloc.init; for (const p of argv) { urls.addObject($.NSURL.fileURLWithPath($(p))); } if (pb.writeObjects(urls) === false) { throw new Error("Failed to write files to pasteboard"); } pb.setPropertyListForType(argv, $.NSFilenamesPboardType); }';
+  await exec([
+    "/usr/bin/osascript",
+    "-l",
+    "JavaScript",
+    "-e",
+    script,
+    ...paths,
+  ]);
+}
+
 export const sha1sum = async (message: string) => {
   const encoder = new TextEncoder();
   const data = encoder.encode(message);
@@ -392,18 +412,17 @@ const hooks: Array<(forced: boolean) => Promise<boolean>> = [];
 
 export function addTerminationHook(fn: (forced: boolean) => Promise<boolean>) {
   hooks.push(fn);
-  const len = hooks.length;
   return () => {
-    if (hooks.length !== len) {
-      throw new Error("Unexpected behavior!");
+    const index = hooks.indexOf(fn);
+    if (index !== -1) {
+      hooks.splice(index, 1);
     }
-    hooks.pop();
   };
 }
 
 // ??
 export async function GLOBAL_onClose(forced: boolean) {
-  for (const hook of hooks.reverse()) {
+  for (const hook of [...hooks].reverse()) {
     if (!(await hook(forced)) && !forced) {
       return false; // aborted
     }
@@ -412,7 +431,7 @@ export async function GLOBAL_onClose(forced: boolean) {
 }
 
 export async function shutdown() {
-  for (const hook of hooks.reverse()) {
+  for (const hook of [...hooks].reverse()) {
     await hook(true);
   }
 }

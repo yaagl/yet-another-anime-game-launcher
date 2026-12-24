@@ -76,6 +76,10 @@ jobs:
           cp dist/Yaagl/resources.neu resources_napcn.neu
           YAAGL_CHANNEL_CLIENT=napos node ./build-app.js
           cp dist/Yaagl/resources.neu resources_napos.neu
+          YAAGL_CHANNEL_CLIENT=hygcn node ./build-app.js
+          cp dist/Yaagl/resources.neu resources_hygcn.neu
+          YAAGL_CHANNEL_CLIENT=hygos node ./build-app.js
+          cp dist/Yaagl/resources.neu resources_hygos.neu
 
       - name: Setup Node 20 for DMG creation
         uses: actions/setup-node@v4
@@ -94,6 +98,8 @@ jobs:
           tar -zcf "Yaagl HSR OS.app.tar.gz" "Yaagl HSR OS.app"
           tar -zcf "Yaagl ZZZ.app.tar.gz" "Yaagl ZZZ.app"
           tar -zcf "Yaagl ZZZ OS.app.tar.gz" "Yaagl ZZZ OS.app"
+          tar -zcf "Yaagl PP.app.tar.gz" "Yaagl PP.app"
+          tar -zcf "Yaagl PP OS.app.tar.gz" "Yaagl PP OS.app"
           
           # DMGs for manual downloads
           create-dmg --no-code-sign --dmg-title="Yaagl" "Yaagl.app" || true
@@ -117,6 +123,12 @@ jobs:
           create-dmg --no-code-sign --dmg-title="Yaagl ZZZ OS" "Yaagl ZZZ OS.app" || true
           mv "Yet Another Anime Game Launcher "*.dmg "Yaagl ZZZ OS.dmg"
 
+          create-dmg --no-code-sign --dmg-title="Yaagl PP" "Yaagl PP.app" || true
+          mv "Yet Another Anime Game Launcher "*.dmg "Yaagl PP.dmg"
+
+          create-dmg --no-code-sign --dmg-title="Yaagl PP OS" "Yaagl PP OS.app" || true
+          mv "Yet Another Anime Game Launcher "*.dmg "Yaagl PP OS.dmg"
+
       - name: Generate prerelease
         uses: "marvinpinto/action-automatic-releases@latest"
         with:
@@ -133,3 +145,5 @@ jobs:
             resources_hkrpgos.neu
             resources_napcn.neu
             resources_napos.neu
+            resources_hygcn.neu
+            resources_hygos.neu

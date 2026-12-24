@@ -89,11 +89,15 @@ export async function createWineDistroConfig({
   }
 
   return [
-    function UI() {
+    function UI(props: { disabled?: boolean }) {
+      async function onApply() {
+        if (props.disabled) return;
+        await applyChanges();
+      }
       return [
-        <FormControl id="wineVersion">
+        <FormControl id="wineVersion" disabled={props.disabled}>
           <FormLabel>{locale.get("SETTING_WINE_VERSION")}</FormLabel>
-          <Select value={value()} onChange={setValue}>
+          <Select value={value()} onChange={setValue} disabled={props.disabled}>
             <SelectTrigger>
               <SelectPlaceholder>Choose an option</SelectPlaceholder>
               <SelectValue />
@@ -114,7 +118,12 @@ export async function createWineDistroConfig({
           </Select>
         </FormControl>,
         <Show when={value() != config.wineDistro}>
-          <Button size="sm" colorScheme="danger" onClick={applyChanges}>
+          <Button
+            size="sm"
+            colorScheme="danger"
+            disabled={props.disabled}
+            onClick={onApply}
+          >
             {locale.get("SETTING_WINE_VERSION_CONFIRM")}
           </Button>
         </Show>,

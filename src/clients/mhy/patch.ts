@@ -35,6 +35,8 @@ export async function* patchProgram(
   if ((await getKeyOrDefault("patched", "NOTFOUND")) != "NOTFOUND") {
     return;
   }
+  // Mark before changing files so an interrupted patch is still reverted.
+  await setKey("patched", "1");
   if (!config.patchOff) {
     for (const file of server.patched) {
       if (file.tag === "workaround3" && config.workaround3) continue;
@@ -94,7 +96,7 @@ export async function* patchProgram(
       join(system32Dir, "winemetal.dll")
     );
 
-    if (server.id.startsWith("hkrpg")) {
+    if (/^(hkrpg|hyg)/.test(server.id)) {
       for (const file of architecture === "aarch64"
         ? ["nvngx.dll", "nvapi64.dll"]
         : ["nvngx.dll"]) {
@@ -133,8 +135,6 @@ export async function* patchProgram(
       join(syswow64Dir, "lsteamclient.dll")
     );
   }
-
-  setKey("patched", "1");
 }
 
 export async function* patchRevertProgram(
@@ -176,7 +176,8 @@ export async function* patchRevertProgram(
       const wineLibPath = resolve(
         `./wine/lib/wine/${architecture}-windows/${f}`
       );
-      await forceMove(wineLibPath + ".bak", wineLibPath);
+      if (await fileOrDirExists(wineLibPath + ".bak"))
+        await forceMove(wineLibPath + ".bak", wineLibPath);
     }
   }
   if (config.reshade && wine.attributes.renderBackend == "dxmt") {

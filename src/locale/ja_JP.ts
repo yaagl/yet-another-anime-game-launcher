@@ -146,6 +146,7 @@ export const ja_JP: typeof zh_CN = {
   GAME_VERSION_INVALID: "無効なゲームバージョン",
   GAME_VERSION_UNREADABLE:
     "インストールされているゲームのバージョンを読み取れませんでした。ゲームファイルを修復または更新する必要があるかもしれません。",
+  GAME_VERSION: "ゲームバージョン：",
   SETTING_APPLY_RECOMMENDED_SETTINGS: "推奨設定を適用",
   SETTING_RECOMMENDED_SETTINGS_APPLIED: "推奨設定が適用されました！",
   SETTING_RECOMMENDED_SETTINGS_APPLIED_DESC:
@@ -165,4 +166,19 @@ export const ja_JP: typeof zh_CN = {
     "FPSが60未満に制限される場合（144Hzモニターで48FPSになるなど）、有効にしてモニターのリフレッシュレート（例：144）を入力してください。",
   SETTING_GAME_CONTROLLER_FIX:
     "ゲームコントローラーの修正（すべてのコントローラーで動作するとは限りません）",
+  SETTING_GAME_RUNNING_NOTICE:
+    "ゲームは現在実行中です。設定の変更は、ゲームを完全に終了して再起動した後にのみ反映されます。ゲームの実行中は一部の操作を利用できません。",
+  CLOSE_LAUNCHER_CONFIRM_TITLE: "ランチャーを閉じますか？",
+  CLOSE_LAUNCHER_GAME_RUNNING_DESC:
+    "ゲームは現在実行中です。今ランチャーを閉じると、次回ランチャーを起動するまでゲームパッチが復元されません。本当に閉じますか？",
+  CLOSE_LAUNCHER_BUSY_DESC:
+    "現在処理を実行中です。今ランチャーを閉じると、ファイルが不完全な状態になる可能性があります。本当に閉じますか？",
+  SETTING_COPY_LOGS: "ログをコピー",
+  SETTING_COPY_LOGS_LAUNCHER: "ランチャー",
+  SETTING_COPY_LOGS_GAME: "ゲーム",
+  SETTING_COPY_LOGS_SUCCESS: "ログをクリップボードにコピーしました",
+  SETTING_COPY_LOGS_SUCCESS_DESC:
+    "{0} をコピーしました。⌘V で貼り付けて共有できます。",
+  SETTING_COPY_LOGS_EMPTY: "ログファイルが見つかりません。",
+  SETTING_COPY_LOGS_FAILED: "ログのコピーに失敗しました",
 };

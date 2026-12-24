@@ -143,6 +143,7 @@ export const th_TH: typeof zh_CN = {
   GAME_VERSION_INVALID: "เวอร์ชันเกมไม่ถูกต้อง",
   GAME_VERSION_UNREADABLE:
     "ไม่สามารถอ่านเวอร์ชันเกมที่ติดตั้งได้ คุณอาจต้องซ่อมแซมหรืออัปเดตไฟล์เกมของคุณ",
+  GAME_VERSION: "เวอร์ชันเกม: ",
   SETTING_APPLY_RECOMMENDED_SETTINGS: "ใช้การตั้งค่าที่แนะนำ",
   SETTING_RECOMMENDED_SETTINGS_APPLIED: "ใช้การตั้งค่าที่แนะนำแล้ว!",
   SETTING_RECOMMENDED_SETTINGS_APPLIED_DESC:
@@ -160,4 +161,18 @@ export const th_TH: typeof zh_CN = {
   SETTING_DXMT_MAX_FRAMERATE_DESC:
     "เปิดใช้งานและป้อนอัตรารีเฟรชของจอภาพ (เช่น 144 สำหรับหน้าจอ 144Hz) หาก FPS ของคุณถูกจำกัดไว้ต่ำกว่า 60",
   SETTING_GAME_CONTROLLER_FIX: "แก้ไขจอยเกม (อาจใช้ไม่ได้กับจอยเกมทุกรุ่น)",
+  SETTING_GAME_RUNNING_NOTICE:
+    "เกมกำลังทำงานอยู่ การเปลี่ยนแปลงการตั้งค่าจะมีผลหลังจากปิดเกมอย่างสมบูรณ์และเปิดเกมใหม่อีกครั้งเท่านั้น บางการดำเนินการไม่สามารถใช้งานได้ขณะเกมกำลังทำงาน",
+  CLOSE_LAUNCHER_CONFIRM_TITLE: "ปิดตัวเรียกใช้งานหรือไม่?",
+  CLOSE_LAUNCHER_GAME_RUNNING_DESC:
+    "เกมกำลังทำงานอยู่ การปิดตัวเรียกใช้งานตอนนี้จะทำให้ไม่สามารถย้อนกลับแพตช์ของเกมได้จนกว่าจะเปิดตัวเรียกใช้งานครั้งถัดไป คุณแน่ใจหรือไม่ว่าต้องการปิด?",
+  CLOSE_LAUNCHER_BUSY_DESC:
+    "กำลังมีการดำเนินการอยู่ การปิดตัวเรียกใช้งานตอนนี้อาจทำให้ไฟล์อยู่ในสถานะที่ไม่สมบูรณ์ คุณแน่ใจหรือไม่ว่าต้องการปิด?",
+  SETTING_COPY_LOGS: "คัดลอกบันทึก",
+  SETTING_COPY_LOGS_LAUNCHER: "ตัวเปิด",
+  SETTING_COPY_LOGS_GAME: "เกม",
+  SETTING_COPY_LOGS_SUCCESS: "คัดลอกไฟล์บันทึกไปยังคลิปบอร์ดแล้ว",
+  SETTING_COPY_LOGS_SUCCESS_DESC: "คัดลอก {0} แล้ว กด ⌘V เพื่อวางและแชร์",
+  SETTING_COPY_LOGS_EMPTY: "ไม่พบไฟล์บันทึก",
+  SETTING_COPY_LOGS_FAILED: "ไม่สามารถคัดลอกไฟล์บันทึกได้",
 };
