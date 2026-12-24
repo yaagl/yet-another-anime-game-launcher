@@ -1,6 +1,10 @@
 import { Aria2 } from "@aria2";
 import { CommonUpdateProgram, createCommonUpdateUI } from "@common-update-ui";
-import { applyRecommendedSettings, RECOMMENDED_WINE_TAG } from "@config";
+import {
+  applyRecommendedSettings,
+  getRecommendedWineDistribution,
+  recommendedUsesCrossarch,
+} from "@config";
 import { Locale } from "@locale";
 import {
   rmrf_dangerously,
@@ -26,6 +30,7 @@ import { getWineDistributions } from "./distro";
 import type { WineDistribution } from "./distro";
 import { addCertsToWine } from "./cert";
 import { createD3DMetalLicenseUI } from "./d3dmetal-license";
+import { CROSSARCH_TOOLKIT_VERSION } from "./crossarch";
 import { createInitialSetupUI } from "./initial-setup";
 import {
   D3DMETAL_RUNTIME_ID,
@@ -229,10 +234,30 @@ export async function createWineInstallProgram({
     locale,
     defaultWineDistro: wineDistro,
     onSelectRecommended: async onBack => {
-      await applyRecommendedSettings();
-      const versions = await getWineDistributions();
       const recommendedDistro =
-        versions.find(x => x.id === RECOMMENDED_WINE_TAG) ?? wineDistro;
+        (await getRecommendedWineDistribution()) ?? wineDistro;
+      if (recommendedUsesCrossarch(recommendedDistro)) {
+        return createD3DMetalLicenseUI({
+          locale,
+          toolkitVersion: CROSSARCH_TOOLKIT_VERSION,
+          loadLicense: () => loadD3DMetalLicense(aria2),
+          onAccept: () =>
+            createCommonUpdateUI(locale, async function* () {
+              await applyRecommendedSettings({
+                wineDistro: recommendedDistro,
+                enableCrossarch: true,
+              });
+              yield* program(recommendedDistro);
+            }),
+          onCancel: async () => {
+            onBack();
+          },
+        });
+      }
+      await applyRecommendedSettings({
+        wineDistro: recommendedDistro,
+        enableCrossarch: false,
+      });
       return createInstallerForDistro(recommendedDistro, onBack);
     },
     onSelectCustom: async (chosenDistro, onBack) => {
