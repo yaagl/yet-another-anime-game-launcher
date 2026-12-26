@@ -12,6 +12,8 @@ import {
   stats,
   exec,
   resolvePreferredMaxFrameRate,
+  parseLaunchArgs,
+  formatBatchArgs,
 } from "@utils";
 import { Wine } from "@wine";
 import { Config } from "@config";
@@ -39,12 +41,15 @@ export async function* launchGameProgram({
 
   await wine.setProps(config);
 
+  const customBatArgs = formatBatchArgs(parseLaunchArgs(config.gameLaunchArgs));
   const cmd = `@echo off
 cd "%~dp0"
 cd /d "${wine.toWinePath(gameDir)}"
 "${wine.toWinePath(
     join(gameDir, gameExecutable)
-  )}" -FeatureLevelES31 -ChannelID=${server.channel}`;
+  )}" -FeatureLevelES31 -ChannelID=${server.channel}${
+    customBatArgs ? ` ${customBatArgs}` : ""
+  }`;
   await writeFile(resolve("config.bat"), cmd);
   yield* patchProgram(gameDir, wine, config);
   await mkdirp(resolve("./logs"));

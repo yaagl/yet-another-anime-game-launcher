@@ -6,8 +6,12 @@ export type CommandSegments = (
     }
 )[];
 
-const sanitize = (str: string) =>
-  `${str}`
+const sanitize = (str: string) => {
+  const value = `${str}`;
+  if (value.length === 0) {
+    return "''";
+  }
+  return value
     .replaceAll("\\", "\\\\")
     .replaceAll(" ", "\\ ")
     .replaceAll('"', '\\"')
@@ -24,12 +28,14 @@ const sanitize = (str: string) =>
     .replaceAll("{", "\\{")
     .replaceAll("}", "\\}")
     .replaceAll("*", "\\*")
+    .replaceAll("?", "\\?")
     .replaceAll("$", "\\$")
     .replaceAll("(", "\\(")
     .replaceAll(")", "\\)")
     .replaceAll(";", "\\;")
     .replaceAll("\n", "\\\\n")
-    .replaceAll("\t", "\\\\t");
+    .replaceAll("\t", "\\\t");
+};
 
 export function build(
   command: CommandSegments,

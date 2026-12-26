@@ -185,4 +185,7 @@ export const de_DE: typeof zh_CN = {
     "{0} kopiert. Mit ⌘V einfügen, um sie zu teilen.",
   SETTING_COPY_LOGS_EMPTY: "Keine Protokolldateien gefunden.",
   SETTING_COPY_LOGS_FAILED: "Protokolle konnten nicht kopiert werden",
+  SETTING_GAME_LAUNCH_ARGS: "Benutzerdefinierte Startargumente",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "Zusätzliche Befehlszeilenargumente für die Spiel-Ausführungsdatei (leer lassen für Standard), z. B. -job-worker-count 6 oder -monitor 1.",
 };

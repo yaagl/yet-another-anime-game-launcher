@@ -12,6 +12,8 @@ import {
   stats,
   exec,
   resolvePreferredMaxFrameRate,
+  parseLaunchArgs,
+  formatBatchArgs,
 } from "@utils";
 import { Wine } from "@wine";
 import { Config } from "@config";
@@ -35,12 +37,13 @@ export async function* launchGameProgram({
 
   await wine.setProps(config);
 
+  const customBatArgs = formatBatchArgs(parseLaunchArgs(config.gameLaunchArgs));
   const cmd = `@echo off
 cd "%~dp0"
 cd /d "${wine.toWinePath(gameDir)}"
 "${wine.toWinePath(resolve("./jadeite/jadeite.exe"))}" "${wine.toWinePath(
     join(gameDir, gameExecutable)
-  )}"`;
+  )}"${customBatArgs ? ` -- ${customBatArgs}` : ""}`;
   await writeFile(resolve("config.bat"), cmd);
   yield* patchProgram(gameDir, wine, server, config);
   await mkdirp(resolve("./logs"));

@@ -186,4 +186,7 @@ export const fr_FR: typeof zh_CN = {
   SETTING_COPY_LOGS_SUCCESS_DESC: "{0} copié. Collez avec ⌘V pour partager.",
   SETTING_COPY_LOGS_EMPTY: "Aucun fichier journal trouvé.",
   SETTING_COPY_LOGS_FAILED: "Échec de la copie des journaux",
+  SETTING_GAME_LAUNCH_ARGS: "Arguments de lancement personnalisés",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "Arguments de ligne de commande supplémentaires transmis à l'exécutable du jeu (laisser vide par défaut), par exemple -job-worker-count 6 ou -monitor 1.",
 };

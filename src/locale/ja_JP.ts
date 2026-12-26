@@ -184,4 +184,7 @@ export const ja_JP: typeof zh_CN = {
     "{0} をコピーしました。⌘V で貼り付けて共有できます。",
   SETTING_COPY_LOGS_EMPTY: "ログファイルが見つかりません。",
   SETTING_COPY_LOGS_FAILED: "ログのコピーに失敗しました",
+  SETTING_GAME_LAUNCH_ARGS: "カスタム起動引数",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "ゲーム実行時に追加で渡すコマンドライン引数（空欄でデフォルト）。例: -job-worker-count 6、-monitor 1",
 };

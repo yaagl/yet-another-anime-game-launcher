@@ -182,4 +182,7 @@ export const es_ES: typeof zh_CN = {
   SETTING_COPY_LOGS_SUCCESS_DESC: "Se copió {0}. Pega con ⌘V para compartir.",
   SETTING_COPY_LOGS_EMPTY: "No se encontraron archivos de registro.",
   SETTING_COPY_LOGS_FAILED: "Error al copiar los registros",
+  SETTING_GAME_LAUNCH_ARGS: "Argumentos de inicio personalizados",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "Argumentos adicionales de línea de comandos para el ejecutable del juego (déjalo vacío para el valor predeterminado), como -job-worker-count 6 o -monitor 1.",
 };

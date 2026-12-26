@@ -183,4 +183,7 @@ export const en: typeof zh_CN = {
   SETTING_COPY_LOGS_SUCCESS_DESC: "Copied {0}. Paste with ⌘V to share.",
   SETTING_COPY_LOGS_EMPTY: "No log files found.",
   SETTING_COPY_LOGS_FAILED: "Failed to copy logs",
+  SETTING_GAME_LAUNCH_ARGS: "Custom Launch Arguments",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "Extra command-line arguments passed to the game executable (leave empty for default), such as -job-worker-count 6 or -monitor 1.",
 };

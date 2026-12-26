@@ -173,4 +173,7 @@ export const zh_CN = {
   SETTING_COPY_LOGS_SUCCESS_DESC: "已复制 {0}。按 ⌘V 粘贴分享。",
   SETTING_COPY_LOGS_EMPTY: "未找到日志文件。",
   SETTING_COPY_LOGS_FAILED: "复制日志文件失败",
+  SETTING_GAME_LAUNCH_ARGS: "自定义启动参数",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "启动游戏时附加的命令行参数（留空为默认），例如 -job-worker-count 6 或 -monitor 1。",
 };

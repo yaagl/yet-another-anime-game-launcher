@@ -177,4 +177,7 @@ export const th_TH: typeof zh_CN = {
   SETTING_COPY_LOGS_SUCCESS_DESC: "คัดลอก {0} แล้ว กด ⌘V เพื่อวางและแชร์",
   SETTING_COPY_LOGS_EMPTY: "ไม่พบไฟล์บันทึก",
   SETTING_COPY_LOGS_FAILED: "ไม่สามารถคัดลอกไฟล์บันทึกได้",
+  SETTING_GAME_LAUNCH_ARGS: "อาร์กิวเมนต์เริ่มต้นแบบกำหนดเอง",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "อาร์กิวเมนต์บรรทัดคำสั่งเพิ่มเติมสำหรับไฟล์เรียกใช้เกม (เว้นว่างไว้เพื่อใช้ค่าเริ่มต้น) เช่น -job-worker-count 6 หรือ -monitor 1",
 };

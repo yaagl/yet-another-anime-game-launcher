@@ -75,10 +75,22 @@ function buildTest(name: string, exec: (cmd: string) => Promise<string[]>) {
     });
 
     it("some random character", async () => {
-      const literal = "Hello '&_#`~[]<>| World";
+      const literal = "Hello '&_#`~[]<>|? World";
       const cmd = build(["echo", literal]);
       console.log(cmd);
       expect((await exec(cmd))[0]).toBe(literal);
+    });
+
+    it("preserves empty arguments and literal tabs", async () => {
+      const cmd = build([
+        "node",
+        "-e",
+        "console.log(JSON.stringify(process.argv.slice(1)))",
+        "",
+        "a\tb",
+        "a?",
+      ]);
+      expect((await exec(cmd))[0]).toBe(JSON.stringify(["", "a\tb", "a?"]));
     });
 
     it("solo command with args with 'subshell' but actually intepreted as string", async () => {
