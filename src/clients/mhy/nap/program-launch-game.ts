@@ -19,6 +19,10 @@ import { Config } from "@config";
 import { putLocal, patchProgram, patchRevertProgram } from "../patch";
 import { NAP_CN_BLOCK_URL, NAP_OS_BLOCK_URL } from "../../secret";
 import { gt } from "semver";
+import {
+  buildNapLaunchArgs,
+  parseNapResolutionRegistryKeys,
+} from "./launch-args";
 
 export async function* launchGameProgram({
   gameDir,
@@ -39,23 +43,18 @@ export async function* launchGameProgram({
   await fixWebview(wine, server);
   await wine.setProps(config);
 
-  const args = [];
-  if (config.resolutionCustom) {
-    args.push("-screen-width", config.resolutionWidth);
-    args.push("-screen-height", config.resolutionHeight);
-    args.push("-screen-fullscreen", "0");
-  }
   const useD3D12 = config.useD3D12 && wine.attributes.supportsD3d12 === true;
-  if (useD3D12) {
-    args.push("-use-d3d12");
-  }
+  const args = buildNapLaunchArgs(config, useD3D12);
+  const appliedCustomResolution = args.includes("-screen-width");
   const cmd = `@echo off
 cd "%~dp0"
 copy "${wine.toWinePath(
     join(gameDir, atob("SG9Zb0tQcm90ZWN0LnN5cw=="))
   )}" "%WINDIR%\\system32\\"
 cd /d "${wine.toWinePath(gameDir)}"
-"${wine.toWinePath(join(gameDir, gameExecutable))}" ${args.join(" ")}`;
+"${wine.toWinePath(join(gameDir, gameExecutable))}"${
+    args.length > 0 ? ` ${args.join(" ")}` : ""
+  }`;
   await writeFile(resolve("config.bat"), cmd);
   yield* patchProgram(gameDir, wine, server, config);
   await mkdirp(resolve("./logs"));
@@ -104,10 +103,7 @@ cd /d "${wine.toWinePath(gameDir)}"
     await wine.exec2(
       config.steamPatch ? "C:\\windows\\system32\\steam.exe" : "cmd",
       config.steamPatch
-        ? [
-            wine.toWinePath(join(gameDir, gameExecutable)),
-            ...(useD3D12 ? ["-use-d3d12"] : []),
-          ]
+        ? [wine.toWinePath(join(gameDir, gameExecutable)), ...args]
         : ["/c", `${wine.toWinePath(resolve("./config.bat"))} `],
       {
         MTL_HUD_ENABLED: config.metalHud ? "1" : "0",
@@ -144,7 +140,7 @@ cd /d "${wine.toWinePath(gameDir)}"
   }
 
   try {
-    if (config.resolutionCustom) {
+    if (appliedCustomResolution) {
       await revertResolutionRegistry(wine, server);
     }
   } catch (e: unknown) {
@@ -219,16 +215,8 @@ async function revertResolutionRegistry(wine: Wine, server: Server) {
       await readBinary(resolve("fix_resolution.log"))
     );
 
-    for (let line of output.split("\r\n")) {
-      line = line.trim();
-      if (
-        line.startsWith("Screenmanager Is Fullscreen mode_") ||
-        line.startsWith("Screenmanager Resolution_")
-      ) {
-        const value = line.split(" ", 2)[0]; // FIXME: spaces in key?
-        // It seems that unity didn't use spaces in keys
-        reg.push(`"${value}"=-`);
-      }
+    for (const value of parseNapResolutionRegistryKeys(output)) {
+      reg.push(`"${value}"=-`);
     }
 
     if (reg.length > 3) {
