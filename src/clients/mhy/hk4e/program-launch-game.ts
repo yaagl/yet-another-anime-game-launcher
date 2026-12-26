@@ -12,6 +12,8 @@ import {
   writeBinary,
   getKeyOrDefault,
   resolvePreferredMaxFrameRate,
+  parseLaunchArgs,
+  formatBatchArgs,
 } from "../../../utils";
 import { Wine } from "../../../wine";
 import { Config } from "@config";
@@ -114,6 +116,8 @@ export async function* launchGameProgram({
   }
   await wine.waitUntilServerOff();
 
+  const customArgs = parseLaunchArgs(config.gameLaunchArgs);
+  const customBatArgs = formatBatchArgs(customArgs);
   const cmd = `@echo off
 cd "%~dp0"
 copy "${wine.toWinePath(
@@ -122,7 +126,9 @@ copy "${wine.toWinePath(
 cd /d "${wine.toWinePath(gameDir)}"
 "${wine.toWinePath(
     join(gameDir, gameExecutable)
-  )}" -platform_type CLOUD_THIRD_PARTY_PC -is_cloud 1`;
+  )}" -platform_type CLOUD_THIRD_PARTY_PC -is_cloud 1${
+    customBatArgs ? ` ${customBatArgs}` : ""
+  }`;
   await writeFile(resolve("config.bat"), cmd);
   yield* patchProgram(gameDir, wine, server, config);
   await mkdirp(resolve("./logs"));
@@ -168,7 +174,7 @@ cd /d "${wine.toWinePath(gameDir)}"
     await wine.exec2(
       config.steamPatch ? "C:\\windows\\system32\\steam.exe" : "cmd",
       config.steamPatch
-        ? [wine.toWinePath(join(gameDir, gameExecutable))]
+        ? [wine.toWinePath(join(gameDir, gameExecutable)), ...customArgs]
         : ["/c", `${wine.toWinePath(resolve("./config.bat"))} `],
       {
         MTL_HUD_ENABLED: config.metalHud ? "1" : "0",

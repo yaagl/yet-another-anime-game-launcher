@@ -181,4 +181,7 @@ export const vi_VN: typeof zh_CN = {
   SETTING_COPY_LOGS_SUCCESS_DESC: "Đã sao chép {0}. Nhấn ⌘V để dán và chia sẻ.",
   SETTING_COPY_LOGS_EMPTY: "Không tìm thấy tệp nhật ký.",
   SETTING_COPY_LOGS_FAILED: "Không thể sao chép nhật ký",
+  SETTING_GAME_LAUNCH_ARGS: "Tham số khởi chạy tùy chỉnh",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "Tham số dòng lệnh bổ sung truyền vào tệp thực thi trò chơi (để trống để dùng mặc định), ví dụ -job-worker-count 6 hoặc -monitor 1.",
 };

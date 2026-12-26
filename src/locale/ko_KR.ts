@@ -183,4 +183,7 @@ export const ko_KR: typeof zh_CN = {
     "{0}이(가) 복사되었습니다. ⌘V로 붙여넣어 공유하세요.",
   SETTING_COPY_LOGS_EMPTY: "로그 파일을 찾을 수 없습니다.",
   SETTING_COPY_LOGS_FAILED: "로그 복사 실패",
+  SETTING_GAME_LAUNCH_ARGS: "사용자 지정 실행 인수",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "게임 실행 파일에 추가로 전달할 명령줄 인수(비워 두면 기본값)입니다. 예: -job-worker-count 6 또는 -monitor 1",
 };

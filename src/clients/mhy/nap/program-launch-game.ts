@@ -13,6 +13,8 @@ import {
   exec,
   getKeyOrDefault,
   resolvePreferredMaxFrameRate,
+  parseLaunchArgs,
+  formatBatchArgs,
 } from "../../../utils";
 import { Wine } from "../../../wine";
 import { Config } from "@config";
@@ -49,13 +51,17 @@ export async function* launchGameProgram({
   if (useD3D12) {
     args.push("-use-d3d12");
   }
+  const customArgs = parseLaunchArgs(config.gameLaunchArgs);
+  const batArgs = formatBatchArgs([...args, ...customArgs]);
   const cmd = `@echo off
 cd "%~dp0"
 copy "${wine.toWinePath(
     join(gameDir, atob("SG9Zb0tQcm90ZWN0LnN5cw=="))
   )}" "%WINDIR%\\system32\\"
 cd /d "${wine.toWinePath(gameDir)}"
-"${wine.toWinePath(join(gameDir, gameExecutable))}" ${args.join(" ")}`;
+"${wine.toWinePath(join(gameDir, gameExecutable))}"${
+    batArgs ? ` ${batArgs}` : ""
+  }`;
   await writeFile(resolve("config.bat"), cmd);
   yield* patchProgram(gameDir, wine, server, config);
   await mkdirp(resolve("./logs"));
@@ -107,6 +113,7 @@ cd /d "${wine.toWinePath(gameDir)}"
         ? [
             wine.toWinePath(join(gameDir, gameExecutable)),
             ...(useD3D12 ? ["-use-d3d12"] : []),
+            ...customArgs,
           ]
         : ["/c", `${wine.toWinePath(resolve("./config.bat"))} `],
       {

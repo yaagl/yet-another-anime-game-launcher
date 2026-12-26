@@ -52,6 +52,7 @@ import { createWineDistroConfig } from "./wine-distribution";
 import { createD3D12 } from "./d3d12";
 import { createCrossarch } from "./crossarch";
 import { createMaxFrameRateConfig } from "./max-framerate";
+import { createLaunchArgsConfig } from "./launch-args";
 import createLocaleConfig from "./ui-locale";
 import createFPSUnlock from "./fps-unlock";
 import {
@@ -234,6 +235,7 @@ export async function createConfiguration({
     supported: () => wine.attributes.supportsCrossarch === true,
   });
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
+  const [LA] = await createLaunchArgsConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
@@ -750,6 +752,8 @@ export async function createConfiguration({
                             <VStack spacing="$4" alignItems="stretch">
                               <ChannelClientConfig />
                               <MFR />
+                              <Divider />
+                              <LA />
                               <Show when={supportsD3d12}>
                                 <Divider />
                                 <D3D12 />
@@ -963,6 +967,7 @@ export async function createInitialSetupConfiguration({
     supported: () => selectedDistro().attributes.supportsCrossarch === true,
   });
   const [MFR] = await createMaxFrameRateConfig({ locale, config });
+  const [LA] = await createLaunchArgsConfig({ locale, config });
   const [MH] = await createMetalHUDConfig({ locale, config });
   const [R] = await createRetinaConfig({ locale, config });
   const [LC] = await createLeftCmdConfig({ locale, config });
@@ -1273,6 +1278,8 @@ export async function createInitialSetupConfiguration({
                         <VStack spacing="$4" alignItems="stretch">
                           <GameItems />
                           <MFR />
+                          <Divider />
+                          <LA />
                           <Show when={supportsD3d12}>
                             <Divider />
                             <D3D12 />

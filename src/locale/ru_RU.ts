@@ -183,4 +183,7 @@ export const ru_RU: typeof zh_CN = {
     "Скопировано: {0}. Нажмите ⌘V, чтобы вставить.",
   SETTING_COPY_LOGS_EMPTY: "Файлы логов не найдены.",
   SETTING_COPY_LOGS_FAILED: "Не удалось скопировать логи",
+  SETTING_GAME_LAUNCH_ARGS: "Пользовательские аргументы запуска",
+  SETTING_GAME_LAUNCH_ARGS_DESC:
+    "Дополнительные аргументы командной строки для исполняемого файла игры (оставьте пустым по умолчанию), например -job-worker-count 6 или -monitor 1.",
 };
